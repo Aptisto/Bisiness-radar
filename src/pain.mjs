@@ -17,6 +17,7 @@ export function mergeGroups(prior,changes,pool,found){
    base={id:g.id,...Object.fromEntries([...fields,'weeks','cost','icon'].map(k=>[k,g[k]])),evidence:[]}
    all.push(base)
   }
+  if(g.transfer&&text(g.transfer,600)&&!base.transfer)base.transfer=g.transfer
   const fresh=[]
   for(const item of g.evidence){
    if(used.has(item.url))continue
@@ -37,7 +38,7 @@ async function load(db){
  const {results}=await db.prepare("SELECT body FROM records WHERE id GLOB 'pain/event/*' ORDER BY created").all()
  for(const {body} of results){
   const g=JSON.parse(body),existing=groups.find(x=>x.id===g.id)
-  if(existing)existing.evidence.push(...g.evidence)
+  if(existing){existing.evidence.push(...g.evidence);if(g.transfer)existing.transfer=g.transfer}
   else groups.push(g)
  }
  return groups

@@ -14,5 +14,5 @@ test('service import, persistence and deduplication',async()=>{
 let opt={method:'POST',headers:{'x-radar-import':'1'},body:JSON.stringify({items:[{...seed[0],url:'https://github.com/test/example'}],status:{GitHub:'ok','Product Hunt':'ok','Hacker News':'ok',Reddit:'403',DEV:'ok'}})}
 assert.equal((await call('import',{...opt,headers:{}})).status,404)
 for(let n of [1,0])assert.equal((await (await call('import',opt)).json()).added,n)
-assert.equal((await (await call('data')).json()).items.length,13)
+assert.equal((await (await call('data')).json()).items.length,25)
 })

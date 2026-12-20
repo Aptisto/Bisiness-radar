@@ -1,0 +1,110 @@
+{
+  "tc": [
+    "TechCrunch",
+    "https://techcrunch.com/feed/"
+  ],
+  "eu": [
+    "EU-Startups",
+    "https://www.eu-startups.com/feed/"
+  ],
+  "rus": [
+    "Хабр",
+    "https://habr.com/ru/rss/articles/?fl=ru"
+  ],
+  "vc": [
+    "vc.ru",
+    "https://vc.ru/rss"
+  ],
+  "asia": [
+    "e27",
+    "https://e27.co/feed/"
+  ],
+  "africa": [
+    "TechCabal",
+    "https://techcabal.com/feed/"
+  ],
+  "inno": [
+    "Inc42",
+    "https://inc42.com/feed/"
+  ],
+  "india": [
+    "YourStory",
+    "https://yourstory.com/feed"
+  ],
+  "china": [
+    "TechNode",
+    "https://technode.com/feed/"
+  ],
+  "br": [
+    "Startups Brasil",
+    "https://startups.com.br/feed/"
+  ],
+  "build": [
+    "Construction Dive",
+    "https://www.constructiondive.com/feeds/news/"
+  ],
+  "supply": [
+    "Supply Chain Dive",
+    "https://www.supplychaindive.com/feeds/news/"
+  ],
+  "travel": [
+    "Skift",
+    "https://skift.com/feed/"
+  ],
+  "trade": [
+    "Retail Dive",
+    "https://www.retaildive.com/feeds/news/"
+  ],
+  "edu": [
+    "K-12 Dive",
+    "https://www.k12dive.com/feeds/news/"
+  ],
+  "factory": [
+    "Manufacturing Dive",
+    "https://www.manufacturingdive.com/feeds/news/"
+  ],
+  "business": [
+    "Small Business Trends",
+    "https://smallbiztrends.com/feed"
+  ],
+  "kick": [
+    "Kickstarter",
+    "https://www.kickstarter.com/projects/feed.atom"
+  ],
+  "crowd": [
+    "Crowdfund Insider",
+    "https://www.crowdfundinsider.com/feed/"
+  ],
+  "mena": [
+    "Wamda",
+    "https://www.wamda.com/feed"
+  ],
+  "af": [
+    "Disrupt Africa",
+    "https://disruptafrica.com/feed/"
+  ],
+  "vn": [
+    "VnExpress",
+    "https://e.vnexpress.net/rss/business.rss"
+  ],
+  "jp": [
+    "SoraNews24",
+    "https://soranews24.com/feed/"
+  ],
+  "sg": [
+    "Vulcan Post",
+    "https://vulcanpost.com/feed/"
+  ],
+  "agro": [
+    "AgFunderNews",
+    "https://agfundernews.com/feed"
+  ],
+  "uk": [
+    "Find a Tender",
+    "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender"
+  ],
+  "pew": [
+    "Pew Research Center",
+    "https://www.pewresearch.org/feed/"
+  ]
+}

@@ -56,7 +56,7 @@ test('worker scan, service gate, import, isolation and replay protection',async 
  const data=await (await call('pain')).json()
  assert.equal(data.groups.find(x=>x.id==='duplicates').evidence.length,6)
  assert.equal(data.history.length,1)
- assert.equal((await (await call('data')).json()).items.length,12)
+ assert.equal((await (await call('data')).json()).items.length,24)
  db.close()
 })
 test('secondary feed is used on failure only, author keys stay private',async t=>{

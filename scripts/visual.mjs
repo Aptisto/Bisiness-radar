@@ -1,0 +1,51 @@
+import {chromium} from '@playwright/test'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync,mkdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import app from '../dist/server/index.js'
+import coverage from '../data/coverage.json' with {type:'json'}
+const db=new DatabaseSync(':memory:')
+db.exec(readFileSync('drizzle/0000_records.sql','utf8'))
+const {time,counts,status,total}=coverage
+for(const [id,value] of [['scan',{time,counts,status:counts}],['pain/report/snapshot',{time,status,total,day:new Date(time).toISOString().slice(0,10),added:0,top:[]}]])db.prepare('insert into records values (?,?,?)').run(id,JSON.stringify(value),time)
+const DB={prepare(sql){return {all:()=>({results:db.prepare(sql).all()})}}}
+mkdirSync('screens',{recursive:true})
+const browser=await chromium.launch({channel:'chrome'})
+const errors=[]
+try{
+for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,800]]){
+ const p=await browser.newPage({viewport:{width,height},locale:'ru-RU',timezoneId:'Europe/Moscow',reducedMotion:'reduce'})
+ p.setDefaultTimeout(4500)
+ p.on('pageerror',err=>errors.push(String(err)))
+ await p.route('https://radar.test/**',async r=>{
+  const response=await app.fetch(new Request(r.request().url()),{DB})
+  await r.fulfill({status:response.status,body:await response.text(),contentType:response.headers.get('content-type')||'text/plain'})
+ })
+ await p.goto('https://radar.test/')
+ await p.waitForFunction(()=>document.querySelector('#stats')?.textContent.includes('Материалы'))
+ async function capture(label){
+  await p.evaluate(()=>document.fonts.ready)
+  const name=width+'-'+label
+  if([1440,390,320].includes(width)||label==='home')await p.screenshot({path:'screens/'+name+'.png'})
+  const overflow=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('nav,article,dialog[open]')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.tagName,e.scrollWidth,e.clientWidth]))
+  if(overflow.length)errors.push([name,overflow])
+ }
+ const click=s=>p.locator(s).first().click()
+ await capture('home')
+ await click('#theme');await capture('light')
+ await click('nav [data-page="0"]');await capture('business')
+ await click('#filter');await capture('filters')
+ await p.selectOption('#region',{label:'Африка'});await click('[data-apply]')
+ assert.equal(await p.locator('article').count(),1)
+ await click('.save');await click('.cmp')
+ await click('article h2 button');await capture('detail')
+ await click('[data-plan]');await click('.task input');await capture('plan')
+ await click('.close');await click('#theme');await click('nav [data-page="3"]');await capture('pain')
+ await click('.cmp');await click('.compare');await capture('compare')
+ await click('nav [data-page="1"]');await capture('saved')
+ await click('nav [data-page="5"]');await capture('settings')
+ await click('[data-coverage]');await capture('coverage')
+ await p.close()
+}
+assert.deepEqual(errors,[])
+}finally{await browser.close()}

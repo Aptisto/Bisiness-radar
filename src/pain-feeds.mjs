@@ -1,8 +1,11 @@
+import {markets} from './global.mjs'
 const gh=q=>'https://api.github.com/search/issues?q='+encodeURIComponent('is:issue is:open in:title '+q)+'&sort=reactions&per_page=30'
 const hn=q=>'https://hn.algolia.com/api/v1/search_by_date?tags=comment&query='+encodeURIComponent('"would pay" "'+q+'"')
 const apple=(id,region='us')=>'https://itunes.apple.com/'+region+'/rss/customerreviews/id='+id+'/sortby=mostrecent/json'
 const forum='https://forum.obsidian.md'
+const codes={Booking:367003839,Uber:368677368,Airbnb:401626263,Duolingo:570060128,IKEA:1452164827}
 export const channels={
+ ...Object.fromEntries(Object.entries(markets).map(([k,name])=>['geo-'+k,apple(codes[name],k)])),
  s0:gh('"two-way" "calendar"'),s4:gh('"pdf export" "links"'),s3:gh('"offline reading"'),
  t0:gh('"duplicate transactions" comments:>2').replace('sort=reactions','sort=updated'),
  requests:'https://api.github.com/search/issues?q=is%3Aissue%20is%3Aopen%20label%3Aenhancement%20reactions%3A%3E10&sort=updated&per_page=30',
@@ -34,7 +37,7 @@ export function parsePain(k,d){
  if(d.hits)return d.hits.map(x=>make('Hacker News','Hacker News','https://news.ycombinator.com/item?id='+Number(x.objectID),x.created_at,x.comment_text,x.author))
  if(d.feed)return (d.feed.entry||[]).filter(x=>Number(x['im:rating']?.label)<=3||payWords.test(x.content?.label)).map(x=>{
  const [,,,id]=u.pathname.split('/').filter(Boolean)
- const product=({rocket:'Rocket Money',ynab:'YNAB',goodnotes:'Goodnotes'})[k]||k[0].toUpperCase()+k.slice(1).replace(/DE$|GB$/,'')
+ const product=markets[k.slice(4)]&&k.startsWith('geo-')?markets[k.slice(4)]:({rocket:'Rocket Money',ynab:'YNAB',goodnotes:'Goodnotes'})[k]||k[0].toUpperCase()+k.slice(1).replace(/DE$|GB$/,'')
  return make('App Store',product,'https://apps.apple.com/'+u.pathname.split('/')[1]+'/app/'+id.replace('=','')+'?see-all=reviews&platform=iphone&reviewId='+Number(x.id.label),x.updated.label,x.content.label,x.author?.uri?.label||x.author?.name?.label)
  })
  return (d.topic_list?.topics||d.topics).map(x=>make(u.hostname,u.hostname.split('.')[1],u.origin+'/t/'+Number(x.id),x.created_at,x.title,x.posters?.[0]?.user_id||d.posts?.find(p=>p.topic_id===x.id)?.username))
@@ -46,9 +49,10 @@ export async function collectPain(fallback={}){
   while(keys.length){
    const key=keys.shift()
    try{
+    if(key.startsWith('geo-')&&fallback[key])throw Error('Use collected storefront')
     let res=await fetch(channels[key],{headers:{'User-Agent':'BusinessRadar/1.1 personal research'},signal:AbortSignal.timeout(6000)})
     if(!res.ok)throw Error('HTTP '+res.status)
-    const rows=parsePain(key,await res.json()).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text))
+    const rows=parsePain(key,await res.json()).slice(0,key.startsWith('geo-')?25:100).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text))
     status[key]=rows.length
     pool.push(...rows)
    }catch(e){
@@ -57,7 +61,7 @@ export async function collectPain(fallback={}){
      const input=fallback?.[key]
      const raw=key==='stack'?{items:input.items}:channels[key].startsWith('https://itunes.apple.com/')?{feed:input.feed}:null
      if(!raw)continue
-     const extra=parsePain(key,raw).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text)&&(!x.by||/^[a-f0-9]{24}$/.test(x.by))).slice(0,100)
+     const extra=parsePain(key,raw).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text)&&(!x.by||/^[a-f0-9]{24}$/.test(x.by))).slice(0,key.startsWith('geo-')?25:100)
      if(!extra.length)continue
      extra.forEach(x=>fingerprinted.add(x));recovered.push(key);status[key]=extra.length;pool.push(...extra)
     }catch{ /* Keep the original error for this channel. */ }

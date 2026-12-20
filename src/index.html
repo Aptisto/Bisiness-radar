@@ -1,6 +1,19 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Business Radar — Радар идей</title><style>/*css*/</style>
-<header><div class="wrap row"><button class="brand" data-page="0"><b id="logo"></b>Business Radar</button><nav></nav><aside class="row"><button id="bell" aria-label="Уведомления"></button><button id="user" aria-label="Мои настройки">BR</button></aside></div></header>
-<main class="wrap"><section id="hero"><canvas></canvas><div class="heroText"><div id="live"></div><h1>Радар идей</h1><div id="stats"></div></div></section>
-<div id="painBar"></div><div id="context"></div><div id="tools" class="row"><label id="find"></label><button id="filter"></button><div class="space"></div><label id="sort"></label><div id="modes" class="row"></div></div><div id="chips"></div><div id="grid"></div></main>
-<footer class="wrap"></footer><dialog><div id="inside"></div></dialog><div id="toast" role="status"></div>
-<script>/*app*/</script></html>
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Radar — Обзор дня</title><style>/*css*/</style></head>
+<body>
+<header><div class="wrap row">
+ <button class="brand" data-page="4"><b id="logo"></b>Business Radar</button>
+ <label id="find"></label>
+ <aside class="row"><button id="theme" aria-label="Сменить тему"></button><button id="bell" aria-label="Уведомления"></button><button id="user" aria-label="Мои настройки">BR</button></aside>
+</div></header>
+<main class="wrap">
+<section id="hero"><canvas aria-hidden="true"></canvas><div class="heroText"><div id="live"></div><h1>Обзор дня</h1><button id="stats" data-coverage aria-label="Статистика охвата"></button></div></section>
+<div id="heading" class="row"></div>
+<div class="row" id="tools"><div id="segments"></div><div class="space"></div><button id="filter"></button><label id="sort"></label><div id="modes" class="row"></div></div>
+<div id="painBar"></div><div id="context"></div>
+<div id="chips"></div><div id="grid"></div></main>
+<footer class="wrap"></footer>
+<nav aria-label="Основная навигация"></nav><dialog><div id="inside"></div></dialog><div id="toast" role="status"></div>
+<script>/*app*/</script></body></html>

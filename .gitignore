@@ -16,3 +16,4 @@ preview/
 .dev.vars*
 backups/
 coverage/
+screens/
