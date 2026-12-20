@@ -16,3 +16,13 @@ assert.equal((await call('import',{...opt,headers:{}})).status,404)
 for(let n of [1,0])assert.equal((await (await call('import',opt)).json()).added,n)
 assert.equal((await (await call('data')).json()).items.length,25)
 })
+test('scan counts survive a repeated upload and URL tracking does not duplicate ideas',async()=>{
+ const data={items:[{...seed[0],url:seed[0].url+'?utm_source=feed'}],counts:{GitHub:3,Reddit:'HTTP 403'},status:{GitHub:'3','Product Hunt':'0','Hacker News':'0',Reddit:'403',DEV:'0'}}
+ const submit=()=>call('import',{method:'POST',headers:{'x-radar-import':'1'},body:JSON.stringify(data)})
+ assert.equal((await (await submit()).json()).added,0)
+ const snapshot=await (await call('data')).json()
+ assert.deepEqual(snapshot.scan.counts,data.counts)
+ data.counts.GitHub=-1
+ assert.equal((await submit()).status,400)
+ assert.deepEqual(await (await call('data')).json(),snapshot)
+})

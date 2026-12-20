@@ -36,7 +36,8 @@ function render(){
  if(page===5){$('#grid').innerHTML=settings();return}
  if(page===4&&!q&&!segment&&!Object.keys(filters).length&&!$('#sort select').selectedIndex){
  const best=a.filter(x=>!x.evidence).slice(0,2),pain=a.find(x=>x.evidence&&!x.stale)
- if(pain)best.splice(1,0,pain)
+ if(pain)best.push(pain)
+ best.sort((a,b)=>score(b)-score(a))
  a=[...best,...a.filter(x=>!best.includes(x))].slice(0,9)
  }
  $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===1&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" data-page="'+(page===1&&!fav.length?0:page)+'">Показать все</button></div></div>'
@@ -55,10 +56,10 @@ function detail(i){
  let x=items[i];if(x.evidence)return painDetail(x,i)
  let others=items.filter(y=>!y.evidence&&y!==x&&x.category===y.category)
  modal(x.name,`<div class="row">${rating(x)}<span class="tag">${esc(x.category)}</span></div><div class="meta">${source(x)} · ${date(x.date)}</div>${regionNote(x)}
- <h3>${esc(x.title)}</h3><p>${esc(x.ru)}</p><details><summary>Оригинал публикации</summary>${esc(x.original)}</details>
+ <h3>По материалам источника</h3><p>${esc(x.ru)}</p><details><summary>Оригинал публикации</summary><b>${esc(x.title)}</b><br>${esc(x.original)}</details>
  <div class="buttons"><button class="btn primary" data-plan="${i}">${I('list-checks')}План запуска</button><button class="btn" data-fav="${i}">${fav.includes(x.url)?'Убрать из избранного':'Сохранить'}</button><button class="btn" data-cmp="${i}">${cmp.includes(x.url)?'Убрать из сравнения':'Сравнить'}</button></div>
  <h3>Гипотеза для своего продукта</h3><p>${esc(x.problem)} Кому предложить — ${esc(x.audience)}.</p>
- <h3>Спрос и конкуренция</h3><p>${x.signal?'Реакция в источнике на момент сбора — '+esc(x.signal)+'.':'В ленте источника нет чисел по спросу.'} Готовность платить неизвестна. Альтернативы для проверки — ${esc(x.rivals)}. ${others.length?'В той же категории — '+others.map(y=>esc(y.title)).join(', ')+'.':''}</p>
+ <h3>Спрос и конкуренция</h3><p>${x.signal?'Сведения на момент сбора — '+esc(x.signal)+'.':'В ленте источника нет чисел по спросу.'} Готовность платить неизвестна. Альтернативы для проверки — ${esc(x.rivals)}. ${others.length?'В той же категории — '+others.map(y=>esc(y.title)).join(', ')+'.':''}</p>
  <h3>Первая версия · ${cost(x)} · ${weeks(x)}</h3><p>Сложность — ${level(x).toLowerCase()}. Для проверки достаточно выполнить одну задачу — ${esc(x.mvp)}. С помощью ИИ можно ${esc(x.ai)}.</p>
  <h3>Как заработать</h3><p>${esc(x.money)}. Проверьте цену на платном пилоте.</p>
  <details><summary>Рейтинг ${score(x)}/100 · из чего он состоит</summary><p>${Object.entries(charts(x)).map(([k,n])=>k+' — '+n).join('<br>')}</p>${guide}</details><small>Срок, бюджет без оплаты своего труда и баллы — экспертные предположения. Прогноз выручки не рассчитывается.</small>`)
@@ -66,7 +67,7 @@ function detail(i){
 $('#user').onclick=()=>go(5)
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
 function setTheme(m){save('theme',m);theme(m);if(page===5)render()}
-function go(p){page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
+function go(p){$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
 window.addEventListener('hashchange',()=>go(readRoute()))
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&e.target.tagName!=='INPUT'){e.preventDefault();$('#find input').focus()}})
 $('#bell').onclick=()=>{
@@ -91,7 +92,7 @@ document.addEventListener('click',e=>{
  if('coverage'in d)return coverage()
  if('color'in d)return setTheme(d.color)
  if('segment'in d){segment=+d.segment;filters={};render();return}
- if('feed'in d)return modal('Источники и обновления','<p>'+esc($('#live').textContent)+'</p>'+Object.entries(scan?.status||{'GitHub':'получено','Product Hunt':'получено','Hacker News':'получено','DEV':'получено','Reddit':'HTTP 403'}).map(([k,v])=>'<p>'+esc(k)+' — '+esc(v)+'</p>').join('')+'<small>Дата карточки — публикация или создание репозитория. При сбое показывается предыдущая подборка.</small><div class="buttons"><button class="btn" data-reload>Обновить ленту</button></div>')
+ if('feed'in d)return modal('Источники и обновления','<p>'+esc(scan?stamp(scan.time):'Нет отчёта')+'</p>'+Object.entries(scan?.status||{}).map(([k,v])=>'<p>'+esc(k)+' — '+esc(v)+'</p>').join('')+'<small>Дата карточки — публикация или создание репозитория. При сбое показывается предыдущая подборка.</small><div class="buttons"><button class="btn" data-reload>Обновить ленту</button></div>')
  if('reload'in d){dlg.close();return sync(true)}
  if('page'in d)return go(+d.page)
  if('mode'in d){mode=+d.mode;save('mode',mode)}

@@ -1,5 +1,6 @@
 const routes=['business','saved','compare','pain','','settings']
-const countryName=c=>new Intl.DisplayNames('ru',{type:'region'}).of(c.toUpperCase())
+const names=new Intl.DisplayNames('ru',{type:'region'})
+const countryName=c=>({kr:'Южная Корея',us:'США'})[c]||names.of(c.toUpperCase())
 const unique=arr=>[...new Set(arr)]
 const countryCodes=x=>unique([x.country,...(x.evidence||[]).map(e=>e.url.match(/^https:\/\/apps\.apple\.com\/([a-z]{2})\//)?.[1])].filter(Boolean))
 const levels=['Высокая','Средняя','Низкая']
@@ -42,10 +43,10 @@ function coverage(){
  const {checked,fields,channels,counts,total}=stats()
  const list=Object.entries(territories).map(([name,codes])=>{
   const c=codes.split(' ').filter(k=>checked.includes(k))
-  return '<div class="geo"><b>'+name+'</b><span>'+c.map(countryName).join(', ')+'</span><meter min="0" max="6" value="'+c.length+'"></meter></div>'
+  return '<div class="geo"><b>'+name+'</b><span>'+c.map(countryName).join(', ')+'</span><span class="bars" aria-label="Стран в выборке"><i style="width:'+100*c.length/6+'%"></i></span></div>'
  }).join('')
- const rows=o=>Object.entries(o).map(([k,n])=>'<div class="notice">'+esc(k)+'<b>'+esc(n)+'</b></div>').join('')
- modal('Глобальный охват','<p>Показаны страны из разборов и доступные витрины App Store. Витрина не определяет гражданство автора. Регион издания сам по себе не определяет рынок идеи.</p>'+list+'<h3>Отрасли и направления · '+fields.length+'</h3><p>'+esc(fields.sort().join(' · '))+'</p><h3>Последние проверки · '+total+'</h3><p>Сумма материалов после удаления повторов внутри каждого радара. Площадки с несколькими лентами считаются один раз.</p><details><summary>Business Radar · '+(scan?stamp(scan.time):'нет отчёта')+'</summary>'+rows(counts)+'</details><details><summary>Pain Radar · '+(reports.length?stamp(reports[0].time):'нет отчёта')+'</summary>'+rows(channels)+'</details>')
+ const rows=o=>Object.entries(o).map(([k,n])=>'<div class="notice">'+esc(k.startsWith('geo-')?countryName(k.slice(4))+' · '+markets[k.slice(4)]:feedURLs[k]?new URL(feedURLs[k]).hostname+' · '+k:k)+'<b>'+esc(n)+'</b></div>').join('')
+ modal('Глобальный охват','<p>Шкала показывает число стран в выборке региона от 0 до 6. Показаны страны из разборов и доступные витрины App Store. Витрина не определяет гражданство автора. Регион издания сам по себе не определяет рынок идеи.</p>'+list+'<h3>Отрасли и направления · '+fields.length+'</h3><p>'+esc(fields.sort().join(' · '))+'</p><h3>Последние проверки · '+total+'</h3><p>Сумма материалов после удаления повторов внутри каждого радара. Площадки с несколькими лентами считаются один раз.</p><details><summary>Business Radar · '+(scan?stamp(scan.time):'нет отчёта')+'</summary>'+rows(counts)+'</details><details><summary>Pain Radar · '+(reports.length?stamp(reports[0].time):'нет отчёта')+'</summary>'+rows(channels)+'</details>')
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
@@ -55,7 +56,7 @@ function heading(){
  const home=page===4
  document.body.dataset.page=page
  document.title=titles[page]+' · Business Radar'
- $('#heading').innerHTML='<h2>'+['Бизнес-идеи','Сохранённые возможности','Сравнение','Проблемы и спрос','Лучшие возможности','Настройки'][page]+'</h2><div class="space"></div>'+(page===5?'':'<button class="compare" data-page="'+(page===2?4:2)+'">'+I(page===2?'house':'git-compare-arrows')+(page===2?'На главную':'Сравнить'+(cmp.length?' · '+cmp.length:''))+'</button>')
+ $('#heading').innerHTML='<h2>'+['Бизнес-идеи','Избранное','Сравнение','Проблемы и спрос','Лучшие возможности','Настройки'][page]+'</h2><div class="space"></div>'+(page===5?'':'<button class="compare" data-page="'+(page===2?4:2)+'">'+I(page===2?'house':'git-compare-arrows')+(page===2?'На главную':'Сравнить'+(cmp.length?' · '+cmp.length:''))+'</button>')
  $('#segments').innerHTML=home||page===1?['Все','Бизнес-идеи','Проблемы'].map((l,i)=>'<button class="'+(segment===i?'active':'')+'" data-segment="'+i+'">'+l+'</button>').join(''):''
  $('#stats').innerHTML=stats().summary.map(([k,n,l])=>'<span>'+I(k)+'<b>'+n+'</b><small>'+l+'</small></span>').join('')
  $('#live').textContent=home?new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}):page===3?'Анализ обращений':'Глобальный поиск'

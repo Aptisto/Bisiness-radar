@@ -2,7 +2,7 @@ export function analyze(group,now=Date.now()){
  const ev=group.evidence, sources=new Set(ev.map(e=>e.source)).size, products=new Set(ev.map(e=>e.product)).size
  const age=e=>Math.max(0,(now-Date.parse(e.date))/86400000)
  const recent=Math.min(...ev.map(age)), paid=ev.filter(e=>e.paid)
- const parts=[Math.min(25,ev.length*7),Math.min(20,10*sources)+Math.min(10,5*products),paid.some(e=>age(e)<=365)?20:paid.length?8:0,recent<=90?15:recent<=365?10:recent<=730?5:0,group.cost<=100&&group.weeks<=3?10:group.cost<=300&&group.weeks<=6?6:2]
+ const parts=[Math.min(25,ev.length*7),Math.min(12,6*sources)+Math.min(8,4*products),paid.some(e=>age(e)<=365)?20:paid.length?8:0,recent<=90?15:recent<=365?10:recent<=730?5:0,group.cost<=100&&group.weeks<=3?10:group.cost<=300&&group.weeks<=6?6:2,group.impact||0,({Низкая:3,Средняя:2,Высокая:1})[group.competition]||0,group.transfer?2:0]
  const confidence=recent>365||ev.length<2?'Низкая':sources>=2&&ev.length>=3&&ev.filter(e=>age(e)<=365).length>=2?'Высокая':'Средняя'
  const date=ev.map(e=>e.date).sort().at(-1),found=ev.map(e=>e.found).sort().at(-1)
  return {...group,url:'pain:'+group.id,source:'Pain Radar',date,found,parts,score:parts.reduce((a,b)=>a+b),confidence,sources,products,paid:paid.length,stale:recent>365}

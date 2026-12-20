@@ -17,7 +17,6 @@ export function mergeGroups(prior,changes,pool,found){
    base={id:g.id,...Object.fromEntries([...fields,'weeks','cost','icon'].map(k=>[k,g[k]])),evidence:[]}
    all.push(base)
   }
-  if(g.transfer&&text(g.transfer,600)&&!base.transfer)base.transfer=g.transfer
   const fresh=[]
   for(const item of g.evidence){
    if(used.has(item.url))continue
@@ -29,7 +28,11 @@ export function mergeGroups(prior,changes,pool,found){
    used.add(url);base.evidence.push(row);fresh.push(row)
   }
   if(base.evidence.length<2)throw Error('two distinct references required')
-  if(fresh.length)accepted.push({...base,evidence:fresh})
+  if(fresh.length){
+   if(g.transfer&&text(g.transfer,600)&&!base.transfer)base.transfer=g.transfer
+   if(Number.isInteger(g.impact)&&g.impact>=0&&g.impact<=5&&base.impact==null)base.impact=g.impact
+   accepted.push({...base,evidence:fresh})
+  }
  }
  return {accepted,all}
 }
@@ -38,7 +41,7 @@ async function load(db){
  const {results}=await db.prepare("SELECT body FROM records WHERE id GLOB 'pain/event/*' ORDER BY created").all()
  for(const {body} of results){
   const g=JSON.parse(body),existing=groups.find(x=>x.id===g.id)
-  if(existing){existing.evidence.push(...g.evidence);if(g.transfer)existing.transfer=g.transfer}
+  if(existing){existing.evidence.push(...g.evidence);if(g.transfer)existing.transfer=g.transfer;if(g.impact!=null)existing.impact=g.impact}
   else groups.push(g)
  }
  return groups
