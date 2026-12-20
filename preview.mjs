@@ -1,0 +1,3 @@
+import http from 'node:http'
+import fs from 'node:fs'
+http.createServer((req,res)=>{res.setHeader('content-type',req.url==='/'?'text/html;charset=utf-8':'application/json');res.end(req.url==='/'?fs.readFileSync('preview/index.html'):JSON.stringify({items:JSON.parse(fs.readFileSync('src/seed.json'))}))}).listen(Number(process.argv[process.argv.indexOf('--port')+1])||5173,process.argv.includes('--host')?process.argv[process.argv.indexOf('--host')+1]:'127.0.0.1')
