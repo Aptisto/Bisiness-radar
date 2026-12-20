@@ -1,3 +1,4 @@
+import {painApi} from './pain.mjs'
 import {collect,feeds} from './sources.mjs'
 import seed from './seed.json' with {type:'json'}
 const domains=['www.producthunt.com','github.com','news.ycombinator.com','dev.to','www.reddit.com']
@@ -13,9 +14,10 @@ export function valid(x){
 export default {async fetch(req,env){
  let path=new URL(req.url).pathname,db=env.DB
  const json=x=>Response.json(x,{headers:{'Cache-Control':'no-store'}})
+ if(path==='/api/pain'||path.startsWith('/api/pain/'))return painApi(req,db,path)
  if(path==='/api/candidates')return json(await collect())
  if(path==='/api/data'){
- let {results}=await db.prepare("SELECT * FROM records ORDER BY created DESC LIMIT 500").all()
+ let {results}=await db.prepare("SELECT * FROM records WHERE id NOT GLOB 'pain/*' ORDER BY created DESC LIMIT 500").all()
  return json({items:[...results.filter(x=>x.id!=='scan').map(r=>({...JSON.parse(r.body),added:r.created})),...seed],scan:JSON.parse(results.find(x=>x.id==='scan')?.body||'null')})
  }
  if(path==='/api/import'&&req.method==='POST'&&req.headers.get('x-radar-import')==='1'&&!req.headers.get('origin')&&!req.headers.get('oai-authenticated-user-id')){

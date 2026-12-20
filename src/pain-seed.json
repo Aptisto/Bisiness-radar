@@ -1,0 +1,392 @@
+[
+  {
+    "id": "calendar",
+    "icon": 1,
+    "weeks": 4,
+    "cost": 120,
+    "name": "События расходятся в двух календарях",
+    "category": "Интеграции",
+    "kind": "Не хватает функции",
+    "problem": "При одностороннем обмене изменение в одном сервисе приходится повторять в другом. Есть риск пропустить перенос встречи.",
+    "audience": "консультанты с рабочим и личным календарями",
+    "rivals": "Tweek, Nextcloud Calendar и плагины Obsidian. В обсуждениях просят обратную передачу изменений. Текущие версии стоит перепроверить.",
+    "product": "Синхронизатор Google Calendar и одного планировщика с предпросмотром конфликтов",
+    "mvp": "показать изменения двух тестовых календарей и устранить конфликт без двойной записи",
+    "money": "подписка за пару календарей или настройка для команды",
+    "ai": "собрать адаптеры и тесты. Вручную проверить OAuth, повторы и часовые пояса",
+    "competition": "Высокая",
+    "test": "Показать прототип консультантам и запросить оплату за настройку на тестовом календаре.",
+    "evidence": [
+      {
+        "source": "GitHub Issues",
+        "product": "obsidian-pm",
+        "url": "https://github.com/dotpm/obsidian-pm/issues/206",
+        "date": "2026-08-05",
+        "summary": "Запрос на обмен изменениями с Google Calendar в обе стороны.",
+        "quote": "Two-way sync with Google Calendar",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "GitHub Issues",
+        "product": "calendar",
+        "url": "https://github.com/nextcloud/calendar/issues/8618",
+        "date": "2026-07-18",
+        "summary": "Пользователь просит полноценную синхронизацию с Outlook и Google.",
+        "quote": "Add Full Two‑Way Sync Support for Outlook and Google Calendar",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "Hacker News",
+        "product": "Hacker News",
+        "url": "https://news.ycombinator.com/item?id=33645167",
+        "date": "2022-11-17",
+        "summary": "Автор заявил, что заплатил бы за двустороннюю связь Tweek с Google Calendar.",
+        "quote": "Would pay if it had bidirectional google calendar sync.",
+        "paid": true,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "duplicates",
+    "icon": 0,
+    "weeks": 2,
+    "cost": 50,
+    "name": "После синхронизации расходы двоятся",
+    "category": "Финансы",
+    "kind": "Повторяющийся сбой",
+    "problem": "Повторный импорт может превратить одну покупку в несколько расходов. Пользователю приходится сверять операции с выпиской.",
+    "audience": "самозанятые и бухгалтеры малого бизнеса",
+    "rivals": "Rocket Money, Picsou и Expensify. Авторы описывают похожие дубли при разных условиях. Общая техническая причина не установлена.",
+    "product": "Локальная сверка двух CSV с объяснением каждого подозрительного совпадения",
+    "mvp": "сопоставить тестовые выписки по сумме, дате и продавцу без удаления строк",
+    "money": "разовая лицензия или пакет сверок для бухгалтерии",
+    "ai": "подготовить синтетические выписки и тесты. Правила сравнения сделать детерминированными, без передачи банковских данных модели",
+    "competition": "Средняя",
+    "test": "Дать бухгалтеру обезличенную выписку с известными повторами и проверить число ложных совпадений до платного пилота.",
+    "evidence": [
+      {
+        "source": "GitHub Issues",
+        "product": "picsou-finance",
+        "url": "https://github.com/Cloeille/picsou-finance/issues/442",
+        "date": "2026-11-04",
+        "summary": "В отчёте Picsou описано повторное добавление операций при синхронизации банка.",
+        "quote": "Enable Banking: transactions duplicated on every sync",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "GitHub Issues",
+        "product": "App",
+        "url": "https://github.com/Expensify/App/issues/100821",
+        "date": "2026-09-10",
+        "summary": "В Expensify сообщили о дублях при повторной авторизации корпоративной карты.",
+        "quote": "Duplicate company card records/transactions are created",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Rocket Money",
+        "url": "https://apps.apple.com/us/app/id1130616675?see-all=reviews&platform=iphone&reviewId=14933099093",
+        "date": "2026-12-19",
+        "summary": "Автор отзыва перепроверял списания из-за повторных записей в приложении.",
+        "quote": "I just realized there’s a bunch of duplicate transactions which defeats the whole",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "pdf-links",
+    "icon": 2,
+    "weeks": 2,
+    "cost": 40,
+    "name": "Ссылки теряются при экспорте PDF",
+    "category": "Документы",
+    "kind": "Повторяющийся сбой",
+    "problem": "После публикации PDF читатель не может перейти к нужному разделу. В большом руководстве ручная проверка ссылок занимает время.",
+    "audience": "редакторы документации и авторы курсов",
+    "rivals": "Экспортёр Obsidian и презентации CryptPad. В обращениях упоминаются внутренние переходы и внешние ссылки, которые требуют разных проверок.",
+    "product": "Проверка навигации PDF перед отправкой клиенту",
+    "mvp": "сравнить ссылки в Markdown и готовом PDF и выдать список пропущенных переходов",
+    "money": "оплата за проверку пакета или подписка для редакции",
+    "ai": "написать извлечение аннотаций PDF и генератор тестовых документов. Вручную сверить нестандартные переходы",
+    "competition": "Средняя",
+    "test": "Предложить редактору аудит законченного курса и узнать, готов ли он заплатить за повторную проверку.",
+    "evidence": [
+      {
+        "source": "GitHub Issues",
+        "product": "obsidian-better-export-pdf",
+        "url": "https://github.com/l1xnan/obsidian-better-export-pdf/issues/409",
+        "date": "2025-09-02",
+        "summary": "В плагине экспорта Obsidian сообщают о пропавших внутренних ссылках и связанных заметках.",
+        "quote": "Internal links not working and linked notes not being exported with PDF",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "GitHub Issues",
+        "product": "cryptpad",
+        "url": "https://github.com/cryptpad/cryptpad/issues/1980",
+        "date": "2025-07-02",
+        "summary": "В CryptPad сообщили о повреждении части внешних ссылок при экспорте презентаций.",
+        "quote": "Presentation’s PDF exports break some external links",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "forum.obsidian.md",
+        "product": "obsidian",
+        "url": "https://forum.obsidian.md/t/16384",
+        "date": "2021-04-12",
+        "summary": "На форуме Obsidian просят сохранить переходы внутри одного документа.",
+        "quote": "PDF export: Make links within same document functional",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "notes-price",
+    "icon": 10,
+    "weeks": 3,
+    "cost": 60,
+    "name": "Хранить старые заметки стало дорого",
+    "category": "Заметки",
+    "kind": "Высокая цена",
+    "problem": "Часть авторов отзывов недовольна ценой Evernote. При большой коллекции заметок переход в другой сервис сам по себе становится задачей.",
+    "audience": "люди с многолетним архивом заметок",
+    "rivals": "Evernote и ручной экспорт. Авторы упоминают рост цены и нежелание платить за лишние функции. Стоимость тарифов отдельно не проверялась.",
+    "product": "Офлайн-архив ENEX с поиском и отчётом по вложениям",
+    "mvp": "импортировать тестовый архив и сверить количество записей и файлов",
+    "money": "разовая лицензия на перенос или услуга миграции",
+    "ai": "написать парсер и тестовые примеры. Проверить вложения вручную и хранить данные локально",
+    "competition": "Высокая",
+    "test": "Предложить перенос небольшой копии архива и проверить готовность оплатить полный экспорт.",
+    "evidence": [
+      {
+        "source": "App Store",
+        "product": "Evernote",
+        "url": "https://apps.apple.com/us/app/id281796108?see-all=reviews&platform=iphone&reviewId=14904921566",
+        "date": "2026-12-12",
+        "summary": "Жалоба на повышение цен.",
+        "quote": "Ever stops price increases by leaps and bounds!",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Evernote",
+        "url": "https://apps.apple.com/us/app/id281796108?see-all=reviews&platform=iphone&reviewId=14821635385",
+        "date": "2026-11-22",
+        "summary": "Автор упоминает рост цены и постепенный перенос записей.",
+        "quote": "It used to be great, but now it’s really buggy, they jacked up the price, and I’m",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Evernote",
+        "url": "https://apps.apple.com/us/app/id281796108?see-all=reviews&platform=iphone&reviewId=14790690132",
+        "date": "2026-11-14",
+        "summary": "Стоимость кажется высокой для простой организации заметок.",
+        "quote": "For basic note organizing, it is pretty expensive.",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Evernote",
+        "url": "https://apps.apple.com/us/app/id281796108?see-all=reviews&platform=iphone&reviewId=14776915399",
+        "date": "2026-11-11",
+        "summary": "Автор пишет о высоких расходах на ненужные ему функции.",
+        "quote": "I have many years of notes. I feel hostage to paying your high fees for",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "routes",
+    "icon": 5,
+    "weeks": 2,
+    "cost": 45,
+    "name": "Подписка мешает просмотру тренировок",
+    "category": "Спорт",
+    "kind": "Высокая цена",
+    "problem": "В отзывах о Strava встречаются жалобы на предложения подписки и доступ к базовым данным. Есть смысл проверить спрос на разовый просмотр маршрута.",
+    "audience": "бегуны, редко участвующие в стартах",
+    "rivals": "Strava и обычные карты. Упоминания подписки относятся к личному опыту авторов. Условия доступа к конкретному маршруту могут отличаться.",
+    "product": "Просмотрщик собственных файлов GPX с профилем высоты и печатной карточкой маршрута",
+    "mvp": "открыть GPX организатора с его разрешения и отрисовать профиль высоты",
+    "money": "разовая продажа отчёта или лицензия организатору забега",
+    "ai": "разобрать GPX и построить график. Проверить точность дистанций и права на карты",
+    "competition": "Высокая",
+    "test": "Предложить организатору пример карты трассы с его логотипом и запросить заказ для следующего старта.",
+    "evidence": [
+      {
+        "source": "App Store",
+        "product": "Strava",
+        "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14929078017",
+        "date": "2026-12-18",
+        "summary": "Автор не хочет оформлять подписку ради просмотра трассы одного забега.",
+        "quote": "I don’t want to pay $11.99/mo just to look at a course for an upcoming race.",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Strava",
+        "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14926570798",
+        "date": "2026-12-18",
+        "summary": "Пользователь недоволен количеством контента только для подписчиков.",
+        "quote": "App has become a cash grab. Entire screen is taken up by subscription only content I",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Strava",
+        "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14921990059",
+        "date": "2026-12-16",
+        "summary": "Автор жалуется на предложения подписки при просмотре собственных данных.",
+        "quote": "Nothing but prompts to have you sign up for the subscription.",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "notion-ai",
+    "icon": 7,
+    "weeks": 2,
+    "cost": 35,
+    "name": "ИИ отвлекает от обычных заметок",
+    "category": "Заметки",
+    "kind": "Жалобы на интерфейс",
+    "problem": "Некоторые авторы отзывов о Notion хотят быстрее добираться до привычных функций без подсказок ИИ.",
+    "audience": "пользователи текстовых заметок и списков",
+    "rivals": "Notion и локальные редакторы. Авторы считают интерфейс перегруженным. У альтернатив уже есть простые режимы, что ограничивает нишу.",
+    "product": "Минималистичный редактор Markdown для одной папки без облака",
+    "mvp": "дать открыть локальную папку и найти заметку одной командой",
+    "money": "разовая лицензия за пакетный импорт и настройку",
+    "ai": "собрать поиск и горячие клавиши, вручную проверить работу с файлами",
+    "competition": "Высокая",
+    "test": "Сравнить время поиска и редактирования на одном наборе заметок. Спросить о платном переносе.",
+    "evidence": [
+      {
+        "source": "App Store",
+        "product": "Notion",
+        "url": "https://apps.apple.com/us/app/id1232780281?see-all=reviews&platform=iphone&reviewId=14914454573",
+        "date": "2026-12-15",
+        "summary": "Автор предпочитал приложение до добавления ИИ.",
+        "quote": "Why does everything have to incorporate AI? The app was fine as it was.",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Notion",
+        "url": "https://apps.apple.com/us/app/id1232780281?see-all=reviews&platform=iphone&reviewId=14909625812",
+        "date": "2026-12-13",
+        "summary": "По словам автора, ИИ мешает находить нужные функции.",
+        "quote": "I used to enjoy Notion and use it a lot, before they suddenly pivoted to AI.",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "App Store",
+        "product": "Notion",
+        "url": "https://apps.apple.com/us/app/id1232780281?see-all=reviews&platform=iphone&reviewId=14902949240",
+        "date": "2026-12-12",
+        "summary": "Автор упоминает ненужный ИИ и лимиты, собирается перейти на Obsidian.",
+        "quote": "Heavy notion user for 3 years. Nice job killing the free plan by limiting blocks.",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "bases",
+    "icon": 6,
+    "weeks": 2,
+    "cost": 25,
+    "name": "Для базы заметок нужен календарь",
+    "category": "Продуктивность",
+    "kind": "Узкая ниша",
+    "problem": "Вместо просмотра дат в таблице пользователи Obsidian Bases просят видеть записи на календарной сетке.",
+    "audience": "авторы контент-планов в Obsidian",
+    "rivals": "Табличное представление и сторонние плагины. В темах предлагают календарный вид, актуальные версии требуют проверки.",
+    "product": "Локальный календарь публикаций из дат в Markdown",
+    "mvp": "собрать недельный вид из поля date в тестовой папке",
+    "money": "продажа шаблонов или настройка базы для команды",
+    "ai": "написать разбор дат и компонент сетки. Проверить совместимость версий плагина",
+    "competition": "Средняя",
+    "test": "Сначала проверить наличие функции в текущей версии. Если пробел сохраняется, предложить редакции платную настройку.",
+    "evidence": [
+      {
+        "source": "forum.obsidian.md",
+        "product": "obsidian",
+        "url": "https://forum.obsidian.md/t/104383",
+        "date": "2025-08-21",
+        "summary": "Предложен календарный вид для базы.",
+        "quote": "Base: Calendar view",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "forum.obsidian.md",
+        "product": "obsidian",
+        "url": "https://forum.obsidian.md/t/108065",
+        "date": "2025-11-16",
+        "summary": "Запрос на скользящий календарь ближайших событий.",
+        "quote": "Upcoming Calendar for Bases - rolling calendar suggestion",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "offline-docs",
+    "icon": 8,
+    "weeks": 3,
+    "cost": 80,
+    "name": "Документация недоступна без сети",
+    "category": "Разработка",
+    "kind": "Узкая ниша",
+    "problem": "В обсуждениях Swift и Svelte просили версии документации для офлайн-чтения. Обращения старые, актуальность нужно проверить заново.",
+    "audience": "преподаватели и разработчики с нестабильным интернетом",
+    "rivals": "Веб-руководства Swift и Svelte. Старые запросы не доказывают, что сейчас нет офлайн-версий.",
+    "product": "Версионные офлайн-пакеты документации с поиском для учебной группы",
+    "mvp": "собрать локальный индекс из разрешённой документации одного проекта",
+    "money": "платная сборка и поддержка комплекта для курса",
+    "ai": "подготовить конвертер и тесты поиска, вручную проверить лицензии и примеры кода",
+    "competition": "Высокая",
+    "test": "Проверить актуальные офлайн-решения и запросить у школы список материалов для пилота.",
+    "evidence": [
+      {
+        "source": "GitHub Issues",
+        "product": "swift-book",
+        "url": "https://github.com/swiftlang/swift-book/issues/2",
+        "date": "2022-08-24",
+        "summary": "В Swift Book запросили поддержку чтения без интернета.",
+        "quote": "Add support for an offline reading experience (ePUB, PDF, etc.)",
+        "paid": false,
+        "found": "2026-12-20"
+      },
+      {
+        "source": "GitHub Issues",
+        "product": "svelte.dev",
+        "url": "https://github.com/sveltejs/svelte.dev/issues/1215",
+        "date": "2022-11-20",
+        "summary": "На сайте Svelte предложили PDF для офлайн-чтения.",
+        "quote": "PDF docs for offline reading",
+        "paid": false,
+        "found": "2026-12-20"
+      }
+    ]
+  }
+]

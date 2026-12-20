@@ -1,5 +1,7 @@
 # Business Radar
 
+[Обзор и автоматизация Pain Radar](PAIN.md) · раздел /#pain. Входящие обращения и доказательства хранятся отдельно от ленты стартапов.
+
 Русскоязычный радар бизнес-идей. Основная ветка [Aptisto/Bisiness-radar](https://github.com/Aptisto/Bisiness-radar/tree/main).
 
 - [Выпуск и откат](RELEASE.md) · [Резервные копии](BACKUP.md) · [История](CHANGELOG.md)

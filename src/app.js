@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
-const titles=['Радар идей','Избранное','Сравнение'],navIcons=['radar','bookmark','git-compare-arrows'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines'],colors=['9981ff 5932e4','49baff 2070e9','36cfb0 009e87','ffa76a f15b34','494a64 181926','ff85b4 d93c86','9275ff 6046d8','ff97bd f5606e','49c9da 028bbd','92bcff 4360db','ffba64 f48929','a573ff 7855e0']
-let items=initial,page=0,mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
+const titles=['Радар идей','Избранное','Сравнение','Pain Radar'],navIcons=['radar','bookmark','git-compare-arrows','activity'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines'],colors=['9981ff 5932e4','49baff 2070e9','36cfb0 009e87','ffa76a f15b34','494a64 181926','ff85b4 d93c86','9275ff 6046d8','ff97bd f5606e','49c9da 028bbd','92bcff 4360db','ffba64 f48929','a573ff 7855e0']
+let items=[...initial,...painSeed.map(g=>analyze(g))],page=location.hash==="#pain"?3:0,mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
 const score=x=>x.parts.reduce((a,b)=>a+b),level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
 $('#logo').innerHTML=I('radar')
@@ -19,6 +19,7 @@ function source(x){
 }
 function rating(x){return '<span class="rating" title="Оценка из 100">'+I('trending-up')+score(x)+'</span>'}
 function card(x){
+ if(x.evidence)return painCard(x)
  let i=items.indexOf(x)
  return `<article data-detail="${i}"><div class="row">${tile(x)}<div class="space"></div>${rating(x)}${btn('bookmark','fav',i,'save '+(fav.includes(x.url)?'active':''),'Избранное')}</div>
  <h2><button data-detail="${i}">${esc(x.name)}</button></h2><p>${esc(x.problem)}</p>
@@ -29,35 +30,36 @@ const dims=['Проблема','Экономичность','Реализаци�
 function compare(){
  const a=cmp.map(lookup).filter(Boolean)
  if(!a.length)return '<div class="panel">Выберите до четырёх идей кнопкой сравнения внизу карточки.<div class="buttons"><button class="btn primary" data-page="0">К идеям</button></div></div>'
- return '<div class="panel"><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Рейтинг':score,'Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>x.money,'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
+ return '<div class="panel"><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Рейтинг':score,'Публикации':x=>x.evidence?.length||'—','Достоверность':x=>x.confidence||'—','Конкуренция':x=>x.competition||'—','Намерение платить':x=>x.evidence?(x.paid?'Заявлено':'Не найдено'):'—','Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>x.money,'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
 }
-function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:x[k]===v}
+function matches(x,k,v){return k==='channel'?x.evidence?.some(e=>e.source===v): k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:x[k]===v}
 const labels={category:'Категория',source:'Источник',cost:'Бюджет до, $',weeks:'Срок до, нед.',score:'Рейтинг от'}
-function reset(){filters={};$('#find input').value=''}
+function reset(){painMode=0;filters={};$('#find input').value=''}
 function render(){
- $('nav').innerHTML=titles.map((t,i)=>'<button data-page="'+i+'" class="'+(page===i?'active':'')+'">'+I(navIcons[i])+(i?t:'Лента идей')+([0,fav.length,cmp.length][i]?'<em>'+[0,fav.length,cmp.length][i]+'</em>':'')+'</button>').join('')
+ $('nav').innerHTML=[0,3,1,2].map(i=>'<button data-page="'+i+'" class="'+(page===i?'active':'')+'">'+I(navIcons[i])+(i?titles[i]:'Лента идей')+([0,fav.length,cmp.length][i]?'<em>'+[0,fav.length,cmp.length][i]+'</em>':'')+'</button>').join('')
  $('#bell').classList.toggle('new',items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='Проверка источников · '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
- $('#stats').innerHTML=[['layers',items.length,'в ленте'],['sparkles',items.filter(x=>score(x)>=threshold).length,'от '+threshold+' баллов'],['globe',new Set(items.map(x=>x.source)).size,'источника']].map(([k,n,t])=>'<span>'+I(k)+'<b>'+n+'</b> '+t+'</span>').join('')
- $('#tools').style.display=page===2?'none':'flex'
+ painHeader()
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['Сетка','Список'][i])).join('')
- $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+labels[k]+' '+esc(v)+I('x')+'</button>').join('')
- let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>(!page||fav.includes(x.url))&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&Object.values(x).join(' ').toLowerCase().includes(q))
+ $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+esc(v)+I('x')+'</button>').join('')
+ let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&JSON.stringify(x).toLowerCase().includes(q))
  a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks][$('#sort select').selectedIndex])
  $('#grid').className=mode?'list':''
- $('#grid').innerHTML=page===2?compare():a.map(card).join('')||'<div class="panel">'+(page&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" data-page="'+(page&&!fav.length?0:page)+'">Показать все</button></div></div>'
+ $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===1&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" data-page="'+(page===1&&!fav.length?0:page)+'">Показать все</button></div></div>'
 }
 const dlg=$('dialog')
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','Закрыть')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option '+(String(x)===String(v)?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
-$('#filter').onclick=()=>modal('Фильтры',Object.entries(labels).map(([k,t])=>'<label>'+t+options(k,['Все',...({cost:[30,50,100,200,300,500],weeks:[1,2,3,4,6],score:[70,80,85,90]}[k]||new Set(items.map(x=>x[k])))],filters[k])+'</label>').join('')+'<div class="buttons"><button class="btn primary" data-apply>Применить</button><button class="btn" data-reset>Сбросить</button></div>')
+$('#filter').onclick=()=>modal('Фильтры',Object.entries(visibleLabels()).map(([k,t])=>'<label>'+t+options(k,['Все',...({cost:[30,50,100,200,300,500],weeks:[1,2,3,4,6],score:[70,80,85,90]}[k]||new Set(k==='channel'?painItems().flatMap(g=>g.evidence.map(e=>e.source)):items.filter(inFeed).map(x=>x[k])))],filters[k])+'</label>').join('')+'<div class="buttons"><button class="btn primary" data-apply>Применить</button><button class="btn" data-reset>Сбросить</button></div>')
 function plan(x){
  let steps=['Провести пять интервью. Целевая группа — '+x.audience+'. Узнать, как часто возникает проблема и сколько стоит её решение.','Сопоставить два варианта из группы «'+x.rivals+'». Найти один сценарий, в котором можно сэкономить время.','Проверить предложение «'+x.name+'» на лендинге. Запросить две заявки на пилот до разработки.','Собрать MVP за '+weeks(x)+' с лимитом '+cost(x)+'. Задача — '+x.mvp+'.','Использовать ИИ, чтобы '+x.ai+'. Замерить время на десяти примерах и записать ошибки.','Предложить пилот трём пользователям. Модель оплаты — '+x.money+'. Продолжать при первой оплате или вернуться к интервью.']
+ if(x.evidence)steps.splice(2,1,x.test)
  modal(x.name,'<p>План запуска · '+weeks(x)+'</p>'+steps.map((s,i)=>'<label class="task"><input type="checkbox" data-step="'+esc(x.url+i)+'" '+(read(x.url+i,false)?'checked':'')+'>'+esc(s)+'</label>').join('')+'<button class="btn" data-detail="'+items.indexOf(x)+'">К разбору</button>')
 }
 function detail(i){
- let x=items[i],others=items.filter(y=>y!==x&&x.category===y.category)
+ let x=items[i];if(x.evidence)return painDetail(x,i)
+ let others=items.filter(y=>!y.evidence&&y!==x&&x.category===y.category)
  modal(x.name,`<div class="row">${rating(x)}<span class="tag">${esc(x.category)}</span></div><div class="meta">${source(x)}</div>
  <h3>${esc(x.title)}</h3><p>${esc(x.ru)}</p><details><summary>Оригинал публикации</summary>${esc(x.original)}</details>
  <div class="buttons"><button class="btn primary" data-plan="${i}">${I('list-checks')}План запуска</button><button class="btn" data-fav="${i}">${fav.includes(x.url)?'Убрать из избранного':'Сохранить'}</button><button class="btn" data-cmp="${i}">${cmp.includes(x.url)?'Убрать из сравнения':'Сравнить'}</button></div>
@@ -82,13 +84,16 @@ document.addEventListener('click',e=>{
  if('close'in d)return dlg.close()
  if('detail'in d)return detail(+d.detail)
  if('plan'in d)return plan(items[d.plan])
+ if('pick'in d){reset();painMode=+d.pick;render();return}
+ if('feed'in d&&page===3)return feedStatus()
+ if('help'in d&&page===3)return modal('Как оцениваем проблемы',methodology)
  if('help'in d)return modal('Методика оценки','<p>Суммируем четыре редакционные оценки от 0 до 25 за понятность проблемы, экономичность запуска, возможность разработки с ИИ и потенциал ниши. Высший балл означает чёткую боль, малые расходы, автономную разработку и понятный путь к покупателю.</p><p>Бюджет в долларах включает ориентир на хостинг, домен и API на этапе MVP. Сложность определяется по сроку для одного разработчика — до двух недель низкая, до четырёх средняя, далее высокая. Баллы не показывают вероятность успеха.</p>')
  if('feed'in d)return modal('Источники и обновления','<p>'+esc($('#live').textContent)+'</p>'+Object.entries(scan?.status||{'GitHub':'получено','Product Hunt':'получено','Hacker News':'получено','DEV':'получено','Reddit':'HTTP 403'}).map(([k,v])=>'<p>'+esc(k)+' — '+esc(v)+'</p>').join('')+'<small>Дата карточки — публикация или создание репозитория. При сбое показывается предыдущая подборка.</small><div class="buttons"><button class="btn" data-reload>Обновить ленту</button></div>')
  if('reload'in d){dlg.close();return sync(true)}
- if('page'in d){page=+d.page;reset();window.scrollTo(0,0)}
+ if('page'in d){page=+d.page;reset();history.replaceState(null,'',page===3?'#pain':location.pathname);window.scrollTo(0,0)}
  if('mode'in d){mode=+d.mode;save('mode',mode)}
  if('pref'in d){threshold=+$('#threshold').value;save('threshold',threshold);dlg.close()}
- if('apply'in d){filters={};for(let k in labels){let el=$('#'+k);if(el.selectedIndex)filters[k]=el.value}dlg.close()}
+ if('apply'in d){filters={};for(let k in visibleLabels()){let el=$('#'+k);if(el.selectedIndex)filters[k]=el.value}dlg.close()}
  if('drop'in d)delete filters[d.drop]
  if('reset'in d){reset();dlg.close()}
  for(let k of ['fav','cmp'])if(k in d){
@@ -103,7 +108,15 @@ document.addEventListener('click',e=>{
 })
 async function sync(manual=false){
  try{let r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw Error()
- let data=await r.json();if(dlg.open)return
+ let data=await r.json()
+ try{
+  let pr=await fetch('/api/pain',{cache:'no-store'})
+  if(!pr.ok)throw Error()
+  let pd=await pr.json()
+  if(dlg.open)return
+  data.items.push(...pd.groups);reports=pd.history;feedURLs=pd.channels;painOnline=true
+ }catch{data.items.push(...items.filter(x=>x.evidence));painOnline=false}
+ if(dlg.open)return
  items=data.items.concat(read('kept',[]).filter(x=>!data.items.some(y=>x.url===y.url)));scan=data.scan;render();if(manual)notify('Лента загружена')
  }catch{$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
 }
