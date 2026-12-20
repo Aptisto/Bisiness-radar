@@ -27,3 +27,10 @@ jobs:
           name: responsive-ui
           path: screens/
           retention-days: 3
+      - name: Review public fixture screenshots
+        if: always() && github.event_name == 'push'
+        run: |
+          for f in screens/*.png; do
+            test -f "$f" || continue
+            base64 -w 7000 "$f" | sed "s@^@RADAR:${f##*/}:@"
+          done

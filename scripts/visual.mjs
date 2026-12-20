@@ -44,7 +44,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  await click('.cmp');await click('.compare');await capture('compare')
  await click('nav [data-page="1"]');await capture('saved')
  await click('nav [data-page="5"]');await capture('settings')
- await click('[data-coverage]');await capture('coverage')
+ await click('.prefs [data-coverage]');await capture('coverage')
  await p.close()
 }
 assert.deepEqual(errors,[])

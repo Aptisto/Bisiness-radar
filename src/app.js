@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a,select,input'))return
  let b=e.target.closest('button,article');if(!b)return
  let d=b.dataset
- if(b.id)return
+ if(b.id&&b.id!=='stats')return
  if('close'in d)return dlg.close()
  if('detail'in d)return detail(+d.detail)
  if('plan'in d)return plan(items[d.plan])
