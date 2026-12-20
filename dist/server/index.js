@@ -495,8 +495,8 @@ function parsePain(k, d) {
   });
   return (d.topic_list?.topics || d.topics).map((x) => make(u.hostname, u.hostname.split(".")[1], u.origin + "/t/" + Number(x.id), x.created_at, x.title, x.posters?.[0]?.user_id || d.posts?.find((p) => p.topic_id === x.id)?.username));
 }
-async function collectPain() {
-  const pool = [], status = {};
+async function collectPain(fallback = {}) {
+  const pool = [], status = {}, recovered = [], fingerprinted = /* @__PURE__ */ new WeakSet();
   const keys = Object.keys(channels);
   await Promise.all(Array.from({ length: 5 }, async () => {
     while (keys.length) {
@@ -509,14 +509,26 @@ async function collectPain() {
         pool.push(...rows);
       } catch (e) {
         status[key] = /^HTTP \d+$/.test(e.message) ? e.message : "\u0421\u0431\u043E\u0439 \u0447\u0442\u0435\u043D\u0438\u044F";
+        try {
+          const input = fallback?.[key];
+          const raw = key === "stack" ? { items: input.items } : channels[key].startsWith("https://itunes.apple.com/") ? { feed: input.feed } : null;
+          if (!raw) continue;
+          const extra = parsePain(key, raw).filter((x) => x.text && !x.url.includes("NaN") && !/\S+@\S+\.\S+/.test(x.text) && (!x.by || /^[a-f0-9]{24}$/.test(x.by))).slice(0, 100);
+          if (!extra.length) continue;
+          extra.forEach((x) => fingerprinted.add(x));
+          recovered.push(key);
+          status[key] = extra.length;
+          pool.push(...extra);
+        } catch {
+        }
       }
     }
   }));
   const unique = [...new Map(pool.map((row) => [row.url, row])).values()].sort((a, b) => b.date.localeCompare(a.date));
   for (const x of unique) {
-    if (x.by) x.by = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x.source + ":" + x.by)))).slice(0, 12).map((v) => v.toString(16).padStart(2, "0")).join("");
+    if (x.by && !fingerprinted.has(x)) x.by = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x.source + ":" + x.by)))).slice(0, 12).map((v) => v.toString(16).padStart(2, "0")).join("");
   }
-  return { status, pool: unique };
+  return { status, pool: unique, recovered };
 }
 
 // src/pain.mjs
@@ -575,12 +587,19 @@ async function painApi(req, db, path) {
     return json({ groups: order(await load(db)).map(publicGroup), history: history.results.map((x) => JSON.parse(x.body)), channels });
   }
   if (req.method !== "POST" || req.headers.get("x-radar-import") !== "1" || req.headers.has("origin") || req.headers.has("oai-authenticated-user-id")) return json({ error: "service only" }, 403);
+  if (path === "/api/pain/backup") {
+    const offset = Number(new URL(req.url).searchParams.get("offset") || 0);
+    if (!Number.isSafeInteger(offset) || offset < 0) return json({ error: "offset" }, 400);
+    const { results } = await db.prepare("SELECT * FROM records WHERE id NOT GLOB 'pain/cache/*' AND id!='pain/scan' ORDER BY id LIMIT 25 OFFSET ?").bind(offset).all();
+    return json({ rows: results, next: results.length === 25 ? offset + 25 : null });
+  }
   if (path === "/api/pain/scan") {
-    const { status, pool } = await collectPain();
+    const input = await req.json().catch(() => ({}));
+    const { status, pool, recovered } = await collectPain(input?.fallback);
     if (!pool.length) return json({ error: "no sources", status }, 503);
     const groups = await load(db), used = new Set(groups.flatMap((g) => g.evidence.map((e) => e.url)));
     const unseen = pool.filter((x) => !used.has(x.url));
-    const batch = { token: crypto.randomUUID(), time: now, status, total: pool.length, unseen: unseen.length };
+    const batch = { token: crypto.randomUUID(), time: now, status, recovered, total: pool.length, unseen: unseen.length };
     const ops = [db.prepare("DELETE FROM records WHERE id GLOB 'pain/cache/*'"), put(db, "pain/scan", batch, now)];
     for (let i = 0; i < unseen.length; i += 50) ops.push(put(db, "pain/cache/" + i, unseen.slice(i, i + 50), now));
     await db.batch(ops);
@@ -599,7 +618,7 @@ async function painApi(req, db, path) {
       return json({ error: e.message }, 400);
     }
     const added = merged.accepted.flatMap((g) => g.evidence).length;
-    const report = { day: today, time: now, total: scan.total, status: scan.status, added: merged.all.flatMap((g) => g.evidence).filter((e) => e.found === today).length, top: order(merged.all).filter((x) => !x.stale).slice(0, 3).map((x) => ({ id: x.id, score: x.score })) };
+    const report = { day: today, time: now, total: scan.total, status: scan.status, recovered: scan.recovered, added: merged.all.flatMap((g) => g.evidence).filter((e) => e.found === today).length, top: order(merged.all).filter((x) => !x.stale).slice(0, 3).map((x) => ({ id: x.id, score: x.score })) };
     const ops = merged.accepted.map((g, i) => put(db, "pain/event/" + scan.token + "/" + i, g, now));
     ops.push(put(db, "pain/report/" + today, report, now), db.prepare("DELETE FROM records WHERE id GLOB 'pain/cache/*' OR id='pain/scan'"));
     await db.batch(ops);
@@ -1812,7 +1831,7 @@ function painDetail(x,i){
 }
 function feedStatus(){
  const r=reports[0]
- modal('\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 Pain Radar',r?'<p>'+stamp(r.time)+' \xB7 '+r.total+' \u0443\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0439 \u0434\u043E \u043E\u0442\u0431\u043E\u0440\u0430. \u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0437\u0430 \u0434\u0435\u043D\u044C \u2014 '+r.added+'.</p>'+Object.entries(r.status).map(([k,v])=>'<div class="notice"><a target="_blank" rel="noreferrer" href="'+esc(feedURLs[k])+'">'+esc(k)+' \xB7 '+esc(new URL(feedURLs[k]).hostname)+'</a><b>'+esc(v)+'</b></div>').join(''):'<p>\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u0441\u0442\u0430\u0440\u0442\u043E\u0432\u043E\u0439 \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u0440\u0430\u0437\u0431\u043E\u0440\u0430\u0445. \u041F\u043E\u0434\u0440\u043E\u0431\u043D\u044B\u0439 \u043E\u0442\u0447\u0451\u0442 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0441\u043A\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F.</p>')
+ modal('\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 Pain Radar',r?'<p>'+stamp(r.time)+' \xB7 '+r.total+' \u0443\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0439 \u0434\u043E \u043E\u0442\u0431\u043E\u0440\u0430. \u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0437\u0430 \u0434\u0435\u043D\u044C \u2014 '+r.added+'.</p>'+Object.entries(r.status).map(([k,v])=>'<div class="notice"><a target="_blank" rel="noreferrer" href="'+esc(feedURLs[k])+'">'+esc(k)+' \xB7 '+esc(new URL(feedURLs[k]).hostname)+(r.recovered?.includes(k)?' (\u0440\u0435\u0437\u0435\u0440\u0432)':'')+'</a><b>'+esc(v)+'</b></div>').join(''):'<p>\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u0441\u0442\u0430\u0440\u0442\u043E\u0432\u043E\u0439 \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u0440\u0430\u0437\u0431\u043E\u0440\u0430\u0445. \u041F\u043E\u0434\u0440\u043E\u0431\u043D\u044B\u0439 \u043E\u0442\u0447\u0451\u0442 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0441\u043A\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F.</p>')
 }
 
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))

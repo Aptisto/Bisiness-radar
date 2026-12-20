@@ -39,8 +39,8 @@ export function parsePain(k,d){
  })
  return (d.topic_list?.topics||d.topics).map(x=>make(u.hostname,u.hostname.split('.')[1],u.origin+'/t/'+Number(x.id),x.created_at,x.title,x.posters?.[0]?.user_id||d.posts?.find(p=>p.topic_id===x.id)?.username))
 }
-export async function collectPain(){
- const pool=[],status={}
+export async function collectPain(fallback={}){
+ const pool=[],status={},recovered=[],fingerprinted=new WeakSet()
  const keys=Object.keys(channels)
  await Promise.all(Array.from({length:5},async()=>{
   while(keys.length){
@@ -51,12 +51,22 @@ export async function collectPain(){
     const rows=parsePain(key,await res.json()).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text))
     status[key]=rows.length
     pool.push(...rows)
-   }catch(e){status[key]=/^HTTP \d+$/.test(e.message)?e.message:'Сбой чтения'}
+   }catch(e){
+    status[key]=/^HTTP \d+$/.test(e.message)?e.message:'Сбой чтения'
+    try{
+     const input=fallback?.[key]
+     const raw=key==='stack'?{items:input.items}:channels[key].startsWith('https://itunes.apple.com/')?{feed:input.feed}:null
+     if(!raw)continue
+     const extra=parsePain(key,raw).filter(x=>x.text&&!x.url.includes('NaN')&&!/\S+@\S+\.\S+/.test(x.text)&&(!x.by||/^[a-f0-9]{24}$/.test(x.by))).slice(0,100)
+     if(!extra.length)continue
+     extra.forEach(x=>fingerprinted.add(x));recovered.push(key);status[key]=extra.length;pool.push(...extra)
+    }catch{ /* Keep the original error for this channel. */ }
+   }
   }
  }))
  const unique=[...new Map(pool.map(row=>[row.url,row])).values()].sort((a,b)=>b.date.localeCompare(a.date))
  for(const x of unique){
-  if(x.by)x.by=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x.source+':'+x.by)))).slice(0,12).map(v=>v.toString(16).padStart(2,'0')).join('')
+  if(x.by&&!fingerprinted.has(x))x.by=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x.source+':'+x.by)))).slice(0,12).map(v=>v.toString(16).padStart(2,'0')).join('')
  }
- return {status,pool:unique}
+ return {status,pool:unique,recovered}
 }

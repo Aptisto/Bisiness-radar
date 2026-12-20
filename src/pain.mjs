@@ -54,12 +54,19 @@ export async function painApi(req,db,path){
   return json({groups:order(await load(db)).map(publicGroup),history:history.results.map(x=>JSON.parse(x.body)),channels})
  }
  if(req.method!=='POST'||req.headers.get('x-radar-import')!=='1'||req.headers.has('origin')||req.headers.has('oai-authenticated-user-id'))return json({error:'service only'},403)
+ if(path==='/api/pain/backup'){
+  const offset=Number(new URL(req.url).searchParams.get('offset')||0)
+  if(!Number.isSafeInteger(offset)||offset<0)return json({error:'offset'},400)
+  const {results}=await db.prepare("SELECT * FROM records WHERE id NOT GLOB 'pain/cache/*' AND id!='pain/scan' ORDER BY id LIMIT 25 OFFSET ?").bind(offset).all()
+  return json({rows:results,next:results.length===25?offset+25:null})
+ }
  if(path==='/api/pain/scan'){
-  const {status,pool}=await collectPain()
+  const input=await req.json().catch(()=>({}))
+  const {status,pool,recovered}=await collectPain(input?.fallback)
   if(!pool.length)return json({error:'no sources',status},503)
   const groups=await load(db),used=new Set(groups.flatMap(g=>g.evidence.map(e=>e.url)))
   const unseen=pool.filter(x=>!used.has(x.url))
-  const batch={token:crypto.randomUUID(),time:now,status,total:pool.length,unseen:unseen.length}
+  const batch={token:crypto.randomUUID(),time:now,status,recovered,total:pool.length,unseen:unseen.length}
   const ops=[db.prepare("DELETE FROM records WHERE id GLOB 'pain/cache/*'"),put(db,'pain/scan',batch,now)]
   for(let i=0;i<unseen.length;i+=50)ops.push(put(db,'pain/cache/'+i,unseen.slice(i,i+50),now))
   await db.batch(ops)
@@ -74,7 +81,7 @@ export async function painApi(req,db,path){
   let merged
   try{merged=mergeGroups(await load(db),data.groups,pool,today)}catch(e){return json({error:e.message},400)}
   const added=merged.accepted.flatMap(g=>g.evidence).length
-  const report={day:today,time:now,total:scan.total,status:scan.status,added:merged.all.flatMap(g=>g.evidence).filter(e=>e.found===today).length,top:order(merged.all).filter(x=>!x.stale).slice(0,3).map(x=>({id:x.id,score:x.score}))}
+  const report={day:today,time:now,total:scan.total,status:scan.status,recovered:scan.recovered,added:merged.all.flatMap(g=>g.evidence).filter(e=>e.found===today).length,top:order(merged.all).filter(x=>!x.stale).slice(0,3).map(x=>({id:x.id,score:x.score}))}
   const ops=merged.accepted.map((g,i)=>put(db,'pain/event/'+scan.token+'/'+i,g,now))
   ops.push(put(db,'pain/report/'+today,report,now),db.prepare("DELETE FROM records WHERE id GLOB 'pain/cache/*' OR id='pain/scan'"))
   await db.batch(ops)

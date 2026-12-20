@@ -62,5 +62,5 @@ function painDetail(x,i){
 }
 function feedStatus(){
  const r=reports[0]
- modal('Источники Pain Radar',r?'<p>'+stamp(r.time)+' · '+r.total+' уникальных публикаций до отбора. Добавлено за день — '+r.added+'.</p>'+Object.entries(r.status).map(([k,v])=>'<div class="notice"><a target="_blank" rel="noreferrer" href="'+esc(feedURLs[k])+'">'+esc(k)+' · '+esc(new URL(feedURLs[k]).hostname)+'</a><b>'+esc(v)+'</b></div>').join(''):'<p>Источники стартовой подборки доступны в разборах. Подробный отчёт появится после сканирования.</p>')
+ modal('Источники Pain Radar',r?'<p>'+stamp(r.time)+' · '+r.total+' уникальных публикаций до отбора. Добавлено за день — '+r.added+'.</p>'+Object.entries(r.status).map(([k,v])=>'<div class="notice"><a target="_blank" rel="noreferrer" href="'+esc(feedURLs[k])+'">'+esc(k)+' · '+esc(new URL(feedURLs[k]).hostname)+(r.recovered?.includes(k)?' (резерв)':'')+'</a><b>'+esc(v)+'</b></div>').join(''):'<p>Источники стартовой подборки доступны в разборах. Подробный отчёт появится после сканирования.</p>')
 }

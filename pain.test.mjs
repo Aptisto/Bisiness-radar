@@ -59,3 +59,16 @@ test('worker scan, service gate, import, isolation and replay protection',async 
  assert.equal((await (await call('data')).json()).items.length,12)
  db.close()
 })
+test('secondary feed is used on failure only, author keys stay private',async t=>{
+ const {collectPain}=await import('./src/pain-feeds.mjs')
+ t.mock.method(globalThis,'fetch',async u=>u===channels.stack?Response.json({items:[]}):new Response('blocked',{status:403}))
+ const fallback={stack:{items:[{question_id:1,creation_date:1,title:'old'}]},notion:{feed:{entry:[{'im:rating':{label:'2'},id:{label:'42'},author:{uri:{label:'a'.repeat(24)}},content:{label:'Example'},updated:{label:'2026-01-01'}}]}}}
+ const {pool,status,recovered}=await collectPain(fallback)
+ assert.deepEqual(recovered,['notion'])
+ assert.equal(status.stack,0)
+ assert.equal(pool.length,1)
+ assert.equal(pool[0].by,'a'.repeat(24))
+ assert.match(pool[0].url,/^https:\/\/apps.apple.com\//)
+ const r=await worker.fetch(new Request('https://example.org/api/pain/backup'),{})
+ assert.equal(r.status,403)
+})
