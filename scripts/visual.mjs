@@ -10,7 +10,7 @@ const {time,counts,status,total}=coverage
 for(const [id,value] of [['scan',{time,counts,status:counts}],['pain/report/snapshot',{time,status,total,day:new Date(time).toISOString().slice(0,10),added:0,top:[]}]])db.prepare('insert into records values (?,?,?)').run(id,JSON.stringify(value),time)
 const DB={prepare(sql){return {all:()=>({results:db.prepare(sql).all()})}}}
 mkdirSync('screens',{recursive:true})
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'})
 const errors=[]
 try{
 for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,800]]){
@@ -19,7 +19,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  p.on('pageerror',err=>errors.push(String(err)))
  await p.route('https://radar.test/**',async r=>{
   const response=await app.fetch(new Request(r.request().url()),{DB})
-  await r.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),contentType:response.headers.get('content-type')||'text/plain'})
+  await r.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),headers:Object.fromEntries(response.headers)})
  })
  await p.goto('https://radar.test/')
  await p.waitForFunction(()=>document.querySelector('#stats')?.textContent.includes('Материалы'))
@@ -54,10 +54,26 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
   },manifest.icons))
  }
  await capture('home')
+ assert(await p.locator('.picks strong').evaluateAll(list=>list.every(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1)))
+ await click('#brief [data-founder]');await capture('profile')
+ await p.fill('[name=budget]','80');await p.fill('[name=market]','Казахстан')
+ await click('#founderForm .primary')
+ assert(await p.locator('#brief').innerText().then(s=>s.includes('По вашему профилю')))
+ await click('article [data-insight]');await capture('study')
+ await p.fill('[name=price]','4')
+ assert((await p.locator('#scenarios').innerText()).includes('Положительной маржи нет'))
+ await p.fill('[name=price]','25');await click('#moneyForm .primary')
+ assert.equal(await p.inputValue('[name=price]'),'25')
+ await click('#inside [data-research]');await capture('chat')
+ await click('[data-suggest="2"]');assert((await p.inputValue('textarea')).includes('риски'))
+ await click('[data-scope]');await click('#pool label:nth-child(2)');await click('[data-attach]')
+ assert.equal(await p.locator('.scope button').count(),2)
+ await click('.close')
  await click('#stats');await p.locator('dialog[open] .geo').first().waitFor()
  assert.equal(await p.locator('.geo').count(),10);await click('.close')
  await click('#theme');await capture('light')
  await click('nav [data-page="0"]');await capture('business')
+ await click('article [data-research]');await capture('chat-light');await click('.close')
  await click('#filter');await capture('filters')
  await p.selectOption('#region',{label:'Африка'});await click('[data-apply]')
  assert.equal(await p.locator('article').count(),1)
@@ -76,6 +92,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  assert(await p.locator('.proof').count()>=2);await click('.close')
  await click('.cmp');await click('.compare');await capture('compare')
  assert.equal(await p.locator('tr:first-child th').count(),3)
+ await click('[data-multichat]');assert.equal(await p.locator('.scope button').count(),2);await click('.close')
  await click('nav [data-page="1"]');await capture('saved')
  await click('nav [data-page="5"]');await capture('settings')
  await click('.prefs [data-coverage]');await capture('coverage')

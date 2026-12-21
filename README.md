@@ -1,4 +1,6 @@
-# Business Radar 1.4.0
+# Business Radar 1.5.0
+
+[Персональный рейтинг, сценарии и локальный AI Analyst](INTELLIGENCE.md)
 
 [Глобальный поиск, аналитика и проверка интерфейса](GLOBAL.md) · [Новые разборы](src/world-seed.json) · [Охват для тестов](data/coverage.json)
 

@@ -51,7 +51,7 @@ function coverage(){
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
- return '<section class="panel prefs"><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 1.4.0</small></section>'
+ return '<section class="panel prefs"><h2>Персонализация</h2><div class="buttons">'+aiButtons+'</div><button class="notice" data-library>История исследований</button><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 1.5.0</small></section>'
 }
 function heading(){
  const home=page===4
@@ -86,6 +86,7 @@ function card(x){
  <div class="overview"><h2><button data-detail="${i}">${esc(x.name)}</button></h2><p>${esc(x.problem)}</p></div>
  ${pain?'<div class="signal">'+I('activity')+'Публикации · '+x.evidence.length+'<span>'+x.confidence+' достоверность</span></div>':''}
  <div class="tags row"><span>${I('wallet')}${cost(x)}</span><span>${I('clock-3')}${weeks(x)}</span><span>${I('sparkles')}ИИ · ${solo(x).toLowerCase()}</span></div>
+ <div class="lens"><button data-insight="${i}">${I('chart-pie')}Подходит мне · ${matchScore(x)}</button><button data-research="${i}">${I('sparkles')}AI Analyst</button></div>
  <div class="meta">${country.length?I('map-pin')+esc(country[0])+(country.length>1?' +'+(country.length-1):''):I('globe')+'Без региона'}<em>·</em>${pain?'<button data-detail="'+i+'">Источники</button>':source(x)}${btn('git-compare-arrows','cmp',i,'cmp '+(cmp.includes(x.url)?'active':''),'Сравнение')}</div></article>`
 }
 function openFilter(){

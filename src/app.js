@@ -3,11 +3,12 @@ const titles=['Business Radar','Избранное','Сравнение','Pain R
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
 const level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
+/*insights*/
 $('#user').innerHTML=I('circle-user-round')
 $('#bell').innerHTML=I('bell')
 $('#filter').innerHTML=I('sliders-horizontal')+'Фильтры'
 $('#find').innerHTML=I('search')+'<input type="search" aria-label="Поиск" placeholder="Поиск идей и стартапов"><kbd>/</kbd>'
-$('#sort').innerHTML=I('arrow-down-wide-narrow')+'<select aria-label="Сортировка"><option>По рейтингу</option><option>Сначала новые</option><option>Дешевле</option><option>Быстрее</option></select>'
+$('#sort').innerHTML=I('arrow-down-wide-narrow')+'<select aria-label="Сортировка"><option>По рейтингу</option><option>Сначала новые</option><option>Дешевле</option><option>Быстрее</option><option>Подходит мне</option></select>'
 $('#find input').oninput=()=>{if([2,5].includes(page)||page===3&&painMode===4){let q=$('#find input').value;go(4);$('#find input').value=q}render()}
 $('#sort select').onchange=render
 $('footer').innerHTML='<button data-help>'+I('circle-help')+'Как считается рейтинг</button><button data-feed>'+I('database')+'Источники и обновления</button>'
@@ -18,12 +19,15 @@ const dims=['Проблема','Экономичность','Реализаци�
 function compare(){
  const a=cmp.map(lookup).filter(Boolean)
  if(!a.length)return '<div class="panel">Выберите до четырёх идей кнопкой сравнения внизу карточки.<div class="buttons"><button class="btn primary" data-page="0">К идеям</button></div></div>'
- return '<div class="panel"><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Рейтинг':score,'Самостоятельно с ИИ':solo,'Рынок / витрина':x=>countriesFor(x).join(', ')||'—','Публикации':x=>x.evidence?.length||'—','Достоверность':x=>x.confidence||'—','Конкуренция':x=>x.competition||'—','Намерение платить':x=>x.evidence?(x.paid?'Заявлено':'Не найдено'):'—','Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>x.money,'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
+ return '<div class="panel"><button class="btn fit" data-multichat>'+I('sparkles')+'Сравнить с AI Analyst</button><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Подходит мне':matchScore,'Сигналы спроса':x=>study(x).demand,'Риск':x=>study(x).risk,'Безубыточность, продаж / мес. (сценарий)':x=>study(x).model.threshold??'Недостижима','Рейтинг':score,'Самостоятельно с ИИ':solo,'Рынок / витрина':x=>countriesFor(x).join(', ')||'—','Публикации':x=>x.evidence?.length||'—','Достоверность':x=>x.confidence||'—','Конкуренция':x=>x.competition||'—','Намерение платить':x=>x.evidence?(x.paid?'Заявлено':'Не найдено'):'—','Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>x.money,'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
 }
 function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
 const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до, $',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
+ insights.clear()
+ $('#brief').innerHTML=''
+ if(page===4)dayPanel()
  $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+(navIcons[i]==='brand'?'<img alt="" width="23" height="23" src="/icons/icon-72.png">':I(navIcons[i]))+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
  $('#bell').classList.toggle('new',items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
@@ -32,7 +36,7 @@ function render(){
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['Сетка','Список'][i])).join('')
  $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+esc(v)+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
- a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks][$('#sort select').selectedIndex])
+ a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
  if(page===5){$('#grid').innerHTML=settings();return}
  if(page===4&&!q&&!segment&&!Object.keys(filters).length&&!$('#sort select').selectedIndex){
  const best=a.filter(x=>!x.evidence).slice(0,2),pain=a.find(x=>x.evidence&&!x.stale)
@@ -55,7 +59,7 @@ function plan(x){
 function detail(i){
  let x=items[i];if(x.evidence)return painDetail(x,i)
  let others=items.filter(y=>!y.evidence&&y!==x&&x.category===y.category)
- modal(x.name,`<div class="row">${rating(x)}<span class="tag">${esc(x.category)}</span></div><div class="meta">${source(x)} · ${date(x.date)}</div>${regionNote(x)}
+ modal(x.name,`<div class="row">${rating(x)}<span class="tag">${esc(x.category)}</span></div><div class="meta">${source(x)} · ${date(x.date)}</div>${smartActions(i)}${regionNote(x)}
  <h3>По материалам источника</h3><p>${esc(x.ru)}</p><details><summary>Оригинал публикации</summary><b>${esc(x.title)}</b><br>${esc(x.original)}</details>
  <div class="buttons"><button class="btn primary" data-plan="${i}">${I('list-checks')}План запуска</button><button class="btn" data-fav="${i}">${fav.includes(x.url)?'Убрать из избранного':'Сохранить'}</button><button class="btn" data-cmp="${i}">${cmp.includes(x.url)?'Убрать из сравнения':'Сравнить'}</button></div>
  <h3>Гипотеза для своего продукта</h3><p>${esc(x.problem)} Кому предложить — ${esc(x.audience)}.</p>
@@ -81,7 +85,8 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a,select,input'))return
  let b=e.target.closest('button,article');if(!b)return
  let d=b.dataset
- if(b.id&&b.id!=='stats')return
+ if(b.id&&b.id!=='stats'||b.matches('form button:not([type]),button[type=submit]'))return
+ if(intelligenceAction(d))return
  if('close'in d)return dlg.close()
  if('detail'in d)return detail(+d.detail)
  if('plan'in d)return plan(items[d.plan])
@@ -121,7 +126,7 @@ async function sync(manual=false){
   data.items.push(...pd.groups);reports=pd.history;feedURLs=pd.channels;painOnline=true
  }catch{data.items.push(...items.filter(x=>x.evidence));painOnline=false}
  if(dlg.open)return
- items=data.items.concat(read('kept',[]).filter(x=>!data.items.some(y=>x.url===y.url)));scan=data.scan;render();if(manual)notify('Лента загружена')
+ items=data.items.concat(read('kept',[]).filter(x=>!data.items.some(y=>x.url===y.url))).map(x=>x.evidence?analyze(x):x);scan=data.scan;render();recordSignals();if(manual)notify('Лента загружена')
  }catch{$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
 }
 theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'));sync();setInterval(()=>sync(),600000)

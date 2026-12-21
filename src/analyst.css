@@ -1,0 +1,41 @@
+.daily{margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--tint),var(--card) 60%));border:1px solid var(--line);border-radius:20px}
+.daily h2{margin:2px 0 0;font-size:21px;letter-spacing:-.04em}
+.daily .buttons{margin:0}.daily>.row{flex-wrap:wrap}
+.picks,.scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.picks button,.match,.scenarios div{padding:14px;background:var(--shade);border:1px solid var(--line);border-radius:14px;text-align:left;overflow-wrap:anywhere;line-height:1.4}
+.picks button,.match{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+.picks button:hover,.scope button:hover{border-color:var(--accent)}
+.picks small,.match small,.scenarios small,.historyLine small{display:block;font-size:12px;font-weight:450;margin-top:4px}
+.picks strong,.match strong,.scenarios strong{font-size:23px;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:tabular-nums}
+.match strong{font-size:34px}.match button{margin-left:auto}.scenarios{margin:12px 0}.scenarios strong{display:block;font-size:19px;margin:6px 0}.scenarios .negative{color:var(--violet)}
+.lens,.historyLine,.modelRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lens{margin-top:16px}.lens+.meta{margin-top:12px}.lens button,.promptList button,.scope button{padding:7px 9px;border-radius:10px;gap:5px;font-size:13px;font-weight:600;background:var(--shade)}
+.lens svg{width:16px;height:16px}.lens button:first-child,.btn.fit{color:var(--accent);background:var(--tint);border-color:transparent}.lens button:last-child{color:var(--violet)}
+.lens button:hover,.promptList button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.list .lens{grid-column:2;grid-row:3;justify-content:flex-start;margin:0}
+.machineFields,.meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.meters div{font-size:14px;color:var(--dim)}.meters b{float:right;color:var(--text)}
+.meters i{display:block;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--accent) var(--level),var(--shade) var(--level));margin-top:7px}
+#inside form label{display:block;color:var(--dim);font-size:14px;min-width:0}
+#inside form input,#inside form select,#topicSearch,#inside textarea{box-sizing:border-box;width:100%;margin-top:5px;border-radius:12px;border:1px solid var(--line);background-color:var(--shade);color:var(--text);padding:10px 12px;font:inherit;font-size:16px;height:auto;min-width:0}
+#inside form select{padding-right:30px}
+#inside textarea{display:block;min-height:90px;resize:vertical;margin:0 0 10px}
+#inside :is(input,textarea,select):focus-visible{outline:2px solid var(--accent)}
+#inside li{margin:6px 0;color:var(--dim)}#inside ul{padding-left:19px}
+#chatPane .buttons{gap:16px}#chatPane .buttons button{font-size:13px}
+.scope,.promptList{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.scope{color:var(--accent);font-size:14px}.scope button{background:var(--tint);border:1px solid transparent;text-align:left}
+.promptList button{color:var(--dim);font-weight:500}.bubble,#pending:not(:empty){padding:14px 16px;border-radius:16px;background:var(--shade);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font-size:15px;line-height:1.6}
+.bubble.ask{margin-left:10%;background:var(--tint)}.running #pending{border-left:3px solid var(--accent)}
+#chatPane:not(.running) [data-halt],#chatPane.running [type=submit],#pool label[hidden]{display:none}
+#inside .modelRow select{margin:0;flex:1 1 200px;font-size:14px}.modelRow{margin-bottom:10px}
+#chatPane button:disabled{opacity:.55;cursor:wait}.historyLine{border-top:1px solid var(--line);padding:12px 0}
+.historyLine button:first-child{display:block;text-align:left;flex:1;overflow-wrap:anywhere;min-width:0}
+#chatPane details p{margin:10px 0}#inside{overflow-wrap:anywhere}
+@media(max-width:1050px){.list .lens{grid-area:auto}.picks button{align-items:flex-start;flex-direction:column;gap:2px}}
+@media(max-width:740px){.picks,.scenarios{grid-template-columns:1fr}.picks button{flex-direction:row;align-items:center;gap:12px;padding:11px 13px}.daily{padding:15px}.daily .space{display:none}.daily h2{font-size:19px}.scenarios div{display:grid;grid-template-columns:1fr 1fr;align-items:center}.scenarios small:last-child{grid-row:1/3;grid-column:2}.daily .btn{font-size:13px;padding:0 10px}.list .lens{margin-top:9px}.meters{grid-template-columns:1fr}.machineFields{gap:9px}.machineFields label{display:flex!important;flex-direction:column;justify-content:space-between}.lens button{font-size:12px;padding:7px}.lens{gap:4px}}
+@media(max-width:390px){.lens svg{display:none}.daily .btn{padding:0 8px}.daily .buttons{gap:5px}#inside .modelRow select{flex-basis:100%}.machineFields{grid-template-columns:1fr}}
+.picks strong,.match strong{white-space:nowrap;flex-shrink:0}
+.picks span{min-width:0}
+#chatPane.running .modelRow{position:sticky;bottom:0;background:var(--card);padding:7px 0}
+#inside .modelRow button{flex-grow:1}

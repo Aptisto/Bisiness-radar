@@ -49,7 +49,12 @@ export default {async fetch(req,env){
  let res=await db.batch(ops)
  return json({added:res.slice(0,-1).reduce((n,r)=>n+r.meta.changes,0),time:now})
  }
- if(path==='/')return new Response(HTML,{headers:{'Cache-Control':'private, no-cache','Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'"}})
+ if(path==='/analyst.mjs'||path==='/analyst.wasm'){
+  const js=path.endsWith('.mjs')
+  const headers={'Cache-Control':'private, no-cache','Content-Type':js?'text/javascript; charset=utf-8':'application/wasm'}
+  return new Response(js?RUNTIME:Uint8Array.fromBase64?Uint8Array.fromBase64(WASM):Uint8Array.from(atob(WASM),c=>c.charCodeAt(0)),{headers})
+ }
+ if(path==='/')return new Response(HTML,{headers:{'Cache-Control':'private, no-cache','Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'"}})
  if(typeof BRAND!=='undefined')return brandResponse(req,path,BRAND)
  return new Response('Нет страницы',{status:404})
 }}
