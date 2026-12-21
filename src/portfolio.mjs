@@ -1,3 +1,4 @@
+import {validPipeline} from './decisions.mjs'
 export const portfolioKeys=['founder','projects','research','cases','watching','lastProject','fav','cmp','scoreTrail']
 export function exportPortfolio(store){
  const data=Object.fromEntries(portfolioKeys.map(k=>[k,JSON.parse(store.getItem('br:'+k)??(k==='lastProject'||k==='founder'?'null':k==='cases'||k==='scoreTrail'?'{}':'[]'))]))
@@ -27,6 +28,7 @@ export function portfolioData(text){
  check(uniqueIds(d.projects)&&uniqueIds(d.research)&&uniqueIds(d.watching))
  check(d.lastProject===null||safeId(d.lastProject))
  for(const p of d.projects){
+  check((p.pipeline===undefined||validPipeline(p.pipeline))&&(p.focus===undefined||typeof p.focus==='boolean'))
   check(string(p.title)&&safeId(p.changed)&&money(p.money)&&values(p.notes)&&list(p.done,n=>Number.isInteger(n)&&n>=0&&n<6))
   check(strings(p.h,'key name category problem mvp money audience ai test advantage rationale rivals gap alternative')&&list(p.h.inputs,string)&&p.h.inputs.length&&num(p.h.cost)&&num(p.h.weeks)&&(!p.h.generated||num(p.h.novelty)))
   check(list(p.sources,s=>strings(s,'name category')&&refs(s.refs))&&list(p.tests,values)&&p.tests.length&&p.tests.every(t=>strings(t,'claim method metric target observed outcome date')))

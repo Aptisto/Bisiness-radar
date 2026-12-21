@@ -1,6 +1,7 @@
 {
   "checked": "2026-12-21",
   "issues": [
+    "Adobe отзывы",
     "Airbnb USD",
     "Airbnb отзывы",
     "Booking USD",
@@ -3281,6 +3282,60 @@
       "product": "",
       "title": "Bp.dev – Free website traffic radar and remote MCP server",
       "url": "https://news.ycombinator.com/item?id=50987291",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987386",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "DWS – A dynamic working set method for compressed sensing",
+      "url": "https://news.ycombinator.com/item?id=50987386",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987493",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Open-source View Source with XPath/JSONPath search and font viewer",
+      "url": "https://news.ycombinator.com/item?id=50987493",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987675",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Planlay – free tile, flooring and heating planners in 20 languages",
+      "url": "https://news.ycombinator.com/item?id=50987675",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987780",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Free EU stock prices API thanks to EU reg. MiFID II",
+      "url": "https://news.ycombinator.com/item?id=50987780",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987914",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "BookTuning – Free ambient reading rooms, book-matched Spotify playlists",
+      "url": "https://news.ycombinator.com/item?id=50987914",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987955",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "ElectroMail, a Gmail Client for Mac and Windows",
+      "url": "https://news.ycombinator.com/item?id=50987955",
       "source": "Show HN",
       "kind": "launch"
     },

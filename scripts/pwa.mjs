@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import {journey} from './journey.mjs'
 import {chromium,webkit,devices} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -44,6 +46,7 @@ for(const engine of process.argv.includes('--webkit')?[chromium,webkit]:[chromiu
   await click('nav [data-page="3"]')
   assert.equal(await p.locator('article').count(),feed.pain.groups.length)
   await click('nav [data-page="4"]')
+  await journey(p)
   await click('#brief [data-desk="8"]')
   await p.locator('.trendCard').first().waitFor()
   assert((await p.locator('.trendCard').count())>=12)
@@ -73,7 +76,12 @@ for(const engine of process.argv.includes('--webkit')?[chromium,webkit]:[chromiu
    assert.deepEqual(installabilityErrors,[])
    const icon=await cdp.send('Page.getManifestIcons')
    assert(icon.primaryIcon?.length>100)
-   console.log('Chrome primary icon',Buffer.from(icon.primaryIcon,'base64').length)
+   const pixels=data=>sharp(data).resize(32,32).removeAlpha().raw().toBuffer()
+   const actual=await pixels(Buffer.from(icon.primaryIcon,'base64'))
+   const original=await pixels(check[3].slice(url.length))
+   const error=actual.reduce((n,x,i)=>n+Math.abs(x-original[i]),0)/original.length
+   console.log('Chrome primary icon mean pixel difference',error)
+   assert(error<10)
    await p.context().setOffline(true)
    await p.reload()
    await ready()

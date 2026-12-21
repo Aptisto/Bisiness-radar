@@ -17,9 +17,10 @@ try{
   const res=await worker.fetch(new Request(url),{})
   return r.fulfill({status:res.status,body:Buffer.from(await res.arrayBuffer()),headers:Object.fromEntries(res.headers)})
  })
- const trends=process.argv.includes('--trends'),lab=process.argv.includes('--lab')
- await p.goto((pages?.url??'https://radar.test/')+(trends?'#trends':lab?'#fusion':'#business'))
- if(trends){await p.locator('[data-trend]').first().click();await p.click('[data-trend-chat]')}
+ const decisions=process.argv.includes('--decisions'),trends=process.argv.includes('--trends'),lab=process.argv.includes('--lab')
+ await p.goto((pages?.url??'https://radar.test/')+(decisions?'':trends?'#trends':lab?'#fusion':'#business'))
+ if(decisions){await p.locator('.leadPick [data-priority]').click();await p.click('[data-brief-chat]')}
+ else if(trends){await p.locator('[data-trend]').first().click();await p.click('[data-trend-chat]')}
  else if(lab){
   await p.locator('[data-fuse-lab]').first().click()
   await p.locator('[data-project-chat]').click()
@@ -35,8 +36,9 @@ try{
  assert.match(a,/[а-я]{3,}/i)
  console.log(a.slice(0,200))
  await p.reload()
+ if(decisions)await p.locator('.leadPick [data-priority]').click()
  if(trends)await p.locator('[data-trend]').first().click()
- await p.locator(trends?'[data-trend-chat]':lab?'[data-project-chat]':'[data-research]').first().click()
+ await p.locator(decisions?'[data-brief-chat]':trends?'[data-trend-chat]':lab?'[data-project-chat]':'[data-research]').first().click()
  await p.click('[data-library]')
  await p.click('dialog[open] [data-resume]')
  assert.equal(await p.locator('#transcript .bubble:not(.ask)').innerText(),a)

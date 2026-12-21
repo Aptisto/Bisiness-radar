@@ -27,9 +27,19 @@ function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==
 const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до, $',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
- insights.clear()
+ if(pendingFeed&&!dlg.open){
+  const {data,pain}=pendingFeed
+  pendingFeed=null
+  painOnline=!!pain
+  if(pain){reports=pain.history;feedURLs=pain.channels}
+  const feed=data.items.concat(pain?.groups||items.filter(x=>x.evidence))
+  const urls=new Set(feed.map(x=>x.url))
+  items=feed.concat(read('kept',[]).filter(x=>!urls.has(x.url))).map(x=>x.evidence?analyze(x):x)
+  scan=data.scan;insights.clear();recordSignals()
+ }
+ insights.clear();alertCache=null;watchPool=null
  $('#brief').innerHTML=''
- if(page===4)dayPanel()
+ if(page===4&&!$('#find input').value.trim())dayPanel()
  $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+(navIcons[i]==='brand'?'<img alt="" width="23" height="23" src="/icons/icon-72.png">':I(navIcons[i]))+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
  $('#bell').classList.toggle('new',marketAlerts()||items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
@@ -95,7 +105,7 @@ document.addEventListener('click',e=>{
  let b=e.target.closest('button,article');if(!b)return
  let d=b.dataset
  if(b.id&&b.id!=='stats'||b.matches('form button:not([type]),button[type=submit]'))return
- if(marketAction(d)||deskAction(d)||intelligenceAction(d))return
+ if(decisionAction(d)||marketAction(d)||deskAction(d)||intelligenceAction(d))return
  if('close'in d)return dlg.close()
  if('detail'in d)return detail(+d.detail)
  if('plan'in d)return plan(items[d.plan])
@@ -124,25 +134,27 @@ document.addEventListener('click',e=>{
  }
  render()
 })
+let pendingFeed,syncId=0
+dlg.addEventListener('close',()=>{if(pendingFeed&&!dlg.open&&page<6)render()})
 async function sync(manual=false){
+ const id=++syncId
  try{
  const getFeed=async url=>{
-  const r=await fetch(url,{cache:'no-store'})
+  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)})
   if(!r.ok)throw Error()
   return r.json()
  }
  const marketRequest=marketSync()
  const snapshot=pagesBuild?await getFeed('./feed.json'):null
+ const painRequest=pagesBuild?null:getFeed('/api/pain').catch(()=>null)
  const data=pagesBuild?snapshot.data:await getFeed('/api/data')
- try{
-  const pd=pagesBuild?snapshot.pain:await getFeed('/api/pain')
-  if(dlg.open)return
-  data.items.push(...pd.groups);reports=pd.history;feedURLs=pd.channels;painOnline=true
- }catch{data.items.push(...items.filter(x=>x.evidence));painOnline=false}
+ const pain=pagesBuild?snapshot.pain:await painRequest
  await marketRequest
- if(dlg.open)return
- if(page>=6&&page<=7&&$('#labDesk').contains(document.activeElement))return
- items=data.items.concat(read('kept',[]).filter(x=>!data.items.some(y=>x.url===y.url))).map(x=>x.evidence?analyze(x):x);scan=data.scan;render();recordSignals();if(manual)notify('Лента загружена')
- }catch{$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
+ if(id!==syncId)return
+ if(!Array.isArray(data?.items))throw Error()
+ pendingFeed={data,pain:Array.isArray(pain?.groups)?pain:null}
+ if(dlg.open||page>=6&&$('#labDesk').contains(document.activeElement))return
+ render();if(manual)notify('Лента загружена')
+ }catch{if(id!==syncId)return;$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
 }
 theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'));sync();setInterval(()=>sync(),600000)

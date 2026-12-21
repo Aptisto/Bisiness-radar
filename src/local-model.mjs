@@ -6,16 +6,18 @@ const models={
  small:['0.6B','50968a4468ef4233ed78cd7c3de230dd1d61a56b','ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a',396705472],
  large:['1.7B','d7f544eead698dbd1f15126ef60b45a1e1933222','b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897',1107409472]
 }
-let llm,loaded,idleTimer
+let llm,loaded,idleTimer,loadedFile,eviction
 const cacheName='radar-qwen3-v1'
 export async function clearModel(){
  await unload()
  if(window.caches)await caches.delete(cacheName)
 }
 async function unload(){
+ clearTimeout(idleTimer)
  const old=llm
- loaded=llm=null
- if(old)await old.exit().catch(()=>{})
+ loadedFile=loaded=llm=null
+ if(old)eviction=old.exit().catch(()=>{})
+ await eviction
 }
 async function checkedBlob(key,signal,progress,file){
  const [size,ref,digest,length]=models[key]
@@ -51,11 +53,11 @@ async function checkedBlob(key,signal,progress,file){
 export async function generate(options){
  clearTimeout(idleTimer)
  try{return await infer(options)}
- finally{if(options.lite)idleTimer=setTimeout(()=>unload(),90000)}
+ finally{idleTimer=setTimeout(()=>unload(),options.lite?90000:300000)}
 }
 async function infer({lite=false,key='small',prompt,signal,progress,token,file,limit=540}){
  const context=lite?2048:4096,identity=key+context
- if(loaded!==identity||file){
+ if(loaded!==identity||(file&&file!==loadedFile)){
   await unload()
   const blob=await checkedBlob(key,signal,progress,file)
   signal.throwIfAborted()
@@ -63,18 +65,19 @@ async function infer({lite=false,key='small',prompt,signal,progress,token,file,l
   llm=new Wllama({'single-thread/wllama.wasm':new URL('./analyst.wasm',import.meta.url).href},{suppressNativeLog:true})
   try{
    await llm.loadModel([blob],{n_ctx:context,n_threads:1,n_batch:lite?32:128})
-   loaded=identity
+   loadedFile=file;loaded=identity
   }catch(e){await unload();throw e}
  }
  signal.throwIfAborted()
  const ids=await llm.tokenize(prompt,true)
  if(llm.mustAddBosToken()&&ids[0]!==llm.getBOS())ids.unshift(llm.getBOS())
- if(ids.length+limit>context-6)throw Error('context')
+ limit=Math.min(limit,context-ids.length-6)
+ if(limit<64)throw Error('context')
  await llm.samplingInit({temp:.32,top_p:.85,top_k:20,penalty_repeat:1.12})
  await llm.kvClear()
  await llm.samplingAccept(ids)
  // Bound the delay before cancellation when prefilling a long comparison.
- const batch=32
+ const batch=lite?32:96
  for(let i=0;i<ids.length;i+=batch){
   signal.throwIfAborted()
   progress('Читаю материалы · '+Math.floor(100*i/ids.length)+'%')
@@ -87,7 +90,7 @@ async function infer({lite=false,key='small',prompt,signal,progress,token,file,l
   const next=await llm.samplingSample()
   if(llm.isTokenEOG(next.token))break
   answer+=decoder.decode(next.piece,{stream:true})
-  token(answer)
+  if(count%3===0)token(answer)
   await llm.samplingAccept([next.token])
   await llm.decode([next.token],{abortSignal:signal})
  }

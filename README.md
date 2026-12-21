@@ -1,4 +1,6 @@
-# Business Radar 1.9.0
+# Business Radar 2.0.0 · Business Intelligence
+
+[Центр решений](DECISIONS.md) · ежедневные приоритеты, основания рекомендаций и семь шагов от проблемы до первого платящего клиента.
 
 [Trend Radar](https://aptisto.github.io/Bisiness-radar/#trends) · [Market Monitor](https://aptisto.github.io/Bisiness-radar/#monitor) · [Методика и личный архив](MARKETS.md)
 

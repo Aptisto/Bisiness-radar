@@ -30,7 +30,7 @@ function labPacket(h,sources,project){
  const core='Непроверенная гипотеза «'+(project?.title||h.name)+'». Аудитория: '+h.audience+'. Идея: '+h.mvp+'. Оплата: '+h.money
  const calc=(project?.edited?'Сценарий автора':'Условный пример')+' USD: MVP '+values.mvp+', цена '+values.price+', затраты на продажу '+values.variable+', постоянные '+values.fixed+', объём '+values.volume+', результат в месяц '+economics(values).scenarios[1].net
  const facts=sources.map(s=>s.name+' — '+s.refs[0]?.summary).join(' / ')
- const user='Наблюдения автора (не проверены): '+tests.slice(-350)+' '+personalNotes.slice(-350)
+ const user=(project?'Следующий шаг — '+flowFor(project).next+'. '+pipelineResult(project)+' ':'')+'Наблюдения автора (не проверены): '+tests.slice(-350)+' '+personalNotes.slice(-350)
  return {name:project?.title||h.name,id:project?.id,links:sources.flatMap(s=>s.refs.map(({url,source})=>({url,source}))).concat((project?.rivals||[]).filter(r=>rivalLink(r.link)!=='hidden').map(r=>({source:r.name||'Конкурент',url:r.link.trim()}))),
   data:[core,h.rationale,h.advantage,'Альтернативы: '+h.rivals,h.test,calc,user,'Источники о прототипах: '+facts].join('\n').slice(0,3800),
   mobile:[core.slice(0,440),calc,user.slice(0,245),'Исходные темы: '+facts.slice(0,220)].join('\n')}
@@ -131,13 +131,13 @@ function labCustomers(p){
  ${labSection('2 · Провести интервью','«Как вы сейчас решаете задачу „'+a.name+'“? Покажете последний случай? Каких затрат он потребовал?» Сначала изучите текущий процесс, затем предложите прототип.')}
  ${labSection('3 · Проверить продажу',a.test)}
  ${labSection('4 · Решить, продолжать ли','Сравните затраты на два канала, число демонстраций и оплат. Если заявки не переходят в оплату, проверьте альтернативу — '+a.alternative+'.')}
- ${labNote(p,'Воронка и выводы','Канал, число контактов, интервью, пилотов, оплат и стоимость привлечения. Без персональных данных.')}`
+ ${pipelineView(p)}${labNote(p,'Воронка и выводы','Канал, число контактов, интервью, пилотов, оплат и стоимость привлечения. Без персональных данных.')}`
 }
 function labProjectView(p){
  const related=researchLog.filter(t=>t.lab?.id===p.id)
  return `<div class="labTitle"><button data-projects>${I('arrow-left')} Мои проекты</button><small id="labStatus">${labSaved?'Сохранено на устройстве':'Не сохранено · экспортируйте проект'}</small></div>
  <div class="labTitle"><h2>${esc(p.title)}</h2><div class="buttons"><button class="btn fit" data-project-chat>${I('sparkles')}AI Analyst</button>${btn('download','lab-export',1,'btn','Скачать отчёт')}${btn('notebook-pen','rename-lab',1,'btn','Переименовать')}${btn('trash-2','delete-lab',1,'btn','Удалить проект')}</div></div>
- <div class="labWorkspace"><div class="labRail"><div class="labTabs">${labNames.map((name,i)=>`<button data-lab-tab="${i}" class="${i===labTab?'active':''}">${I(['scan-text','flask-conical','wallet','code-xml','hand-coins'][i])}${name}</button>`).join('')}</div>
+ ${projectRouteView(p)}<div class="labWorkspace"><div class="labRail"><div class="labTabs">${labNames.map((name,i)=>`<button data-lab-tab="${i}" class="${i===labTab?'active':''}">${I(['scan-text','flask-conical','wallet','code-xml','hand-coins'][i])}${name}</button>`).join('')}</div>
  <div class="labBox labSide"><small id="labProgress">${progressSummary(p)}</small><div id="labFit">${labMetrics(p.h,p.money)}</div>
  <h3>Первоисточники</h3>${labSources(p.sources)}
  ${related.length?'<h3>Диалоги проекта</h3>'+related.map(t=>'<button class="notice" data-resume="'+researchLog.indexOf(t)+'">'+esc(t.turns[0].q.slice(0,70))+'</button>').join(''):''}
@@ -184,12 +184,13 @@ function projectInput(el){
   $('#labFit').innerHTML=labMetrics(p.h,p.money)
  }else return
  $('#labProgress').textContent=progressSummary(p)
+ $('.roadmap').outerHTML=projectRouteView(p)
  storeProject()
 }
 document.addEventListener('input',e=>projectInput(e.target))
 function projectReport(p){
  const h=p.h,v=p.money,r=economics(v)
- const text=[p.title,'Рабочая гипотеза. Подтверждение спроса на новый продукт отсутствует.',h.rationale,h.problem,h.audience,h.rivals,h.advantage,h.money,h.alternative,h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,x.price,x.limit,x.link].join(' · ')),
+ const text=[p.title,flowFor(p).next,pipelineResult(p),'Рабочая гипотеза. Подтверждение спроса на новый продукт отсутствует.',h.rationale,h.problem,h.audience,h.rivals,h.advantage,h.money,h.alternative,h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,x.price,x.limit,x.link].join(' · ')),
  ...Object.entries(p.notes).map(([k,v])=>k+' — '+v),'Эксперименты',
  ...p.tests.map(t=>[t.claim,t.method,t.metric,'Порог '+t.target+' · факт '+t.observed,t.outcome,t.date,experimentResult(t)].join('\n')),
  (p.edited?'Ваши допущения':'Пример')+' · USD. MVP '+v.mvp+', цена '+v.price+', на продажу '+v.variable+', постоянные '+v.fixed+', порог '+(r.threshold??'недостижим'),
@@ -259,6 +260,7 @@ function showDesk(){
   form.oninput=()=>$('#fusionOutput').innerHTML=''
   generateFusion()
  }
+ if($('#pipeline'))$('#pipeline').onsubmit=e=>{e.preventDefault();recordPipeline(p,e.target)}
  if($('#labMoney'))$('#labMoney').onsubmit=e=>e.preventDefault()
 }
 function deskAction(d){

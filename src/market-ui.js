@@ -19,6 +19,7 @@ async function loadPortfolio(file){
  }catch{notify('Архив повреждён, несовместим или не хватает места')}
 }
 function marketEvents(){
+ if(watchPool)return watchPool
  const rows=items.flatMap(x=>(x.evidence||[x]).map(e=>({
   key:'card:'+e.url,card:x.url,source:e.source,url:e.url,date:e.date,product:e.product||'',subject:x.name,category:x.category,
   kind:x.evidence?'pain':'idea',title:x.evidence?e.summary:x.name+' · '+x.ru,original:x.title
@@ -28,7 +29,7 @@ function marketEvents(){
   const product=panels.find(p=>p[0]===r.q)?.[1]||r.q
   return {key:'monthly:'+r.q+':'+r.month,date:r.checked,source:'HN · '+r.q,product,title:'Публикации за '+r.month+' · '+r.n,kind:'monthly',url:hnUrl(r.q,r.month)}
  })
- return [...rows,...history,...(marketData?.events||[]).filter(e=>e.kind!=='review'||!byURL.has(e.url))]
+ return watchPool=[...rows,...history,...(marketData?.events||[]).filter(e=>e.kind!=='review'||!byURL.has(e.url))]
 }
 function watchEvents(w){
  return [...marketEvents().filter(e=>watchMatch(w,{...e,subject:[e.subject,e.original].join(' ')})),...w.notes.map((n,i)=>({...n,source:'Моя запись',key:'manual:'+i,product:w.name}))].sort((a,b)=>b.date.localeCompare(a.date))
@@ -36,8 +37,9 @@ function watchEvents(w){
 const isAlert=(w,e)=>w.alert&&!w.seen.includes(e.key)&&!e.initial&&e.kind!=='manual'
 const alertsFor=w=>watchEvents(w).filter(e=>isAlert(w,e))
 function marketAlerts(){
+ if(alertCache!==null&&alertCache!==undefined)return alertCache
  const unread=new Set(watching.flatMap(w=>alertsFor(w).map(e=>e.key)))
- return unread.size
+ return alertCache=unread.size
 }
 function marketBell(){
  const n=marketAlerts()
@@ -49,7 +51,7 @@ async function marketSync(){
   if(!res.ok)throw Error()
   const snapshot=await res.json()
   if(!snapshot.checked||!Array.isArray(snapshot.series)||!Array.isArray(snapshot.events)||!snapshot.events.every(e=>/^https:\/\/(apps\.apple\.com|news\.ycombinator\.com)\//.test(e.url)))throw Error()
-  marketData=snapshot;marketError=false
+  marketData=snapshot;marketError=false;watchPool=null;alertCache=null
  }catch{marketError=true}
 }
 const marketStatus=()=>'<small class="marketStatus">'+(marketError?'Обновление недоступно · ':'')+(marketData?'Последняя проверка · '+esc(marketData.checked):marketError?'Только данные радаров':'Загрузка истории…')+'</small>'
@@ -128,7 +130,7 @@ const eventNames={monthly:'Замер темы',release:'Версия и фун�
 const watchTypes=['Рынок','Компания','Продукт','Ниша']
 const activeWatch=()=>watching.find(w=>w.id===selectedWatch)||watching[0]
 function storeWatches(next){
- try{save('watching',next);watching=next;return true}
+ try{save('watching',next);watching=next;alertCache=null;return true}
  catch{notify('Не хватает места для сохранения');return false}
 }
 function watchForm(seed={},editing=false){

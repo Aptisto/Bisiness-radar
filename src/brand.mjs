@@ -15,6 +15,8 @@ export function brandResponse(req,path,brand){
  const prefix='/icons/'+version+'/'
  const versioned=path.startsWith(prefix)
  let key=versioned?path.slice(prefix.length):aliases[path]
+ const apple=path.match(/^\/apple-touch-icon-(76|120|152|167|180)x\1(?:-precomposed)?\.png$/)
+ if(apple)key='icon-'+apple[1]+'.png'
  if(!key)return new Response(null,{status:404})
  // The same square image works under Android masks. Keep a single copy in the worker.
  if(/^maskable-(192|512)\.png$/.test(key))key=key.replace('maskable-','icon-')

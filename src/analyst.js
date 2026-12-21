@@ -85,7 +85,11 @@ async function ask(){
  const key=$('#modelKey').value,profile=founderLine()
  const currentProject=thread.lab?.id&&labProjects.find(p=>p.id===thread.lab.id)
  if(currentProject)thread.lab=labPacket(currentProject.h,currentProject.sources,currentProject)
- const refs=thread.lab?[thread.lab]:xs.map(x=>({name:x.name,data:contextLine(x,xs.length>1),links:(x.evidence||[x]).map(({source,url})=>({source,url}))}))
+ const refs=thread.lab?[thread.lab]:xs.map(x=>{
+  const r=dailyRank().find(a=>a.x===x)
+  const extra=r&&xs.length===1?' '+decisionBrief(r):''
+  return {name:x.name,data:contextLine(x,xs.length>1)+extra,links:[...(x.evidence||[x]),...(extra?decisionRefs(r):[])].map(({source,url})=>({source,url}))}
+ })
  const lines=lite?refs.map((r,i)=>r.mobile||'Аудитория: '+xs[i].audience.slice(0,100)+'. '+compactRecord(r.data,q,refs.length)):refs.map(r=>r.data)
  const prompt=analystPrompt(q,lines,profile,lite?thread.turns.slice(-1):thread.turns,lite)
  const controller=new AbortController()

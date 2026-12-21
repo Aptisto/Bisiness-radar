@@ -14,14 +14,7 @@ const fields=(list,values)=>list.map(([key,title,min,max,step=1])=>`<label>${tit
 const numbers=form=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))
 const aiButtons='<button class="btn fit" data-chat>'+I('sparkles')+'AI Analyst</button><button class="btn" data-founder>'+I('circle-user-round')+'Мой профиль</button>'
 function dayPanel(){
- const day=dayKey()
- const current=items.filter(x=>!x.stale&&ageDays(x)<=365).sort(byFit)
- const top=current.slice(0,3)
- const other=current.find(x=>!!x.evidence!==!!top[0]?.evidence)
- if(other&&top.length===3&&top.every(x=>!!x.evidence===!!top[0].evidence))top[2]=other
- const note=founder?'По вашему профилю':'Пример профиля · настройте под себя'
- $('#brief').innerHTML=`<section class="daily"><div class="row"><div><small>${note}</small><h2>Подходит мне · ${date(day)}</h2></div><div class="space"></div><div class="buttons">${aiButtons}${labEntry}${marketTabs}</div></div>
- <div class="picks">${top.map(x=>`<button data-insight="${items.indexOf(x)}"><strong>${matchScore(x)}</strong><span>${esc(x.name)}<small>${x.evidence?'Pain Radar':'Бизнес'} · ${cashText(inputCase(x).mvp)} · ${study(x).duration} нед.</small></span></button>`).join('')||'<small>Нет материалов за последний год.</small>'}</div>${marketBell()}</section>`
+ $('#brief').innerHTML=decisionHome(founder?'По вашему профилю':'Пример профиля · настройте под себя')
 }
 function profileForm(){
  const p=personal()
@@ -78,7 +71,7 @@ function insight(i){
 function saveCase(i,v){
  if(v)cases[items[i].url]=v
  else delete cases[items[i].url]
- save('cases',cases);render();insight(i)
+ decisionCache=null;save('cases',cases);render();insight(i)
 }
 // Keep the base evidence trail independent of personal scenario/profile edits.
 function recordSignals(){

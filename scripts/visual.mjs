@@ -1,3 +1,4 @@
+import {journey} from './journey.mjs'
 import {chromium} from '@playwright/test'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdirSync} from 'node:fs'
@@ -166,10 +167,18 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  assert((await p.locator('.watchStream').innerText()).includes('Мой тариф'))
  await click('[data-monitor-chat]');assert((await p.locator('.scope').innerText()).includes('Notion'));await click('.close')
  await click('#theme');await capture('monitor-light')
+ if([390,1440].includes(width))await journey(p,capture)
  await click('nav [data-page="5"]')
  const archive=p.waitForEvent('download')
  await click('[data-export-all]')
  const archiveFile=await (await archive).path()
+ if([390,1440].includes(width)){
+  const doc=JSON.parse(readFileSync(archiveFile,'utf8'))
+  const project=doc.data.projects.find(x=>x.focus)
+  assert.equal(project.pipeline.paid,1)
+  project.pipeline.paid=7
+  assert.throws(()=>portfolioData(JSON.stringify(doc)))
+ }
  assert.equal(portfolioData(readFileSync(archiveFile,'utf8')).watching[0].name,'Notion')
  await click('.prefs [data-desk="9"]')
  p.once('dialog',d=>d.accept())
@@ -180,6 +189,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  const picker=p.waitForEvent('filechooser');await click('[data-restore-all]')
  const dialog=await picker
  await Promise.all([p.waitForEvent('load'),dialog.setFiles({name:'data.json',mimeType:'application/json',buffer:readFileSync(archiveFile)})])
+ if([390,1440].includes(width))assert.equal(await p.evaluate(()=>JSON.parse(localStorage['br:projects']).find(x=>x.focus).pipeline.paid),1)
  await click('.prefs [data-desk="9"]')
  assert((await p.locator('.watchStream').innerText()).includes('Мой тариф'))
  if(width===390){
