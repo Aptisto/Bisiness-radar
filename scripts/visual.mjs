@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import app from '../dist/server/index.js'
+import {pagesURL} from './brand.mjs'
 import coverage from '../data/coverage.json' with {type:'json'}
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('drizzle/0000_records.sql','utf8'))
@@ -17,6 +18,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  const p=await browser.newPage({viewport:{width,height},locale:'ru-RU',timezoneId:'Europe/Moscow',reducedMotion:'reduce'})
  p.setDefaultTimeout(4500)
  p.on('pageerror',err=>errors.push(String(err)))
+ await p.route(pagesURL+'icons/**',r=>r.fulfill({path:new URL(r.request().url()).pathname.slice(new URL(pagesURL).pathname.length)}))
  await p.route('https://radar.test/**',async r=>{
   const response=await app.fetch(new Request(r.request().url()),{DB})
   await r.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),headers:Object.fromEntries(response.headers)})

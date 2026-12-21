@@ -3,20 +3,22 @@ import {chromium} from '@playwright/test'
 import worker from '../dist/server/index.js'
 import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
+import {previewPages} from './pages-preview.mjs'
 const file=process.argv[2]
 if(!file)throw Error('Provide Qwen3-0.6B-Q4_K_M.gguf')
+const pages=process.argv.includes('--pages')?await previewPages():null
 const b=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'})
 try{
  const p=await b.newPage({viewport:{width:390,height:844}})
  p.on('pageerror',err=>console.error(err.message))
- await p.route('**/*',async r=>{
+ if(!pages)await p.route('**/*',async r=>{
   const url=new URL(r.request().url())
   if(url.hostname!=='radar.test'||url.pathname.startsWith('/api/'))return r.abort()
   const res=await worker.fetch(new Request(url),{})
   return r.fulfill({status:res.status,body:Buffer.from(await res.arrayBuffer()),headers:Object.fromEntries(res.headers)})
  })
  const lab=process.argv.includes('--lab')
- await p.goto('https://radar.test/'+(lab?'#fusion':'#business'))
+ await p.goto((pages?.url??'https://radar.test/')+(lab?'#fusion':'#business'))
  if(lab){
   await p.locator('[data-fuse-lab]').first().click()
   await p.locator('[data-project-chat]').click()
@@ -37,4 +39,4 @@ try{
  await p.click('dialog[open] [data-resume]')
  assert.equal(await p.locator('#transcript .bubble:not(.ask)').innerText(),a)
  assert((await p.locator('#transcript a').count())>=(lab?2:1))
-}finally{await b.close()}
+}finally{pages?.close();await b.close()}

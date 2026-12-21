@@ -1,4 +1,5 @@
-import {brand} from './scripts/brand.mjs'
+import {buildPages} from './scripts/pages.mjs'
+import {brand,pagesURL} from './scripts/brand.mjs'
 import {earth,cities} from './scripts/globe.mjs'
 import fs from 'node:fs'
 import {build} from 'esbuild'
@@ -7,6 +8,8 @@ const icons=Object.fromEntries('house settings moon sun earth building-2 truck r
 let fonts=['latin','cyrillic'].map((k,i)=>'@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,'+fs.readFileSync('node_modules/@fontsource-variable/inter/files/inter-'+k+'-wght-normal.woff2').toString('base64')+');unicode-range:'+(i?'U+0400-04FF':'U+0000-03FF,U+2000-2FFF')+'}').join('')
 let html=read('src/index.html').replace('/*css*/',()=>fonts+read('src/style.css')+read('src/analyst.css')+read('src/lab.css')).replace('/*app*/',()=> 'const icons='+JSON.stringify(icons)+';const earth='+JSON.stringify(earth)+',cities='+JSON.stringify(cities)+';const initial='+JSON.stringify(['seed','world-seed'].flatMap(k=>JSON.parse(read('src/'+k+'.json')))).replaceAll('<','\\u003c')+';'+ 'const painSeed='+read('src/pain-seed.json').replaceAll('<','\\u003c')+';'+read('src/pain-core.mjs').replaceAll('export ','')+'\n'+read('src/global.mjs').split('export const territories')[1].split('export function allowed')[0].replace(/^/,'const territories').replaceAll('export ','')+'\n'+read('src/intelligence.mjs').replaceAll('export ','')+'\n'+read('src/dashboard.js')+'\n'+read('src/pain-ui.js')+'\n'+read('src/globe.js')+'\n'+read('src/app.js').replace('/*insights*/',()=>read('src/insights.js')+'\n'+read('src/analyst.js')+'\n'+read('src/fusion.mjs').replaceAll('export ','')+'\n'+read('src/lab.js')))
 html=html.replaceAll('/icons/','/icons/'+brand.version+'/').replace('/manifest.webmanifest','/manifest.webmanifest?v='+brand.version)
+// The private host challenges unauthenticated icon fetches before the worker.
+html=html.replace(/(<link rel="(?:apple-touch-icon|icon)"[^>]*href=")\/icons\//g,(_,tag)=>tag+pagesURL+'icons/')
 const runtime=await build({entryPoints:['src/local-model.mjs'],bundle:true,format:'esm',minify:true,write:false})
 const modelJS=runtime.outputFiles[0].text
 const modelWasm=fs.readFileSync('node_modules/@wllama/wllama/esm/single-thread/wllama.wasm').toString('base64')
@@ -14,3 +17,4 @@ await build({entryPoints:['src/worker.mjs'],bundle:true,format:'esm',outfile:'di
 fs.cpSync('drizzle','dist/server/drizzle',{recursive:true})
 fs.mkdirSync('preview',{recursive:true})
 fs.writeFileSync('preview/index.html',html)
+buildPages(html,modelJS,modelWasm)

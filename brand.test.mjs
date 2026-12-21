@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import sharp from 'sharp'
 import {JSDOM} from 'jsdom'
 import worker from './dist/server/index.js'
-import {brand} from './scripts/brand.mjs'
+import {brand,pagesURL} from './scripts/brand.mjs'
 const get=(path,method='GET')=>worker.fetch(new Request(new URL(path,'https://radar.test'),{method}),{})
 const bytes=async res=>Buffer.from(await res.arrayBuffer())
 const icon=n=>readFileSync('brand/icons/'+n)
@@ -43,13 +43,16 @@ test('browser, iOS and manifest reference versioned files, all links resolve to 
  for(const purpose of ['any','maskable'])for(const n of [192,512])assert(manifest.icons.some(i=>i.purpose===purpose&&i.sizes===n+'x'+n))
  for(const n of [120,152,167,180])assert(doc.querySelector('link[rel=apple-touch-icon][sizes="'+n+'x'+n+'"]'))
  for(const url of [...manifest.icons.map(i=>i.src),...Array.from(doc.querySelectorAll('link[rel*=icon]'),l=>l.href),doc.querySelector('#logo').src]){
-  assert(url.startsWith('/icons/'+brand.version+'/'))
-  const res=await get(url)
+  const local=url===doc.querySelector('#logo').src
+  assert(url.startsWith((local?'/':pagesURL)+'icons/'+brand.version+'/'))
+  const route=url.replace(pagesURL,'/')
+  if(!local)assert(readFileSync(route.slice(1)).equals(icon(url.split('/').pop())))
+  const res=await get(route)
   assert.equal(res.status,200)
   assert.match(res.headers.get('cache-control'),/immutable/)
   assert.equal(res.headers.get('Content-Type'),url.endsWith('ico')?'image/x-icon':'image/png')
   assert((await bytes(res)).equals(icon(url.split('/').pop())))
-  assert.equal((await bytes(await get(url,'HEAD'))).length,0)
+  assert.equal((await bytes(await get(route,'HEAD'))).length,0)
  }
  assert.equal((await get('/icons/wrong/icon-192.png')).status,404)
  assert.equal((await get('/icons/'+brand.version+'/original.png')).status,404)

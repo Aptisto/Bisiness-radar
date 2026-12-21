@@ -1,13 +1,13 @@
 {
   "name": "business-radar",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "",
   "scripts": {
     "test": "node --test",
     "build": "node build.mjs",
     "icons": "node scripts/icons.mjs",
     "dev": "node preview.mjs",
-    "verify": "npm run build && npm test && git diff --exit-code -- dist/server",
+    "verify": "npm run build && npm test && node scripts/pwa.mjs && git diff --exit-code -- dist/server index.html manifest.webmanifest icons apple-touch-icon*.png favicon.ico analyst.js analyst.wasm sw.js",
     "release": "node scripts/release.mjs"
   },
   "keywords": [],

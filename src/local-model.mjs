@@ -60,7 +60,7 @@ async function infer({lite=false,key='small',prompt,signal,progress,token,file,l
   const blob=await checkedBlob(key,signal,progress,file)
   signal.throwIfAborted()
   progress('Запускаю модель на устройстве…')
-  llm=new Wllama({'single-thread/wllama.wasm':location.origin+'/analyst.wasm'},{suppressNativeLog:true})
+  llm=new Wllama({'single-thread/wllama.wasm':new URL('./analyst.wasm',import.meta.url).href},{suppressNativeLog:true})
   try{
    await llm.loadModel([blob],{n_ctx:context,n_threads:1,n_batch:lite?32:128})
    loaded=identity

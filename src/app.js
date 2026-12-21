@@ -1,3 +1,5 @@
+const pagesBuild=false
+if(pagesBuild&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('Офлайн-кэш недоступен'))
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
 const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки','Business Lab','Idea Fusion'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
@@ -123,12 +125,16 @@ document.addEventListener('click',e=>{
  render()
 })
 async function sync(manual=false){
- try{let r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw Error()
- let data=await r.json()
  try{
-  let pr=await fetch('/api/pain',{cache:'no-store'})
-  if(!pr.ok)throw Error()
-  let pd=await pr.json()
+ const getFeed=async url=>{
+  const r=await fetch(url,{cache:'no-store'})
+  if(!r.ok)throw Error()
+  return r.json()
+ }
+ const snapshot=pagesBuild?await getFeed('./feed.json'):null
+ const data=pagesBuild?snapshot.data:await getFeed('/api/data')
+ try{
+  const pd=pagesBuild?snapshot.pain:await getFeed('/api/pain')
   if(dlg.open)return
   data.items.push(...pd.groups);reports=pd.history;feedURLs=pd.channels;painOnline=true
  }catch{data.items.push(...items.filter(x=>x.evidence));painOnline=false}

@@ -1,4 +1,6 @@
-# Business Radar 1.7.0
+# Business Radar 1.7.1
+
+[Открыть Business Radar](https://aptisto.github.io/Bisiness-radar/) · [Статическая сборка и синхронизация](PAGES.md) · [Установка на телефон](brand/README.md)
 
 [Business Lab и Idea Fusion](LAB.md) · проекты, эксперименты, проверка гипотез и экспорт результатов.
 
@@ -18,6 +20,6 @@
 
 Browser storage holds bookmarks, preferences and progress. Server returns latest 500 records including scan marker, plus initial collection.
 
-Use the owner-private Sites deployment only. Do not expose the import route on an unprotected Worker. The hosting manifest is supplied from the existing private deployment, not from GitHub.
+Keep the database and all server APIs on the owner-private Sites deployment. Do not expose the import route on an unprotected Worker. The hosting manifest is supplied from the existing private deployment, not from GitHub.
 
 Проверка новых выпусков описана в config/releases.json. Она отделена от ежедневного сбора и рассчитана на 10:00 по Москве. Для срочной доставки используйте процедуру RELEASE.md.

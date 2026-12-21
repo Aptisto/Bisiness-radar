@@ -1,0 +1,26 @@
+# GitHub Pages runs its "pages build and deployment" Actions workflow on main.
+# Publish only the static browser build, never the Sites worker or build inputs.
+title: Business Radar
+baseurl: /Bisiness-radar
+url: https://aptisto.github.io
+plugins: []
+exclude:
+  - .github/
+  - .openai/
+  - .gitignore
+  - brand/
+  - config/
+  - data/
+  - dist/
+  - drizzle/
+  - node_modules/
+  - preview/
+  - screens/
+  - scripts/
+  - src/
+  - "*.md"
+  - "*.mjs"
+  - "*-LICENSE"
+  - package.json
+  - package-lock.json
+  - README.md
