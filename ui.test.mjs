@@ -8,7 +8,13 @@ const $=q=>dom.window.document.querySelector(q),count=()=>dom.window.document.qu
 try{
 assert.equal(count(),9);click('nav [data-page="0"]');assert.equal(count(),24);click('.save');click('.cmp');click('article:nth-child(2) .cmp');click('[data-page="2"]');assert.equal(dom.window.document.querySelectorAll('tr:first-child th').length,3)
 click('[data-page="1"]');assert.equal(count(),1);click('article');click('[data-plan]');click('.task input');assert($('.task input').checked)
-click('.close');click('[data-page="0"]');click('#filter');$('#cost').selectedIndex=1;click('[data-apply]');assert.equal(count(),2);click('[data-drop]');$('#find input').value='Morgen';$('#find input').oninput();assert.equal(count(),1)
+click('.close');click('[data-page="0"]');click('#filter');$('#cost').selectedIndex=1
+assert.equal($('#cost').selectedOptions[0].textContent,'3 000 ₽')
+click('[data-apply]')
+const seed=['seed','world-seed'].flatMap(n=>JSON.parse(readFileSync('src/'+n+'.json')))
+assert.equal(count(),seed.filter(x=>x.cost*83.4458<=3000).length)
+assert.match($('#chips').textContent,/3 000 ₽/)
+click('[data-drop]');$('#find input').value='Morgen';$('#find input').oninput();assert.equal(count(),1)
 }finally{dom.window.close()}
 })
 test('Pain Radar deep link, filters, references, saved plan, compare and history',()=>{

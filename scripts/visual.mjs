@@ -36,7 +36,9 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
   if(overflow.length)errors.push([name,overflow])
  }
  const click=s=>p.locator(s).first().click()
- for(const img of await p.locator('#logo,nav img').all()){
+ assert.equal(await p.locator('nav img').count(),0)
+ assert.equal(await p.locator('nav svg').count(),5)
+ for(const img of await p.locator('#logo').all()){
   await img.evaluate(e=>e.decode())
   assert(await img.evaluate(e=>e.naturalWidth>=e.width&&e.naturalWidth===e.naturalHeight))
  }
@@ -100,6 +102,17 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  await click('[data-multichat]');assert.equal(await p.locator('.scope button').count(),2);await click('.close')
  await click('nav [data-page="1"]');await capture('saved')
  await click('nav [data-page="5"]');await capture('settings')
+ assert.equal(await p.inputValue('#currency'),'RUB')
+ await p.locator('#currency').scrollIntoViewIfNeeded()
+ await capture('currency')
+ await p.selectOption('#currency','USD')
+ await click('[data-founder]')
+ assert.equal(+await p.inputValue('[name=budget]'),Math.round(8000/JSON.parse(readFileSync('market.json')).fx.rates.USD)/100)
+ await click('.close')
+ await p.selectOption('#currency','RUB')
+ await click('[data-founder]')
+ assert.equal(await p.inputValue('[name=budget]'),'80')
+ await click('.close')
  await click('.prefs [data-coverage]');await capture('coverage')
  await click('.close')
  await click('nav [data-page="4"]');await click('#brief [data-desk="7"]')
@@ -159,7 +172,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  await click('#watchForm button');await capture('monitor')
  assert((await p.locator('.watchStream').innerText()).includes('Notion'))
  await click('.marketEvent details summary')
- assert((await p.locator('.watchStream').innerText()).includes('$'))
+ assert((await p.locator('.watchStream').innerText()).includes('₽'))
  await click('[data-observe]');await p.fill('#observation textarea','Мой тариф')
  await p.fill('#observation [name=link]','https://example.com/offer')
  await click('#observation button');await p.reload()
@@ -179,7 +192,10 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
   project.pipeline.paid=7
   assert.throws(()=>portfolioData(JSON.stringify(doc)))
  }
- assert.equal(portfolioData(readFileSync(archiveFile,'utf8')).watching[0].name,'Notion')
+ const exported=portfolioData(readFileSync(archiveFile,'utf8'))
+ assert.equal(exported.currency,'RUB')
+ assert.equal(exported.founder.original.budget.currency,'RUB')
+ assert.equal(exported.watching[0].name,'Notion')
  await click('.prefs [data-desk="9"]')
  p.once('dialog',d=>d.accept())
  await click('[data-delete-watch]')

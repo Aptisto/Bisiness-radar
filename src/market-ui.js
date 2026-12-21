@@ -2,7 +2,7 @@ let marketData=null,marketError=false,watching=read('watching',[]),selectedWatch
 const marketTabs='<button class="btn" data-desk="8">'+I('trending-up')+'Trend Radar</button><button class="btn" data-desk="9">'+I('radar')+'Market Monitor</button>'
 const portfolioPanel='<section class="panel prefs"><h2>Личный архив</h2><p>Профиль, избранное, проекты, финансовые сценарии, исследования, история оценок и наблюдения. JSON содержит личные данные, храните его в безопасном месте.</p><div class="buttons"><button class="btn fit" data-export-all>'+I('download')+'Экспорт</button><button class="btn" data-restore-all>'+I('upload')+'Восстановить</button></div><input hidden type="file" accept=".json,application/json" id="restoreFile"></section>'
 function downloadPortfolio(){
- const url=URL.createObjectURL(new Blob([JSON.stringify(exportPortfolio(localStorage))],{type:'application/json'}))
+ const url=URL.createObjectURL(new Blob([JSON.stringify(exportPortfolio(localStorage,currency,reprice))],{type:'application/json'}))
  const a=document.createElement('a')
  a.href=url;a.download='Business-Radar-'+dayKey()+'.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -123,7 +123,7 @@ function trendDetail(i){
  (t.proof.length?'<details><summary>Публикации · '+t.proof.length+'</summary>'+t.proof.map(e=>'<p>'+source(e)+' · '+esc(e.date)+'<br>'+esc(e.summary)+'</p>').join('')+'</details>':'<p>Нет связанных обращений.</p>')+
  '<p>'+(t.niche?'Возможная ниша с малым числом запусков за '+months.join(', ')+'. Оцените прямые замены.':t.high?'Есть связанные карточки с высокой оценкой конкуренции.':'Недостаточно оснований считать нишу свободной.')+'</p>'+
  t.links.map(x=>'<button class="notice" data-detail="'+items.indexOf(x)+'">'+esc(x.name)+' · '+competition(x)+'</button>').join('')+
- (h?'<h3>Гипотеза · '+esc(h.name)+'</h3><p>'+esc(h.audience)+' · '+esc(h.mvp)+'</p><p>'+esc(h.money)+'</p><p>'+esc(h.advantage)+'</p><p>'+esc(h.test)+'</p>':'<p>Нет подходящей карточки для предметной гипотезы. Обсудите тему с аналитиком.</p>')+
+ (h?'<h3>Гипотеза · '+esc(h.name)+'</h3><p>'+esc(h.audience)+' · '+esc(h.mvp)+'</p><p>'+esc(priced(h.money))+'</p><p>'+esc(h.advantage)+'</p><p>'+esc(h.test)+'</p>':'<p>Нет подходящей карточки для предметной гипотезы. Обсудите тему с аналитиком.</p>')+
  '<div class="buttons"><button class="btn fit" data-track-trend="'+i+'">'+I('radar')+'Следить</button><button class="btn" data-trend-chat="'+i+'">AI Analyst</button>'+(h?'<button class="btn" data-trend-lab="'+i+'">Business Lab</button><button class="btn" data-mix="'+items.indexOf(t.links[0])+'">Idea Fusion</button>':'')+'</div>')
 }
 const eventNames={monthly:'Замер темы',release:'Версия и функции',launch:'Возможный конкурент',price:'Цены и тарифы',review:'Отзывы',pain:'Проблемы',idea:'Бизнес-идея',manual:'Моя запись'}
@@ -168,7 +168,7 @@ function watchSummary(w,events){
  return {lead,products,complaints}
 }
 function eventText(e){
- return e.plans?e.plans.map(([k,n])=>k+' $'+n).join(' · '):e.title
+ return e.plans?e.plans.map(([k,n])=>k+' '+cashText(dollars(n))).join(' · '):e.title
 }
 function watchEvent(w,e,all){
  let body=esc(e.title||'')
@@ -179,12 +179,12 @@ function watchEvent(w,e,all){
  }
  if(e.kind==='price'){
   const last=all.find(p=>p.kind==='price'&&p.product===e.product&&p.date<e.date)
-  const changes=last?priceDiff(last.plans,e.plans):[]
+  const changes=last?priceDiff(last.plans,e.plans,n=>cashText(dollars(n))):[]
   const cycle=plans=>unique(plans.flatMap(([label])=>/month/i.test(label)?['месяц']:/year|annual/i.test(label)?['год']:/subscription/i.test(label)?['подписка']:/lifetime|one.time/i.test(label)?['разовая покупка']:[])).sort().join(', ')
   const model=cycle(e.plans),previous=last&&cycle(last.plans)
-  body=(changes.length?'<b>Изменения с '+esc(last.date)+' · USD</b><p>'+changes.map(esc).join('<br>')+'</p>':'Первый снимок · USD')+
+  body=(changes.length?'<b>Изменения с '+esc(last.date)+' · '+currency+'</b><p>'+changes.map(esc).join('<br>')+'</p>':'Первый снимок · '+currency)+
    (last&&previous!==model?'<p>Условия в названиях · '+(previous||'не указаны')+' → '+(model||'не указаны')+'</p>':'')+
-   '<details><summary>Покупки в приложении · '+(model||'условия уточняются')+'</summary>'+e.plans.map(([k,v])=>'<div class="planLine"><span>'+esc(k)+'</span><b>$'+esc(v)+'</b></div>').join('')+'<small>Одинаковые названия могут относиться к разным условиям. Меняется видимый список, полная сетка тарифов неизвестна.</small></details>'
+   '<details><summary>Покупки в приложении · '+(model||'условия уточняются')+'</summary>'+e.plans.map(([k,v])=>'<div class="planLine"><span>'+esc(k)+'</span><b>'+cashText(dollars(v))+'</b></div>').join('')+'<small>'+rateLabel('USD')+'. Одинаковые названия могут относиться к разным условиям. Меняется видимый список, полная сетка тарифов неизвестна.</small></details>'
  }
  return '<div class="marketEvent"><small>'+(isAlert(w,e)?'<strong>Новое · </strong>':'')+esc(e.date)+' · '+eventNames[e.kind]+'</small><h3>'+esc(e.product||e.subject||e.source)+'</h3><div>'+body+'</div><div class="buttons">'+source(e)+(e.card?'<button data-detail="'+items.findIndex(x=>x.url===e.card)+'">Карточка</button>':'')+'</div></div>'
 }

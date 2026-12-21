@@ -1,3 +1,4 @@
+import {refreshRates} from './cbr.mjs'
 import {validateMarket} from './market-schema.mjs'
 import {panels,periodList,hnUrl,discoverTerms} from '../src/markets.mjs'
 import {readFileSync,writeFileSync,existsSync,renameSync} from 'node:fs'
@@ -100,7 +101,15 @@ export async function collectMarket(prev,now=new Date()){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const file='market.json'
  const prev=existsSync(file)?JSON.parse(readFileSync(file)):{series:[],events:[]}
- const next=await collectMarket(prev)
+ const now=new Date(),today=now.toISOString().slice(0,10)
+ const [scan,rates]=await Promise.allSettled([collectMarket(prev,now),refreshRates(prev.fx,today)])
+ if(rates.status==='rejected')throw rates.reason
+ if(scan.status==='rejected'&&(!prev.checked||!prev.fx||rates.value.date===prev.fx.date))throw scan.reason
+ const next=scan.status==='fulfilled'?scan.value:{...prev,issues:['Нет новых данных рынка']}
+ next.fx=rates.value
+ if(scan.status==='rejected')console.warn('Сохранены прежние рыночные данные, обновлён только курс')
+ const history=prev.fxHistory||[]
+ next.fxHistory=[...history.filter(q=>q.date<next.fx.date),next.fx]
  validateMarket(next)
  writeFileSync(file+'.tmp',JSON.stringify(next,null,2)+'\n')
  renameSync(file+'.tmp',file)

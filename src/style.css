@@ -13,7 +13,7 @@ svg{display:block;width:18px;height:18px;flex:none;stroke-width:1.75}a{color:var
 [hidden],:empty:is(#segments,#painBar,#toast,#chips,#context){display:none!important}
 header{background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{height:78px;justify-content:space-between}
-.brand{font-size:21px;font-weight:720;letter-spacing:-.055em;gap:11px;white-space:nowrap}#logo,nav img{display:block;flex-shrink:0;border-radius:24%}
+.brand{font-size:21px;font-weight:720;letter-spacing:-.055em;gap:11px;white-space:nowrap}#logo{display:block;flex-shrink:0;border-radius:24%}
 aside{gap:12px!important}aside button,.save,.cmp,.close{width:36px;height:36px;border-radius:50%;color:var(--dim);flex-shrink:0}aside button:hover,.save:hover,.cmp:hover{background:var(--shade)}aside svg,.save svg{width:21px;height:21px}
 #user{margin-left:6px}#user svg{width:24px;height:24px}#bell{position:relative}#bell.new:after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--accent);outline:2px solid var(--bg)}
 #find{height:42px;width:min(36vw,435px);background:var(--card);border-radius:13px;border:1px solid var(--line);padding:0 12px 0 15px;color:var(--muted);margin-right:42px}

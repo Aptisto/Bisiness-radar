@@ -40,8 +40,8 @@ function painDetail(x,i){
  <h3>Конкуренция · ${x.competition.toLowerCase()} по оценке</h3><p>${esc(x.rivals)}</p>
  <h3>Оценка MVP · ${cost(x)} · ${weeks(x)}</h3><p>Первый шаг — ${esc(x.mvp)}. Сложность — ${level(x).toLowerCase()}. Для одного разработчика с ИИ предлагается ${esc(x.ai)}.</p>
  <small>Бюджет на инструменты и инфраструктуру, без оплаты своего труда. Срок и затраты ориентировочные.</small>
- <h3>Монетизация · гипотеза</h3><p>${esc(x.money)}</p><h3>Как проверить оплатой</h3><p>${esc(x.test)}</p>
- <details><summary>Рейтинг ${score(x)}/100 · из чего он состоит</summary><p>${['Повторы','Разнообразие','Готовность платить','Свежесть','Доступность','Последствия','Конкуренция','Адаптация'].slice(0,x.parts.length).map((t,j)=>t+' — '+x.parts[j]).join(' · ')}</p>${methodology}</details>`)
+ <h3>Монетизация · гипотеза</h3><p>${esc(priced(x.money))}</p><h3>Как проверить оплатой</h3><p>${esc(x.test)}</p>
+ <details><summary>Рейтинг ${score(x)}/100 · из чего он состоит</summary><p>${['Повторы','Разнообразие','Готовность платить','Свежесть','Доступность','Последствия','Конкуренция','Адаптация'].slice(0,x.parts.length).map((t,j)=>t+' — '+x.parts[j]).join(' · ')}</p>${priced(methodology)}</details>`)
 }
 function feedStatus(){
  const r=reports[0]

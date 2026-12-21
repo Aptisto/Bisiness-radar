@@ -16,7 +16,7 @@ const charts=x=>{
 const score=x=>x.evidence?x.parts.reduce((a,b)=>a+b):Object.values(charts(x)).reduce((a,b)=>a+b)
 const readRoute=()=>Math.max(0,routes.indexOf(location.hash.slice(1)))
 let segment=0
-const guide='<p>Рейтинг идей — оценка для отбора. До 65 баллов даёт сумма четырёх редакционных оценок с весом 0,65. Учитываем масштаб задачи, стоимость первой версии, доступность разработки с ИИ и качество альтернатив. Свежесть даёт до 10, конкуренция до 7, конкретный план адаптации до 8. За основание начисляем 2 за публикацию, 4 при наличии реакций, 7 за запрос на закупку. Остальные 3 балла зарезервированы для подтверждённой оплаты продукта. Без неё максимум 97.</p><p>Бюджет в долларах не включает собственную работу. Оценка самостоятельной реализации высокая при сроке до 3 недель и бюджете до $100, средняя до 5 недель, далее низкая. Для старых карточек без оценки конкуренции применяется минимальный балл.</p>'
+const guide='<p>Рейтинг идей — оценка для отбора. До 65 баллов даёт сумма четырёх редакционных оценок с весом 0,65. Учитываем масштаб задачи, стоимость первой версии, доступность разработки с ИИ и качество альтернатив. Свежесть даёт до 10, конкуренция до 7, конкретный план адаптации до 8. За основание начисляем 2 за публикацию, 4 при наличии реакций, 7 за запрос на закупку. Остальные 3 балла зарезервированы для подтверждённой оплаты продукта. Без неё максимум 97.</p><p>Бюджет не включает собственную работу. Оценка самостоятельной реализации высокая при сроке до 3 недель и бюджете до $100, средняя до 5 недель, далее низкая. Для старых карточек без оценки конкуренции применяется минимальный балл.</p>'
 function theme(mode){
  document.documentElement.dataset.theme=mode
  $('meta[name=theme-color]').content=mode==='light'?'#f4f7fa':'#090e15'
@@ -51,7 +51,7 @@ function coverage(){
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
- return '<section class="panel prefs"><h2>Персонализация</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>История исследований</button><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 2.0.0</small></section>'+portfolioPanel+installSection()
+ return '<section class="panel prefs"><h2>Персонализация</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>История исследований</button><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 2.0.1</small></section>'+currencyPanel()+portfolioPanel+installSection()
 }
 function heading(){
  const home=page===4
@@ -91,7 +91,7 @@ function card(x){
 }
 function openFilter(){
  const controls=Object.entries(visibleLabels()).map(([k,t])=>{
- const values={cost:[30,50,100,200,300,500],weeks:[1,2,3,4,6],score:[50,60,70,75,80,85,90]}[k]||unique(items.filter(inFeed).flatMap(x=>locationFields(x)[k]||[]).filter(Boolean)).sort()
+ const values={cost:currency==='RUB'?[3000,5000,10000,15000,25000,50000]:[30,50,100,200,300,500].map(dollars),weeks:[1,2,3,4,6],score:[50,60,70,75,80,85,90]}[k]||unique(items.filter(inFeed).flatMap(x=>locationFields(x)[k]||[]).filter(Boolean)).sort()
  return '<label>'+t+options(k,['Все',...values],filters[k])+'</label>'
  }).join('')
  modal('Фильтры','<div class="filterFields">'+controls+'</div><div class="buttons"><button class="btn primary" data-apply>Применить</button><button class="btn" data-reset>Сбросить</button></div>')

@@ -76,8 +76,9 @@ export function watchMatch(w,e){
  return [w.name,...w.aliases].some(term=>normMarket(term)&&text.includes(' '+normMarket(term)+' '))
 }
 export const normMarket=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
-export function priceDiff(before,after){
+export function priceDiff(before,after,format=v=>v){
  const list=arr=>[...new Set(arr.map(([k])=>k))].map(k=>[k,arr.filter(([label])=>label===k).map(([,v])=>v).sort().join(' / ')])
  const a=new Map(list(before)),b=new Map(list(after))
- return [...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).map(k=>k+' · '+(a.get(k)||'нет в списке')+' → '+(b.get(k)||'нет в списке'))
+ const display=values=>values?values.split(' / ').map(format).join(' / '):'нет в списке'
+ return [...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).map(k=>k+' · '+display(a.get(k))+' → '+display(b.get(k)))
 }

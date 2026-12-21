@@ -1,9 +1,9 @@
-const labProjects=read('projects',[])
+const labProjects=hydrateProjects(read('projects',[]))
 let labSaved=true
 // Another open tab may have added a project since this view was mounted.
 window.addEventListener('storage',e=>{
  if(e.key!=='br:projects'||!labSaved)return
- const incoming=read('projects',[])
+ const incoming=hydrateProjects(read('projects',[]))
  labProjects.splice(0,labProjects.length,...incoming)
  if(page===6){
   if($('#labDesk').contains(document.activeElement))notify('Проекты обновлены в другой вкладке')
@@ -23,16 +23,16 @@ function labSources(sources){
  return sources.map(s=>`<details class="labSource"><summary>${esc(s.name)} · ${s.refs.length}</summary>${s.refs.map(e=>`<p>${source(e)} · ${esc(e.date)} ${esc(e.product||'')}<br>${esc(e.summary)}</p>`).join('')}</details>`).join('')
 }
 function labPacket(h,sources,project){
- const notes=project?.notes||{},values=project?.money||exampleCase(h)
+ const notes=project?.notes||{},values=project?.money||scenarioFor(h)
  const tests=project?.tests.filter(t=>t.outcome.trim()).map(t=>[t.claim,t.metric,t.observed,t.outcome].join(' · ')).join(' / ')||''
- const rivals=(project?.rivals||[]).map(r=>[r.name,r.price,r.limit].join(' · ')).join('; ')
+ const rivals=(project?.rivals||[]).map(r=>[r.name,priced(r.price),r.limit].join(' · ')).join('; ')
  const personalNotes=Object.entries(notes).map(([k,v])=>k+' — '+v).join('; ')+' '+rivals
- const core='Непроверенная гипотеза «'+(project?.title||h.name)+'». Аудитория: '+h.audience+'. Идея: '+h.mvp+'. Оплата: '+h.money
- const calc=(project?.edited?'Сценарий автора':'Условный пример')+' USD: MVP '+values.mvp+', цена '+values.price+', затраты на продажу '+values.variable+', постоянные '+values.fixed+', объём '+values.volume+', результат в месяц '+economics(values).scenarios[1].net
+ const core='Непроверенная гипотеза «'+(project?.title||h.name)+'». Аудитория: '+h.audience+'. Идея: '+h.mvp+'. Оплата: '+priced(h.money)
+ const calc=(project?.edited?'Сценарий автора':'Условный пример')+' '+currency+': '+financialSummary(values)
  const facts=sources.map(s=>s.name+' — '+s.refs[0]?.summary).join(' / ')
  const user=(project?'Следующий шаг — '+flowFor(project).next+'. '+pipelineResult(project)+' ':'')+'Наблюдения автора (не проверены): '+tests.slice(-350)+' '+personalNotes.slice(-350)
  return {name:project?.title||h.name,id:project?.id,links:sources.flatMap(s=>s.refs.map(({url,source})=>({url,source}))).concat((project?.rivals||[]).filter(r=>rivalLink(r.link)!=='hidden').map(r=>({source:r.name||'Конкурент',url:r.link.trim()}))),
-  data:[core,h.rationale,h.advantage,'Альтернативы: '+h.rivals,h.test,calc,user,'Источники о прототипах: '+facts].join('\n').slice(0,3800),
+  data:[core,priced(h.rationale),h.advantage,'Альтернативы: '+h.rivals,h.test,calc,user,'Источники о прототипах: '+facts].join('\n').slice(0,3800),
   mobile:[core.slice(0,440),calc,user.slice(0,245),'Исходные темы: '+facts.slice(0,220)].join('\n')}
 }
 function labOpen(id,tab=0){
@@ -53,7 +53,7 @@ function startLab(h,sources){
  const old=labProjects.find(p=>p.h.key===h.key)
  if(old)return labOpen(old.id)
  const now=Date.now()
- const project={id:now,h,sources,title:h.name,created:now,changed:now,notes:{},tests:[initialTest(h)],done:[],money:{...(cases[h.key]||exampleCase(h))},edited:!!cases[h.key]}
+ const project={id:now,h,sources,title:h.name,created:now,changed:now,notes:{},tests:[initialTest(h)],done:[],money:{...(cases[h.key]||scenarioFor(h))},edited:!!cases[h.key]}
  labProjects.unshift(project)
  activeProject=now;storeProject();labOpen(now)
 }
@@ -69,8 +69,8 @@ function labShelf(){
  `<div class="labBox labWelcome"><span>${I('flask-conical')}</span><h2>От первого сигнала до пилота</h2><p>Возьмите идею или жалобу из ленты. Изучите рынок, задайте критерий успеха и запишите результаты проверки. Для новой комбинации откройте Idea Fusion.</p><div class="buttons"><button class="btn fit" data-new-lab>Выбрать карточку</button><button class="btn" data-desk="7">Собрать гипотезу ${I('arrow-right')}</button></div></div>`}
  <p class="labFoot">Проекты и заметки сохраняются в этом браузере. Скачайте отчёт, прежде чем очищать данные сайта.</p>`
 }
-function labMetrics(h,values=exampleCase(h)){
- const r=labFit(h,personal(),values,evaluateIdea)
+function labMetrics(h,values=scenarioFor(h)){
+ const r=labFit(h,personal(),values,evaluateLocal)
  return `<div class="labNumbers"><div><b>${r.fit}</b><small>Подходит мне</small></div>${h.generated?`<div><b>${h.novelty}</b><small>Уникальность</small></div>`:''}<div><b>${r.duration} нед.</b><small>Оценка срока</small></div><div><b>${cashText(values.mvp)}</b><small>Оценка MVP</small></div></div>
  <details><summary>Как читать оценки</summary>${founder?'Ваш профиль':'Пример профиля'}. Из 100 баллов пригодности 80% даёт доступность самостоятельной разработки (срок, бюджет, сложность), 20% — отрасль. Убыточный сценарий снижает балл с поправкой на отношение к риску. Спрос не переносится. ${h.generated?'Уникальность — 100 минус максимальное сходство слов названия, MVP и аудитории с базой на момент генерации. Ближайшая запись — «'+esc(h.nearest)+'». Это не оценка мирового рынка. Для примера берём больший бюджет и больший срок двух карточек плюс неделю на интеграцию.':''}</details>`
 }
@@ -78,7 +78,7 @@ function labNote(p,key,placeholder){
  return `<label>${esc(key)}<textarea data-note="${esc(key)}" maxlength="2500" placeholder="${esc(placeholder)}">${esc(p.notes[key]||'')}</textarea></label>`
 }
 function labSection(label,value){
- return `<h3>${label}</h3><p>${esc(value)}</p>`
+ return `<h3>${label}</h3><p>${esc(priced(value))}</p>`
 }
 function labResearch(p){
  const h=p.h
@@ -114,14 +114,14 @@ function labMoney(p){
  return `<h2>Бизнес-модель</h2>${labSection('Плательщик',p.h.audience)}${labSection('Механизм оплаты',p.h.money)}
  ${labSection('Вариант для второго предложения',p.h.alternative)}
  ${labNote(p,'Предложение и канал продаж','Ценность для покупателя, тариф, канал сделки, партнёры и ограничения')}
- <h3>Экономика MVP</h3><small id="caseLabel">${p.edited?'Ваш сценарий':'Условный пример'} · доллары США. Учтите затраты на привлечение покупателя.</small>
- <form id="labMoney"><div class="machineFields">${fields([['mvp','MVP, разово',0,10000000,.01],['fixed','Постоянные / мес.',0,10000000,.01],['price','Цена продажи',0,10000000,.01],['variable','Затраты на продажу',0,10000000,.01],['volume','Продаж / мес.',1,1000000]],p.money)}</div></form>
- <div id="labScenario">${scenarioView(p.money)}</div>${labNote(p,'Ключевые расходы и ресурсы','Затраты команды, поставщики и ограничения при масштабировании')}`
+ <h3>Экономика MVP</h3><small id="caseLabel">${p.edited?'Ваш сценарий':'Условный пример'} · ${currency}. Учтите затраты на привлечение покупателя.</small>
+ <form id="labMoney"><div class="machineFields">${fields([['mvp','MVP, разово',0,1000000000,.01],['fixed','Постоянные / мес.',0,1000000000,.01],['price','Цена продажи',0,1000000000,.01],['variable','Затраты на продажу',0,1000000000,.01],['volume','Продаж / мес.',1,1000000]],p.money)}</div></form>
+ <div id="labScenario">${scenarioView(p.money)}${conversionDetails(p.money)}</div>${labNote(p,'Ключевые расходы и ресурсы','Затраты команды, поставщики и ограничения при масштабировании')}`
 }
 function labMvp(p){
  return `<h2>Сборка с Codex</h2><p>Границы первой версии — ${esc(p.h.mvp)}.</p>
  <progress max="6" value="${p.done.length}"></progress>${labTasks(p.h).map((text,i)=>`<label class="task"><input type="checkbox" data-lab-step="${i}" ${p.done.includes(i)?'checked':''}>${i+1}. ${esc(text)}</label>`).join('')}
- <h3>Задание для Codex</h3><p class="labHint">${esc('Создай минимальную версию «'+p.title+'». Пользователи — '+p.h.audience+'. Основной сценарий — '+p.h.mvp+'. Лимит внешних расходов $'+p.money.mvp+'. Без платных подключений. Покрой ключевой сценарий тестами и опиши запуск и откат. Используй синтетические примеры.')}</p>
+ <h3>Задание для Codex</h3><p class="labHint">${esc('Создай минимальную версию «'+p.title+'». Пользователи — '+p.h.audience+'. Основной сценарий — '+p.h.mvp+'. Лимит внешних расходов '+cashText(p.money.mvp)+'. Без платных подключений. Покрой ключевой сценарий тестами и опиши запуск и откат. Используй синтетические примеры.')}</p>
  ${labNote(p,'Результат сборки','Ссылка на сборку, результаты тестов, ошибки и следующий шаг')}`
 }
 function labCustomers(p){
@@ -160,6 +160,7 @@ function projectInput(el){
   const row=el.closest('[data-rival-index]')
   if(!p.rivals?.[row.dataset.rivalIndex])return showDesk()
   p.rivals[row.dataset.rivalIndex][d.rival]=el.value
+  if(d.rival==='price')row.querySelector('[data-price-preview]').textContent=pricePreview(el.value)
   if(d.rival==='link'){
    const a=row.querySelector('a')
    a.hidden=rivalLink(el.value)==='hidden'
@@ -178,9 +179,9 @@ function projectInput(el){
   $('.labEditor progress').value=p.done.length
  }else if(el.form?.id==='labMoney'){
   if(!el.form.checkValidity()){$('#labScenario').textContent='Проверьте числа · расчёт не сохранён';return}
-  p.money=numbers(el.form);p.edited=true
-  $('#caseLabel').textContent='Ваш сценарий · доллары США'
-  $('#labScenario').innerHTML=scenarioView(p.money)
+  p.money=stampAmounts(numbers(el.form),p.money);p.edited=true
+  $('#caseLabel').textContent='Ваш сценарий · '+currency
+  $('#labScenario').innerHTML=scenarioView(p.money)+conversionDetails(p.money)
   $('#labFit').innerHTML=labMetrics(p.h,p.money)
  }else return
  $('#labProgress').textContent=progressSummary(p)
@@ -190,11 +191,11 @@ function projectInput(el){
 document.addEventListener('input',e=>projectInput(e.target))
 function projectReport(p){
  const h=p.h,v=p.money,r=economics(v)
- const text=[p.title,flowFor(p).next,pipelineResult(p),'Рабочая гипотеза. Подтверждение спроса на новый продукт отсутствует.',h.rationale,h.problem,h.audience,h.rivals,h.advantage,h.money,h.alternative,h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,x.price,x.limit,x.link].join(' · ')),
+ const text=[p.title,flowFor(p).next,pipelineResult(p),'Рабочая гипотеза. Подтверждение спроса на новый продукт отсутствует.',priced(h.rationale),h.problem,h.audience,h.rivals,h.advantage,priced(h.money),priced(h.alternative),h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,priced(x.price),x.limit,x.link].join(' · ')),
  ...Object.entries(p.notes).map(([k,v])=>k+' — '+v),'Эксперименты',
  ...p.tests.map(t=>[t.claim,t.method,t.metric,'Порог '+t.target+' · факт '+t.observed,t.outcome,t.date,experimentResult(t)].join('\n')),
- (p.edited?'Ваши допущения':'Пример')+' · USD. MVP '+v.mvp+', цена '+v.price+', на продажу '+v.variable+', постоянные '+v.fixed+', порог '+(r.threshold??'недостижим'),
- ...r.scenarios.map(s=>s.orders+' продаж · остаток '+s.net+' до налогов'),...labTasks(h).map((t,i)=>(p.done.includes(i)?'[x] ':'[ ] ')+t),
+ (p.edited?'Ваши допущения':'Пример')+' · '+currency+' · ЦБ РФ на '+quote.date+'. MVP '+cashText(v.mvp)+', цена '+cashText(v.price)+', на продажу '+cashText(v.variable)+', постоянные '+cashText(v.fixed)+', порог '+(r.threshold??'недостижим'),
+ ...conversionLines(v),...r.scenarios.map(s=>s.orders+' продаж · остаток '+cashText(s.net)+' до налогов'),...labTasks(h).map((t,i)=>(p.done.includes(i)?'[x] ':'[ ] ')+t),
  'Источники',...p.sources.flatMap(s=>s.refs.map(e=>e.source+' · '+e.date+' · '+e.url+'\n'+e.summary))]
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([text.join('\n\n')],{type:'text/plain;charset=utf-8'}))
@@ -239,8 +240,8 @@ function generateFusion(more=false){
  <div class="labCards">${drafts.map(({h,sources},i)=>`<section class="labBox concept">
  <small class="violet">${esc(sources.map(s=>s.category).join(' × '))}</small><h2>${esc(h.name)}</h2>
  ${labMetrics(h)} <div class="buttons"><button class="btn fit" data-fuse-lab="${i}">${I('flask-conical')}${labProjects.some(p=>p.h.key===h.key)?'Открыть проект':'В Business Lab'}</button>
- <button class="btn" data-fuse-chat="${i}">${I('sparkles')}AI Analyst</button></div><p>${esc(h.rationale)}</p>${labSection('Клиенты',h.audience)}${labSection('Отличие',h.advantage)}${labSection('Монетизация',h.money)}
- <details><summary>Альтернативная модель и MVP</summary><p>${esc(h.alternative)}</p><p>${esc(h.mvp)}</p></details>
+ <button class="btn" data-fuse-chat="${i}">${I('sparkles')}AI Analyst</button></div><p>${esc(priced(h.rationale))}</p>${labSection('Клиенты',h.audience)}${labSection('Отличие',h.advantage)}${labSection('Монетизация',h.money)}
+ <details><summary>Альтернативная модель и MVP</summary><p>${esc(priced(h.alternative))}</p><p>${esc(h.mvp)}</p></details>
  ${labSection('Проверка спроса',h.test)}<h3>Источники комбинации</h3>${labSources(sources)}
 </section>`).join('')}</div>`
 }
@@ -310,11 +311,15 @@ function deskAction(d){
 function labTools(i){
  return `<button class="btn" data-create-lab="${i}">${I('flask-conical')}Business Lab</button><button class="btn" data-mix="${i}">${I('combine')}Idea Fusion</button>`
 }
+function pricePreview(value){
+ const result=priced(value)
+ return result===value?'':result+' · ЦБ РФ на '+quote.date
+}
 function rivalMatrix(p){
  const entries=p.rivals||[]
  return `<section class="matrix"><h3>Сравнение предложений</h3>
- <small>Заполните по результатам проверки. Сравнивайте тарифы за одинаковый период и объём.</small>
- ${entries.map((r,i)=>`<div class="rivalRow" data-rival-index="${i}">${Object.entries({name:'Решение',price:'Цена и период',limit:'Ограничение',link:'Первоисточник (https://)'}).map(([field,label])=>`<label>${label}<input data-rival="${field}" aria-label="${label} ${i+1}" maxlength="420" value="${esc(r[field])}"></label>`).join('')}
+ <small>Заполните по результатам проверки. Для пересчёта укажите валюту, например 15 USD в месяц. Сравнивайте одинаковые периоды и объёмы.</small>
+ ${entries.map((r,i)=>`<div class="rivalRow" data-rival-index="${i}">${Object.entries({name:'Решение',price:'Цена и период',limit:'Ограничение',link:'Первоисточник (https://)'}).map(([field,label])=>`<label>${label}<input data-rival="${field}" aria-label="${label} ${i+1}" maxlength="420" value="${esc(r[field])}">${field==='price'?'<small data-price-preview>'+esc(pricePreview(r.price))+'</small>':''}</label>`).join('')}
  <a class="source" rel="noopener noreferrer" target="_blank" ${rivalLink(r.link)}>Открыть источник</a><button data-rival-delete="${i}">Убрать</button></div>`).join('')}
  <button class="btn fit" data-add-rival>${I('plus')}Добавить конкурента</button></section>`
 }

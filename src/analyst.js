@@ -6,13 +6,13 @@ function contextLine(x,compact){
  const r=study(x),v=inputCase(x),m=r.model
  const facts=x.evidence?[...x.evidence].sort((a,b)=>Number(b.paid)-Number(a.paid)||b.date.localeCompare(a.date)).slice(0,compact?1:3).map(e=>e.source+' '+e.date+' '+e.summary).join('; '):x.source+' '+x.date+' '+x.ru+' '+x.signal
  const cut=t=>String(t||'').slice(0,compact?85:180)
- return [x.name,'Источники: '+facts.slice(0,compact?140:450),'Гипотезы: '+cut(x.problem),'Клиенты: '+cut(x.audience),'Альтернативы: '+cut(x.rivals),'MVP: '+cut(x.mvp),'Codex: '+cut(x.ai),'Оплата: '+cut(x.money),cut(x.transfer),
+ return [x.name,'Источники: '+facts.slice(0,compact?140:450),'Гипотезы: '+cut(x.problem),'Клиенты: '+cut(x.audience),'Альтернативы: '+cut(x.rivals),'MVP: '+cut(x.mvp),'Codex: '+cut(x.ai),'Оплата: '+cut(priced(x.money)),cut(x.transfer),
   'Оценки /100: соответствие '+r.fit+', спрос '+r.demand+', риск '+r.risk+', конкуренция '+(r.friction??'неизвестна')+', соло '+r.soloScore,
-  'Сценарий USD ('+(cases[x.url]?'ручной':'пример')+'): MVP '+v.mvp+' за '+r.duration+' нед., цена '+v.price+', затраты на продажу '+v.variable+', постоянные '+v.fixed+'/мес., при '+v.volume+' продажах остаток '+m.scenarios[1].net+'/мес., порог продаж '+(m.threshold??'недостижим')].filter(Boolean).join('. ')
+  'Сценарий '+currency+' ('+(cases[x.url]?'ручной':'пример')+'): '+financialSummary(v,m)+', срок '+r.duration+' нед.'].filter(Boolean).join('. ')
 }
 function founderLine(){
  const p=personal()
- return (founder?'':'Пример. ')+p.skill+' опыт, бюджет $'+p.budget+', '+p.hours+' ч/нед., срок '+p.deadline+' нед., отрасль '+p.sector+', допустимый риск '+p.risk+', рынок '+(p.market||'не выбран')
+ return (founder?'':'Пример. ')+p.skill+' опыт, бюджет '+cashText(p.budget)+' · расчёты в '+currency+' по ЦБ РФ на '+quote.date+', '+p.hours+' ч/нед., срок '+p.deadline+' нед., отрасль '+p.sector+', допустимый риск '+p.risk+', рынок '+(p.market||'не выбран')
 }
 function newThread(xs=[],lab=null){
  if(job)return showChat()

@@ -1,9 +1,9 @@
 const pagesBuild=false
 if(pagesBuild&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('Офлайн-кэш недоступен'))
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
-const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
+const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
-const level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
+const level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>cashText(dollars(x.cost)),weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
 /*insights*/
 $('#user').innerHTML=I('circle-user-round')
@@ -21,15 +21,15 @@ const dims=['Проблема','Экономичность','Реализаци�
 function compare(){
  const a=cmp.map(lookup).filter(Boolean)
  if(!a.length)return '<div class="panel">Выберите до четырёх идей кнопкой сравнения внизу карточки.<div class="buttons"><button class="btn primary" data-page="0">К идеям</button></div></div>'
- return '<div class="panel"><button class="btn fit" data-multichat>'+I('sparkles')+'Сравнить с AI Analyst</button><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Подходит мне':matchScore,'Сигналы спроса':x=>study(x).demand,'Риск':x=>study(x).risk,'Безубыточность, продаж / мес. (сценарий)':x=>study(x).model.threshold??'Недостижима','Рейтинг':score,'Самостоятельно с ИИ':solo,'Рынок / витрина':x=>countriesFor(x).join(', ')||'—','Публикации':x=>x.evidence?.length||'—','Достоверность':x=>x.confidence||'—','Конкуренция':x=>x.competition||'—','Намерение платить':x=>x.evidence?(x.paid?'Заявлено':'Не найдено'):'—','Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>x.money,'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
+ return '<div class="panel"><button class="btn fit" data-multichat>'+I('sparkles')+'Сравнить с AI Analyst</button><table><tr><th>Критерии</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'Подходит мне':matchScore,'Сигналы спроса':x=>study(x).demand,'Риск':x=>study(x).risk,'Безубыточность, продаж / мес. (сценарий)':x=>study(x).model.threshold??'Недостижима','Рейтинг':score,'Самостоятельно с ИИ':solo,'Рынок / витрина':x=>countriesFor(x).join(', ')||'—','Публикации':x=>x.evidence?.length||'—','Достоверность':x=>x.confidence||'—','Конкуренция':x=>x.competition||'—','Намерение платить':x=>x.evidence?(x.paid?'Заявлено':'Не найдено'):'—','Бюджет MVP':cost,'Срок':weeks,'Сложность':level,'Аудитория':x=>x.audience,'Альтернативы':x=>x.rivals,'Монетизация':x=>priced(x.money),'Роль ИИ':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">Убрать</button></td>').join('')+'</tr></table></div>'
 }
-function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
-const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до, $',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
+function matches(x,k,v){return k==='cost'?dollars(x.cost)<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
+const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
  if(pendingFeed&&!dlg.open){
   const {data,pain}=pendingFeed
-  pendingFeed=null
+  pendingFeed=null;applyQuote(marketData?.fx)
   painOnline=!!pain
   if(pain){reports=pain.history;feedURLs=pain.channels}
   const feed=data.items.concat(pain?.groups||items.filter(x=>x.evidence))
@@ -40,7 +40,7 @@ function render(){
  insights.clear();alertCache=null;watchPool=null
  $('#brief').innerHTML=''
  if(page===4&&!$('#find input').value.trim())dayPanel()
- $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+(navIcons[i]==='brand'?'<img alt="" width="23" height="23" src="/icons/icon-72.png">':I(navIcons[i]))+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
+ $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+I(navIcons[i])+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
  $('#bell').classList.toggle('new',marketAlerts()||items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='Проверка источников · '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
@@ -53,7 +53,7 @@ function render(){
  }
  $('#labDesk').innerHTML=''
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['Сетка','Список'][i])).join('')
- $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+esc(v)+I('x')+'</button>').join('')
+ $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+(k==='cost'?cashText(+v):esc(v))+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
  a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
  if(page===5){$('#grid').innerHTML=settings();return}
@@ -67,10 +67,10 @@ function render(){
 }
 const dlg=$('dialog')
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','Закрыть')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option '+(String(x)===String(v)?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
+function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+(k==='cost'&&typeof x==='number'?cashText(x):esc(x))+'</option>').join('')+'</select>'}
 $('#filter').onclick=openFilter
 function plan(x){
- let steps=['Провести пять интервью. Целевая группа — '+x.audience+'. Узнать, как часто возникает проблема и сколько стоит её решение.','Сопоставить два варианта из группы «'+x.rivals+'». Найти один сценарий, в котором можно сэкономить время.','Проверить предложение «'+x.name+'» на лендинге. Запросить две заявки на пилот до разработки.','Собрать MVP за '+weeks(x)+' с лимитом '+cost(x)+'. Задача — '+x.mvp+'.','Использовать ИИ, чтобы '+x.ai+'. Замерить время на десяти примерах и записать ошибки.','Предложить пилот трём пользователям. Модель оплаты — '+x.money+'. Продолжать при первой оплате или вернуться к интервью.']
+ let steps=['Провести пять интервью. Целевая группа — '+x.audience+'. Узнать, как часто возникает проблема и сколько стоит её решение.','Сопоставить два варианта из группы «'+x.rivals+'». Найти один сценарий, в котором можно сэкономить время.','Проверить предложение «'+x.name+'» на лендинге. Запросить две заявки на пилот до разработки.','Собрать MVP за '+weeks(x)+' с лимитом '+cost(x)+'. Задача — '+x.mvp+'.','Использовать ИИ, чтобы '+x.ai+'. Замерить время на десяти примерах и записать ошибки.','Предложить пилот трём пользователям. Модель оплаты — '+priced(x.money)+'. Продолжать при первой оплате или вернуться к интервью.']
  if(x.transfer)steps.push(x.transfer)
  if(x.evidence)steps.splice(2,1,x.test)
  modal(x.name,'<p>План запуска · '+weeks(x)+'</p>'+steps.map((s,i)=>'<label class="task"><input type="checkbox" data-step="'+esc(x.url+i)+'" '+(read(x.url+i,false)?'checked':'')+'>'+esc(s)+'</label>').join('')+'<button class="btn" data-detail="'+items.indexOf(x)+'">К разбору</button>')
@@ -84,8 +84,8 @@ function detail(i){
  <h3>Гипотеза для своего продукта</h3><p>${esc(x.problem)} Кому предложить — ${esc(x.audience)}.</p>
  <h3>Спрос и конкуренция</h3><p>${x.signal?'Сведения на момент сбора — '+esc(x.signal)+'.':'В ленте источника нет чисел по спросу.'} Готовность платить неизвестна. Альтернативы для проверки — ${esc(x.rivals)}. ${others.length?'В той же категории — '+others.map(y=>esc(y.title)).join(', ')+'.':''}</p>
  <h3>Первая версия · ${cost(x)} · ${weeks(x)}</h3><p>Сложность — ${level(x).toLowerCase()}. Для проверки достаточно выполнить одну задачу — ${esc(x.mvp)}. С помощью ИИ можно ${esc(x.ai)}.</p>
- <h3>Как заработать</h3><p>${esc(x.money)}. Проверьте цену на платном пилоте.</p>
- <details><summary>Рейтинг ${score(x)}/100 · из чего он состоит</summary><p>${Object.entries(charts(x)).map(([k,n])=>k+' — '+n).join('<br>')}</p>${guide}</details><small>Срок, бюджет без оплаты своего труда и баллы — экспертные предположения. Прогноз выручки не рассчитывается.</small>`)
+ <h3>Как заработать</h3><p>${esc(priced(x.money))}. Проверьте цену на платном пилоте.</p>
+ <details><summary>Рейтинг ${score(x)}/100 · из чего он состоит</summary><p>${Object.entries(charts(x)).map(([k,n])=>k+' — '+n).join('<br>')}</p>${priced(guide)}</details><small>Срок, бюджет без оплаты своего труда и баллы — экспертные предположения. Прогноз выручки не рассчитывается.</small>`)
 }
 $('#user').onclick=()=>go(5)
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
@@ -111,8 +111,8 @@ document.addEventListener('click',e=>{
  if('plan'in d)return plan(items[d.plan])
  if('pick'in d){reset();painMode=+d.pick;render();return}
  if('feed'in d&&page===3)return feedStatus()
- if('help'in d&&page===3)return modal('Как оцениваем проблемы',methodology)
- if('help'in d)return modal('Как считается рейтинг',guide+'<h3>Pain Radar</h3>'+methodology)
+ if('help'in d&&page===3)return modal('Как оцениваем проблемы',priced(methodology))
+ if('help'in d)return modal('Как считается рейтинг',priced(guide)+'<h3>Pain Radar</h3>'+priced(methodology))
  if('coverage'in d)return coverage()
  if('color'in d)return setTheme(d.color)
  if('segment'in d){segment=+d.segment;filters={};render();return}

@@ -1,14 +1,14 @@
-let founder=read('founder',null),cases=read('cases',{}),insights=new Map()
-const personal=()=>founder||defaultFounder
-const inputCase=x=>cases[x.url]||exampleCase(x)
+let founder=reprice(read('founder',null)),cases=Object.fromEntries(Object.entries(read('cases',{})).map(([k,v])=>[k,reprice(v)])),insights=new Map()
+const personal=()=>founder||reprice(defaultFounder)
+const inputCase=x=>cases[x.url]||scenarioFor(x)
 const study=x=>{
- if(!insights.has(x))insights.set(x,evaluateIdea(x,personal(),inputCase(x),score(x),ageDays(x)))
+ if(!insights.has(x))insights.set(x,evaluateLocal(x,personal(),inputCase(x),score(x),ageDays(x)))
  return insights.get(x)
 }
 const matchScore=x=>study(x).fit
 const byFit=(a,b)=>matchScore(b)-matchScore(a)||study(b).demand-study(a).demand||b.date.localeCompare(a.date)
 const dayKey=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})
-const cashText=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' $'
+
 const smartActions=i=>`<div class="buttons"><button class="btn fit" data-insight="${i}">${I('chart-pie')}Подходит мне · ${matchScore(items[i])}</button><button class="btn" data-research="${i}">${I('sparkles')}AI Analyst</button>${labTools(i)}<button class="btn" data-watch-card="${i}">${I('radar')}Следить</button></div>`
 const fields=(list,values)=>list.map(([key,title,min,max,step=1])=>`<label>${title}<input type="number" required name="${key}" min="${min}" max="${max}" step="${step}" value="${values[key]}"></label>`).join('')
 const numbers=form=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))
@@ -19,16 +19,17 @@ function dayPanel(){
 function profileForm(){
  const p=personal()
  modal('Профиль предпринимателя',`<p>Подборка и оценка «Подходит мне» учитывают ваши ресурсы. Профиль хранится в этом браузере.</p>
- <form id="founderForm"><div class="machineFields">${fields([['budget','Бюджет MVP, $',0,10000000],['hours','Часов в неделю',1,100],['deadline','Срок, нед.',1,104]],p)}
+ <form id="founderForm"><div class="machineFields">${fields([['budget','Бюджет MVP, '+symbols[currency],0,1000000000,.01],['hours','Часов в неделю',1,100],['deadline','Срок, нед.',1,104]],p)}
  <label>Опыт разработки${options('skill',['Начинающий','Базовый','Опытный'],p.skill)}</label>
  <label>Отрасль${options('sector',unique(['Любая',...items.map(x=>x.category),p.sector]),p.sector)}</label>
  <label>Допустимый риск${options('risk',['Низкий','Умеренный','Высокий'],p.risk)}</label></div>
+ ${conversionDetails(p)}
  <label>Целевой рынок для аналитика<input name="market" maxlength="70" value="${esc(p.market)}" placeholder="Например, Казахстан"></label>
  <div class="buttons"><button class="btn primary">Сохранить профиль</button><button class="btn" type="button" data-defaults>Сбросить</button></div></form>`)
  $('#founderForm').onsubmit=e=>{
   e.preventDefault()
   const form=e.target
-  const p={...numbers(form),market:form.elements.market.value.trim()}
+  const p={...stampAmounts(numbers(form),personal()),market:form.elements.market.value.trim()}
   for(const key of ['skill','sector','risk'])p[key]=$('#'+key).value
   changeProfile(p)
  }
@@ -57,16 +58,16 @@ function insight(i){
  <details><summary>Как получены баллы</summary>Базовый рейтинг даёт 14–26%, спрос 16%, доступность работы соло 34%, отрасль 10%, масштабирование 8%, запас по риску 6–18%. Соло зависит от бюджета, срока и сложности. Срок пересчитан с 15 ч/нед. с поправкой на опыт. Спрос учитывает давность, количество обращений, площадки и заявления об оплате. Масштабируемость оценена по модели оплаты, адаптации и сроку MVP. При неизвестной конкуренции для риска берём осторожное допущение 70/100.</details>
  <details><summary>Источники и факты · ${x.evidence?.length||1}</summary>${signals}</details>${scoreTrail(x)}
  <h3>Что может помешать</h3><ul>${r.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul><p>Альтернативы для проверки · ${esc(x.rivals)}</p>
- <h3>Экономика проекта</h3><p>${esc(x.money)}</p>
- <small>${cases[x.url]?'Ваши допущения':'Пример расчёта · замените условные значения своими'}. Все суммы в долларах. Включите привлечение клиента в затраты на продажу.</small>
- <form id="moneyForm"><div class="machineFields">${fields([['mvp','MVP, разово',0,10000000,.01],['fixed','Постоянные / мес.',0,10000000,.01],['price','Цена продажи',0,10000000,.01],['variable','Затраты на продажу',0,10000000,.01],['volume','Продаж / мес.',1,1000000]],v)}</div>
- <div id="scenarios">${scenarioView(v)}</div><div class="buttons"><button class="btn primary">Сохранить расчёт</button><button type="button" class="btn" data-example="${i}">Сбросить</button></div></form>
+ <h3>Экономика проекта</h3><p>${esc(priced(x.money))}</p>
+ <small>${cases[x.url]?'Ваши допущения':'Пример расчёта · замените условные значения своими'}. Валюта · ${currency}. Включите привлечение клиента в затраты на продажу.</small>
+ <form id="moneyForm"><div class="machineFields">${fields([['mvp','MVP, разово',0,1000000000,.01],['fixed','Постоянные / мес.',0,1000000000,.01],['price','Цена продажи',0,1000000000,.01],['variable','Затраты на продажу',0,1000000000,.01],['volume','Продаж / мес.',1,1000000]],v)}</div>
+ <div id="scenarios">${scenarioView(v)}${conversionDetails(v)}</div><div class="buttons"><button class="btn primary">Сохранить расчёт</button><button type="button" class="btn" data-example="${i}">Сбросить</button></div></form>
  <h3>Первые клиенты</h3><p>Найдите пять собеседников через профильные сообщества «${esc(x.category)}». Аудитория — ${esc(x.audience)}. Спросите о последнем случае и текущих затратах.</p>
  <p>${esc(x.test||'Покажите один результат — '+x.mvp+'. Предложите двум собеседникам платный пилот.')} До разработки зафиксируйте согласие на цену и критерий успеха.</p>
  <button class="btn fit" data-research="${i}">Задать вопрос аналитику</button>`)
  const f=$('#moneyForm')
- f.oninput=()=>$('#scenarios').innerHTML=f.checkValidity()?scenarioView(numbers(f)):'Проверьте значения полей'
- f.onsubmit=e=>{e.preventDefault();saveCase(i,numbers(f))}
+ f.oninput=()=>$('#scenarios').innerHTML=f.checkValidity()?scenarioView(numbers(f))+conversionDetails(stampAmounts(numbers(f),v)):'Проверьте значения полей'
+ f.onsubmit=e=>{e.preventDefault();saveCase(i,stampAmounts(numbers(f),v))}
 }
 function saveCase(i,v){
  if(v)cases[items[i].url]=v

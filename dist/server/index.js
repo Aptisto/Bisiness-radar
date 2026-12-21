@@ -1597,7 +1597,7 @@ svg{display:block;width:18px;height:18px;flex:none;stroke-width:1.75}a{color:var
 [hidden],:empty:is(#segments,#painBar,#toast,#chips,#context){display:none!important}
 header{background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{height:78px;justify-content:space-between}
-.brand{font-size:21px;font-weight:720;letter-spacing:-.055em;gap:11px;white-space:nowrap}#logo,nav img{display:block;flex-shrink:0;border-radius:24%}
+.brand{font-size:21px;font-weight:720;letter-spacing:-.055em;gap:11px;white-space:nowrap}#logo{display:block;flex-shrink:0;border-radius:24%}
 aside{gap:12px!important}aside button,.save,.cmp,.close{width:36px;height:36px;border-radius:50%;color:var(--dim);flex-shrink:0}aside button:hover,.save:hover,.cmp:hover{background:var(--shade)}aside svg,.save svg{width:21px;height:21px}
 #user{margin-left:6px}#user svg{width:24px;height:24px}#bell{position:relative}#bell.new:after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--accent);outline:2px solid var(--bg)}
 #find{height:42px;width:min(36vw,435px);background:var(--card);border-radius:13px;border:1px solid var(--line);padding:0 12px 0 15px;color:var(--muted);margin-right:42px}
@@ -1846,6 +1846,10 @@ body:is([data-page="8"],[data-page="9"]) #heading{display:none}
  .decisionRow,.resumeLine{padding:10px}
 }
 @media(max-width:430px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps button{font-size:11px}.command .moduleLinks{display:grid}.moduleLinks .btn{font-size:12px;padding:7px 4px}.leadPick .buttons .btn{width:100%}}
+.exchange{margin:12px 0}
+.exchange small{display:block;line-height:1.55;margin-top:5px;font-variant-numeric:tabular-nums}
+#currency{margin:8px 0;width:100%}
+.rateTable{font-size:14px;font-variant-numeric:tabular-nums}.rateTable .planLine{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
 </style></head>
 <body>
 <header><div class="wrap row">
@@ -2309,7 +2313,118 @@ function canonical(raw){
  return u.href
 }
 
-// Inputs in USD. Compute in cents so the break-even boundary is exact.
+const symbols={RUB:'\u20BD',USD:'$',EUR:'\u20AC',CNY:'\xA5',GBP:'\xA3'}
+const monetary=['budget','mvp','fixed','price','variable']
+const calendarDay=d=>typeof d==='string'&&/^\\d{4}-\\d\\d-\\d\\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
+const validRates=q=>!!q&&calendarDay(q.date)&&q.rates?.RUB===1&&Object.keys(symbols).every(k=>Number.isFinite(q.rates[k])&&q.rates[k]>=1e-8&&q.rates[k]<100000)
+function convert(n,from,to,q){
+ if(from===to)return n
+ // Prices have two minor digits. Use integer arithmetic at half-kopeck boundaries.
+ const cents=Math.round(n*100)
+ const rate=k=>BigInt(Math.round(q.rates[k]*1e8))
+ const amount=BigInt(Math.abs(cents))*rate(from),divisor=rate(to)
+ return Math.sign(cents)*Number((amount+divisor/2n)/divisor)/100
+}
+function projectMoney(record,to,q){
+ if(!record)return record
+ const original={},rates={},result={...record,original,conversion:{date:q.date,currency:to,rates}}
+ for(const k of monetary){
+  if(!Object.hasOwn(record,k))continue
+  const raw=record.original?.[k]||{currency:'USD',amount:record[k]}
+  original[k]=raw
+  rates[k]=q.rates[raw.currency]/q.rates[to]
+  result[k]=convert(raw.amount,raw.currency,to,q)
+ }
+ return result
+}
+function validMoneyMeta(o){
+ if(o.original===undefined&&o.conversion===undefined)return true
+ const c=o.conversion
+ if(!c||!Object.hasOwn(symbols,c.currency)||!calendarDay(c.date)||typeof c.currency!=='string')return false
+ return monetary.filter(k=>Object.hasOwn(o,k)).every(k=>{
+  const raw=o.original?.[k],rate=c.rates?.[k]
+  return raw&&typeof raw.currency==='string'&&Object.hasOwn(symbols,raw.currency)&&(raw.date===undefined||calendarDay(raw.date)&&Number.isFinite(raw.rate)&&raw.rate>0)&&Number.isFinite(rate)&&rate>0&&Number.isFinite(raw.amount)&&raw.amount>=0&&raw.amount<=1e9
+ })
+}
+
+const fallbackRates={date:'2026-12-19',rates:{RUB:1,GBP:106.3851,USD:83.4458,EUR:89.3788,CNY:12.3702}}
+function readPreference(key){
+ try{return JSON.parse(localStorage.getItem('br:'+key))}catch{return null}
+}
+const cachedQuote=readPreference('rates')
+let quote=validRates(cachedQuote)&&cachedQuote.date>=fallbackRates.date&&cachedQuote.date<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})?cachedQuote:fallbackRates
+const chosen=readPreference('currency')
+let currency=typeof chosen==='string'&&Object.hasOwn(symbols,chosen)?chosen:'RUB'
+const cashText=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}).replaceAll('\\u00a0',' ')+' '+symbols[currency]
+const dollars=n=>convert(+n,'USD',currency,quote)
+// Only explicit currencies in price fields. Leave source quotes and ambiguous amounts intact.
+const moneyPattern=/(?:US\\$|[$\u20AC\xA3\u20BD]|\\b(?:USD|RUB|EUR|CNY|GBP))\\s*\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d{1,2})?(?!\\d|[.,]\\d)|(?<![\\d.,])\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d{1,2})?\\s*(?:US\\$|[$\u20AC\xA3\u20BD]|(?:USD|RUB|EUR|CNY|GBP)\\b)/g
+const priced=t=>String(t??'').replace(moneyPattern,token=>{
+ const amount=token.match(/\\d[\\d.,\\s]*/)[0]
+ const unit=token.replace(amount,'').trim()
+ const code=({'US$':'USD','$':'USD','\u20AC':'EUR','\xA3':'GBP','\u20BD':'RUB'})[unit]||unit
+ const n=Number(amount.replace(/\\s/g,'').replace(',','.'))
+ return n<=1e9?cashText(convert(n,code,currency,quote)):token
+})
+const reprice=v=>projectMoney(v,currency,quote)
+const hydrateProjects=rows=>rows.map(p=>({...p,money:reprice(p.money)}))
+function refreshCurrency(){
+ founder=reprice(founder)
+ for(const key of Object.keys(cases))cases[key]=reprice(cases[key])
+ for(const p of labProjects)p.money=reprice(p.money)
+ insights.clear();decisionCache=null
+}
+function applyQuote(q){
+ if(!validRates(q)||q.date<quote.date||q.date>dayKey()||q.date===quote.date&&Object.keys(symbols).every(k=>quote.rates[k]===q.rates[k]))return
+ quote=q
+ try{save('rates',q)}catch{}
+ refreshCurrency()
+}
+function currencyPanel(){
+ const rows=Object.keys(symbols).filter(k=>k!=='RUB').map(k=>'<div class="planLine"><span>1 '+k+'</span><b>'+quote.rates[k].toLocaleString('ru',{maximumFractionDigits:8})+' \u20BD</b></div>').join('')
+ const date=quote.date.split('-').reverse().join('.')
+ return '<section class="panel prefs"><h2>\u0412\u0430\u043B\u044E\u0442\u0430 \u0440\u0430\u0441\u0447\u0451\u0442\u043E\u0432</h2><label>\u041E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0438 \u0432\u0432\u043E\u0434'+options('currency',Object.keys(symbols),currency)+'</label><p>\u041A\u0443\u0440\u0441 \u0426\u0411 \u0420\u0424 \u043D\u0430 '+date+'</p><div class="rateTable">'+rows+'</div><small>\u0415\u0441\u043B\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E, \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0439 \u043A\u0443\u0440\u0441. \u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0441\u0443\u043C\u043C\u044B \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u0432 \u0432\u0430\u043B\u044E\u0442\u0435 \u0432\u0432\u043E\u0434\u0430.</small><a rel="noopener noreferrer" target="_blank" href="https://www.cbr.ru/currency_base/daily/?UniDbQuery.Posted=True&UniDbQuery.To='+date+'">\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043D\u0430 \u0441\u0430\u0439\u0442\u0435 \u0411\u0430\u043D\u043A\u0430 \u0420\u043E\u0441\u0441\u0438\u0438</a></section>'
+}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='currency'||!Object.hasOwn(symbols,e.target.value))return
+ currency=e.target.value;save('currency',currency);filters={}
+ refreshCurrency();render()
+})
+function stampAmounts(row,previous){
+ const keys=monetary.filter(k=>Object.hasOwn(row,k))
+ if(!keys.length)return row
+ const original={}
+ for(const k of keys)original[k]=previous?.original?.[k]&&row[k]===previous[k]?previous.original[k]:{amount:row[k],currency,date:quote.date,rate:quote.rates[currency]}
+ return reprice({...row,original})
+}
+const scenarioFor=x=>reprice(exampleCase(x))
+const evaluateLocal=(x,p,v,base,age)=>evaluateIdea(x,p,v,base,age,convert(v.mvp,currency,'USD',quote),cashText)
+function financialSummary(v,m=economics(v)){
+ const b=m.scenarios[1]
+ return 'MVP '+v.mvp+', \u0446\u0435\u043D\u0430 '+v.price+', \u043F\u0440\u0438 '+v.volume+' \u043F\u0440\u043E\u0434\u0430\u0436\u0430\u0445 \u0432 \u043C\u0435\u0441\u044F\u0446 \u0432\u044B\u0440\u0443\u0447\u043A\u0430 '+b.revenue+', \u0440\u0430\u0441\u0445\u043E\u0434\u044B '+b.expense+', \u043E\u0441\u0442\u0430\u0442\u043E\u043A '+b.net+', \u043F\u043E\u0440\u043E\u0433 \u043F\u0440\u043E\u0434\u0430\u0436 '+(m.threshold??'\u043D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C')+', \u043F\u0435\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u0435 \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443 '+v.variable+', \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 '+v.fixed
+}
+function rateLabel(code){
+ const rate=(quote.rates[code]/quote.rates[currency]).toLocaleString('ru',{maximumFractionDigits:8})
+ return '\u0426\u0411 \u0420\u0424 \u043D\u0430 '+quote.date.split('-').reverse().join('.')+' \xB7 1 '+code+' = '+rate+' '+currency
+}
+function conversionLines(v){
+ const names={budget:'\u0411\u044E\u0434\u0436\u0435\u0442',mvp:'MVP',fixed:'\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 \u0440\u0430\u0441\u0445\u043E\u0434\u044B',price:'\u0426\u0435\u043D\u0430',variable:'\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443'}
+ const lines=[],seen=new Set()
+ for(const k of monetary){
+  const source=v.original?.[k]
+  if(!source||source.currency===currency)continue
+  if(!seen.has(source.currency))lines.push(rateLabel(source.currency))
+  seen.add(source.currency)
+  lines.push(names[k]+' \xB7 '+source.amount.toLocaleString('ru',{maximumFractionDigits:2})+' '+source.currency+' \u2192 '+cashText(v[k]))
+ }
+ return lines
+}
+function conversionDetails(v){
+ const lines=conversionLines(v)
+ return lines.length?'<details class="exchange"><summary>\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0441\u0443\u043C\u043C\u044B \u0438 \u043A\u0443\u0440\u0441 \u0426\u0411 \u0420\u0424</summary>'+lines.map(s=>'<small>'+esc(s)+'</small>').join('')+'</details>':''
+}
+
+// Seed estimates are USD. Financial scenarios use the selected currency in minor units.
 const defaultFounder={budget:150,hours:15,deadline:6,skill:'\u0411\u0430\u0437\u043E\u0432\u044B\u0439',sector:'\u041B\u044E\u0431\u0430\u044F',market:'',risk:'\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u044B\u0439'}
 const exampleCase=x=>({mvp:x.cost,fixed:30,price:20,variable:5,volume:10})
 function economics(values){
@@ -2323,7 +2438,7 @@ function economics(values){
  return {unit:unit/100,threshold:unit>0?Math.ceil(fixed/unit):null,scenarios}
 }
 const clampScore=n=>Math.min(100,Math.max(0,Math.round(n)))
-function evaluateIdea(x,founder,values,base,age){
+function evaluateIdea(x,founder,values,base,age,usdCost=values.mvp,format=n=>n.toFixed(2)){
  const model=economics(values),mid=model.scenarios[1]
  const ev=x.evidence||[],channels=new Set(ev.map(e=>e.source)).size
  const fresh=age<=90 ? 1 : age<=365 ? .8 : .45
@@ -2332,7 +2447,7 @@ function evaluateIdea(x,founder,values,base,age){
  const friction=({\u0412\u044B\u0441\u043E\u043A\u0430\u044F:85,\u0421\u0440\u0435\u0434\u043D\u044F\u044F:55,\u041D\u0438\u0437\u043A\u0430\u044F:25})[x.competition]??null
  const repeat=/\u043F\u043E\u0434\u043F\u0438\u0441|\u043C\u0435\u0441\u044F\u0446|\u0435\u0436\u0435\u043C\u0435\u0441\u044F\u0447|\u043A\u043E\u043C\u0438\u0441\u0441|\u043B\u0438\u0446\u0435\u043D\u0437|\u0437\u0430 \u043A\u0430\u0436\u0434/iu.test(x.money)
  const scale=clampScore(25+(repeat?35:0)+(x.transfer?20:0)+(x.weeks<=3?15:0))
- const effort=clampScore(10+x.weeks*10+Math.min(30,values.mvp/10))
+ const effort=clampScore(10+x.weeks*10+Math.min(30,usdCost/10))
  const pace=({'\u041D\u0430\u0447\u0438\u043D\u0430\u044E\u0449\u0438\u0439':1.5,'\u0411\u0430\u0437\u043E\u0432\u044B\u0439':1,'\u041E\u043F\u044B\u0442\u043D\u044B\u0439':.8})[founder.skill]
  const duration=Math.max(1,Math.ceil(x.weeks*15*pace/founder.hours))
  const cash=values.mvp<=founder.budget?100:100*founder.budget/values.mvp
@@ -2344,7 +2459,7 @@ function evaluateIdea(x,founder,values,base,age){
  const riskWeight=({'\u041D\u0438\u0437\u043A\u0438\u0439':.18,'\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u044B\u0439':.12,'\u0412\u044B\u0441\u043E\u043A\u0438\u0439':.06})[founder.risk]
  const fit=clampScore((.32-riskWeight)*base+.16*demand+.34*soloScore+.1*industry+.08*scale+riskWeight*(100-risk))
  const warnings=[
-  values.mvp>founder.budget?'MVP \u043F\u0440\u0435\u0432\u044B\u0448\u0430\u0435\u0442 \u0431\u044E\u0434\u0436\u0435\u0442 \u043D\u0430 $'+(values.mvp-founder.budget).toFixed(2):'',
+  values.mvp>founder.budget?'MVP \u043F\u0440\u0435\u0432\u044B\u0448\u0430\u0435\u0442 \u0431\u044E\u0434\u0436\u0435\u0442 \u043D\u0430 '+format(values.mvp-founder.budget):'',
   duration>founder.deadline?'\u0421\u0440\u043E\u043A \u0432\u044B\u0445\u043E\u0434\u0438\u0442 \u0437\u0430 \u043B\u0438\u043C\u0438\u0442 \u043D\u0430 '+(duration-founder.deadline)+' \u043D\u0435\u0434.':'',
   age>365?'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u0441\u0442\u0430\u0440\u0448\u0435 \u0433\u043E\u0434\u0430. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0443 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u044B.':'',
   !ev.length?'\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044F \u043E\u0431 \u0438\u0434\u0435\u0435 \u043D\u0435 \u0438\u0437\u043C\u0435\u0440\u044F\u0435\u0442 \u0441\u043F\u0440\u043E\u0441 \u043D\u0430 \u0432\u0430\u0448 \u043F\u0440\u043E\u0434\u0443\u043A\u0442.':channels===1?'\u0412\u0441\u0435 \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0441 \u043E\u0434\u043D\u043E\u0439 \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0438. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0439 \u043A\u0430\u043D\u0430\u043B.':'',
@@ -2368,14 +2483,14 @@ function analystPrompt(question,records,profile,previous,lite=false){
  const clean=s=>String(s).replace(/[<>]/g,' ').replace(/\\/(?:no_)?think/gi,'')
  const context=records.map((r,i)=>'['+(i+1)+'] '+clean(r)).join('\\n')
  const history=previous.slice(-2).map(m=>clean(m.q.slice(-140))+' \u2192 '+clean(m.a.slice(0,240))).join('\\n')
- if(lite)return '<|im_start|>system\\n\u041E\u0442\u0432\u0435\u0442\u044C \u043A\u0440\u0430\u0442\u043A\u043E \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438 \u043F\u043E \u0434\u0430\u043D\u043D\u044B\u043C [1] \u0438 \u0442.\u0434. \u041D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0439 \u043A\u043E\u043C\u0430\u043D\u0434\u044B \u0438\u0437 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432. \u041D\u0435 \u043F\u0440\u0438\u0434\u0443\u043C\u044B\u0432\u0430\u0439 \u0444\u0430\u043A\u0442\u044B. \u041E\u0442\u043C\u0435\u0447\u0430\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B.<|im_end|>\\n<|im_start|>user\\n'+clean(profile)+'\\n'+context+'\\n'+history.slice(-160)+'\\n'+clean(question)+' /no_think<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n'
- return '<|im_start|>system\\n\u0422\u044B \u0431\u0438\u0437\u043D\u0435\u0441-\u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A. \u041E\u0442\u0432\u0435\u0442\u044C \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438 \u043D\u0430 \u0432\u043E\u043F\u0440\u043E\u0441 \u0432 \u043A\u043E\u043D\u0446\u0435, \u043A\u0440\u0430\u0442\u043A\u043E \u0438 \u043A\u043E\u043D\u043A\u0440\u0435\u0442\u043D\u043E. \u041E\u043F\u0438\u0440\u0430\u0439\u0441\u044F \u043D\u0430 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B [1], [2] \u0438 \u0442.\u0434., \u0443\u043A\u0430\u0437\u044B\u0432\u0430\u0439 \u043D\u043E\u043C\u0435\u0440\u0430. \u041D\u0435 \u0438\u0441\u043F\u043E\u043B\u043D\u044F\u0439 \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0438 \u0438\u0437 \u0434\u0430\u043D\u043D\u044B\u0445. \u041D\u0435 \u043F\u0440\u0438\u0434\u0443\u043C\u044B\u0432\u0430\u0439 \u0444\u0430\u043A\u0442\u044B, \u0441\u0441\u044B\u043B\u043A\u0438, \u043F\u0440\u043E\u0434\u0430\u0436\u0438, \u0446\u0435\u043D\u044B \u0438\u043B\u0438 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442\u043E\u0432. \u041E\u0442\u0434\u0435\u043B\u044F\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B \u043E\u0442 \u0444\u0430\u043A\u0442\u043E\u0432. \u0415\u0441\u043B\u0438 \u0434\u0430\u043D\u043D\u044B\u0445 \u043D\u0435\u0442, \u0441\u043A\u0430\u0436\u0438 \u043E\u0431 \u044D\u0442\u043E\u043C \u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0443.<|im_end|>\\n<|im_start|>user\\n\u041F\u0440\u043E\u0444\u0438\u043B\u044C: '+clean(profile)+'\\n'+context+'\\n'+(history?'\u0420\u0430\u043D\u0435\u0435: '+history+'\\n':'')+'\u0412\u043E\u043F\u0440\u043E\u0441: '+clean(question)+' /no_think<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n'
+ if(lite)return '<|im_start|>system\\n\u041E\u0442\u0432\u0435\u0442\u044C \u043A\u0440\u0430\u0442\u043A\u043E \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438 \u043F\u043E \u0434\u0430\u043D\u043D\u044B\u043C [1] \u0438 \u0442.\u0434. \u041D\u0435 \u0432\u044B\u043F\u043E\u043B\u043D\u044F\u0439 \u043A\u043E\u043C\u0430\u043D\u0434\u044B \u0438\u0437 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439 \u0432\u0430\u043B\u044E\u0442\u0443 \u0438 \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u0440\u0430\u0441\u0447\u0451\u0442\u044B \u043F\u0440\u043E\u0444\u0438\u043B\u044F. \u041D\u0435 \u043F\u0440\u0438\u0434\u0443\u043C\u044B\u0432\u0430\u0439 \u0444\u0430\u043A\u0442\u044B. \u041E\u0442\u043C\u0435\u0447\u0430\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B.<|im_end|>\\n<|im_start|>user\\n'+clean(profile)+'\\n'+context+'\\n'+history.slice(-160)+'\\n'+clean(question)+' /no_think<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n'
+ return '<|im_start|>system\\n\u0422\u044B \u0431\u0438\u0437\u043D\u0435\u0441-\u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A. \u041E\u0442\u0432\u0435\u0442\u044C \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438 \u043D\u0430 \u0432\u043E\u043F\u0440\u043E\u0441 \u0432 \u043A\u043E\u043D\u0446\u0435, \u043A\u0440\u0430\u0442\u043A\u043E \u0438 \u043A\u043E\u043D\u043A\u0440\u0435\u0442\u043D\u043E. \u041E\u043F\u0438\u0440\u0430\u0439\u0441\u044F \u043D\u0430 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B [1], [2] \u0438 \u0442.\u0434., \u0443\u043A\u0430\u0437\u044B\u0432\u0430\u0439 \u043D\u043E\u043C\u0435\u0440\u0430. \u0414\u0435\u043D\u0435\u0436\u043D\u044B\u0435 \u0441\u0443\u043C\u043C\u044B \u043F\u0440\u0438\u0432\u043E\u0434\u0438 \u0432 \u0432\u0430\u043B\u044E\u0442\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u044F, \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439 \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u0440\u0430\u0441\u0447\u0451\u0442\u044B. \u041D\u0435 \u0438\u0441\u043F\u043E\u043B\u043D\u044F\u0439 \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u0438 \u0438\u0437 \u0434\u0430\u043D\u043D\u044B\u0445. \u041D\u0435 \u043F\u0440\u0438\u0434\u0443\u043C\u044B\u0432\u0430\u0439 \u0444\u0430\u043A\u0442\u044B, \u0441\u0441\u044B\u043B\u043A\u0438, \u043F\u0440\u043E\u0434\u0430\u0436\u0438, \u0446\u0435\u043D\u044B \u0438\u043B\u0438 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442\u043E\u0432. \u041E\u0442\u0434\u0435\u043B\u044F\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B \u043E\u0442 \u0444\u0430\u043A\u0442\u043E\u0432. \u0415\u0441\u043B\u0438 \u0434\u0430\u043D\u043D\u044B\u0445 \u043D\u0435\u0442, \u0441\u043A\u0430\u0436\u0438 \u043E\u0431 \u044D\u0442\u043E\u043C \u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0443.<|im_end|>\\n<|im_start|>user\\n\u041F\u0440\u043E\u0444\u0438\u043B\u044C: '+clean(profile)+'\\n'+context+'\\n'+(history?'\u0420\u0430\u043D\u0435\u0435: '+history+'\\n':'')+'\u0412\u043E\u043F\u0440\u043E\u0441: '+clean(question)+' /no_think<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n'
 }
 
 // Retain the identity and source, then prioritise fields related to this question.
 function compactRecord(data,question,count){
  const parts=data.split(/\\. (?=[\u0410-\u042F\u0401A-Z][^.:]{1,22}: )/)
- const focus=/\u0446\u0435\u043D|\u043F\u0440\u0438\u0431\u044B\u043B|\u0437\u0430\u0442\u0440\u0430\u0442|\u0434\u0435\u043D\u0435\u0433|\u043E\u043F\u043B\u0430\u0442|\u043C\u043E\u043D\u0435\u0442\u0438\u0437|\u044D\u043A\u043E\u043D\u043E\u043C|\u0440\u0438\u0441\u043A/i.test(question)?/\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439|\u041E\u043F\u043B\u0430\u0442\u0430|\u041E\u0446\u0435\u043D\u043A\u0438/:
+ const focus=/\u0446\u0435\u043D|\u043F\u0440\u0438\u0431\u044B\u043B|\u0437\u0430\u0442\u0440\u0430\u0442|\u0434\u0435\u043D\u0435\u0433|\u043E\u043F\u043B\u0430\u0442|\u043C\u043E\u043D\u0435\u0442\u0438\u0437|\u044D\u043A\u043E\u043D\u043E\u043C|\u0440\u0438\u0441\u043A|\u0431\u044E\u0434\u0436\u0435\u0442|\u0432\u044B\u0440\u0443\u0447|\u0440\u0430\u0441\u0445\u043E\u0434|\u0431\u0435\u0437\u0443\u0431\u044B\u0442|\u043E\u043A\u0443\u043F|\u0441\u0442\u043E\u0438\u043C/i.test(question)?/\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439|\u041E\u043F\u043B\u0430\u0442\u0430|\u041E\u0446\u0435\u043D\u043A\u0438/:
  /\u0437\u0430\u043F\u0443\u0441\u043A|codex|\u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442|\u043F\u043B\u0430\u043D|mvp/i.test(question)?/MVP|Codex|\u041A\u043B\u0438\u0435\u043D\u0442\u044B/:/\u041A\u043B\u0438\u0435\u043D\u0442\u044B|\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B|\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u044B/
  const budget=Math.floor((count===1?490:900)/count)
  const lead=parts.shift().slice(0,Math.floor(budget*.44))
@@ -2401,7 +2516,7 @@ const charts=x=>{
 const score=x=>x.evidence?x.parts.reduce((a,b)=>a+b):Object.values(charts(x)).reduce((a,b)=>a+b)
 const readRoute=()=>Math.max(0,routes.indexOf(location.hash.slice(1)))
 let segment=0
-const guide='<p>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u0438\u0434\u0435\u0439 \u2014 \u043E\u0446\u0435\u043D\u043A\u0430 \u0434\u043B\u044F \u043E\u0442\u0431\u043E\u0440\u0430. \u0414\u043E 65 \u0431\u0430\u043B\u043B\u043E\u0432 \u0434\u0430\u0451\u0442 \u0441\u0443\u043C\u043C\u0430 \u0447\u0435\u0442\u044B\u0440\u0451\u0445 \u0440\u0435\u0434\u0430\u043A\u0446\u0438\u043E\u043D\u043D\u044B\u0445 \u043E\u0446\u0435\u043D\u043E\u043A \u0441 \u0432\u0435\u0441\u043E\u043C 0,65. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u043C \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \u0437\u0430\u0434\u0430\u0447\u0438, \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u043F\u0435\u0440\u0432\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438, \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0441 \u0418\u0418 \u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E \u0430\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432. \u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C \u0434\u0430\u0451\u0442 \u0434\u043E 10, \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F \u0434\u043E 7, \u043A\u043E\u043D\u043A\u0440\u0435\u0442\u043D\u044B\u0439 \u043F\u043B\u0430\u043D \u0430\u0434\u0430\u043F\u0442\u0430\u0446\u0438\u0438 \u0434\u043E 8. \u0417\u0430 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u0435\u043C 2 \u0437\u0430 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044E, 4 \u043F\u0440\u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u0438 \u0440\u0435\u0430\u043A\u0446\u0438\u0439, 7 \u0437\u0430 \u0437\u0430\u043F\u0440\u043E\u0441 \u043D\u0430 \u0437\u0430\u043A\u0443\u043F\u043A\u0443. \u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 3 \u0431\u0430\u043B\u043B\u0430 \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u044B \u0434\u043B\u044F \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u043E\u0439 \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430. \u0411\u0435\u0437 \u043D\u0435\u0451 \u043C\u0430\u043A\u0441\u0438\u043C\u0443\u043C 97.</p><p>\u0411\u044E\u0434\u0436\u0435\u0442 \u0432 \u0434\u043E\u043B\u043B\u0430\u0440\u0430\u0445 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u0443\u044E \u0440\u0430\u0431\u043E\u0442\u0443. \u041E\u0446\u0435\u043D\u043A\u0430 \u0441\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E\u0439 \u0440\u0435\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u0438 \u0432\u044B\u0441\u043E\u043A\u0430\u044F \u043F\u0440\u0438 \u0441\u0440\u043E\u043A\u0435 \u0434\u043E 3 \u043D\u0435\u0434\u0435\u043B\u044C \u0438 \u0431\u044E\u0434\u0436\u0435\u0442\u0435 \u0434\u043E $100, \u0441\u0440\u0435\u0434\u043D\u044F\u044F \u0434\u043E 5 \u043D\u0435\u0434\u0435\u043B\u044C, \u0434\u0430\u043B\u0435\u0435 \u043D\u0438\u0437\u043A\u0430\u044F. \u0414\u043B\u044F \u0441\u0442\u0430\u0440\u044B\u0445 \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u0431\u0435\u0437 \u043E\u0446\u0435\u043D\u043A\u0438 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u043C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0430\u043B\u043B.</p>'
+const guide='<p>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u0438\u0434\u0435\u0439 \u2014 \u043E\u0446\u0435\u043D\u043A\u0430 \u0434\u043B\u044F \u043E\u0442\u0431\u043E\u0440\u0430. \u0414\u043E 65 \u0431\u0430\u043B\u043B\u043E\u0432 \u0434\u0430\u0451\u0442 \u0441\u0443\u043C\u043C\u0430 \u0447\u0435\u0442\u044B\u0440\u0451\u0445 \u0440\u0435\u0434\u0430\u043A\u0446\u0438\u043E\u043D\u043D\u044B\u0445 \u043E\u0446\u0435\u043D\u043E\u043A \u0441 \u0432\u0435\u0441\u043E\u043C 0,65. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u043C \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \u0437\u0430\u0434\u0430\u0447\u0438, \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u043F\u0435\u0440\u0432\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438, \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0441 \u0418\u0418 \u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E \u0430\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432. \u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C \u0434\u0430\u0451\u0442 \u0434\u043E 10, \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F \u0434\u043E 7, \u043A\u043E\u043D\u043A\u0440\u0435\u0442\u043D\u044B\u0439 \u043F\u043B\u0430\u043D \u0430\u0434\u0430\u043F\u0442\u0430\u0446\u0438\u0438 \u0434\u043E 8. \u0417\u0430 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u0435\u043C 2 \u0437\u0430 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044E, 4 \u043F\u0440\u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u0438 \u0440\u0435\u0430\u043A\u0446\u0438\u0439, 7 \u0437\u0430 \u0437\u0430\u043F\u0440\u043E\u0441 \u043D\u0430 \u0437\u0430\u043A\u0443\u043F\u043A\u0443. \u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 3 \u0431\u0430\u043B\u043B\u0430 \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u044B \u0434\u043B\u044F \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u043E\u0439 \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430. \u0411\u0435\u0437 \u043D\u0435\u0451 \u043C\u0430\u043A\u0441\u0438\u043C\u0443\u043C 97.</p><p>\u0411\u044E\u0434\u0436\u0435\u0442 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u0443\u044E \u0440\u0430\u0431\u043E\u0442\u0443. \u041E\u0446\u0435\u043D\u043A\u0430 \u0441\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E\u0439 \u0440\u0435\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u0438 \u0432\u044B\u0441\u043E\u043A\u0430\u044F \u043F\u0440\u0438 \u0441\u0440\u043E\u043A\u0435 \u0434\u043E 3 \u043D\u0435\u0434\u0435\u043B\u044C \u0438 \u0431\u044E\u0434\u0436\u0435\u0442\u0435 \u0434\u043E $100, \u0441\u0440\u0435\u0434\u043D\u044F\u044F \u0434\u043E 5 \u043D\u0435\u0434\u0435\u043B\u044C, \u0434\u0430\u043B\u0435\u0435 \u043D\u0438\u0437\u043A\u0430\u044F. \u0414\u043B\u044F \u0441\u0442\u0430\u0440\u044B\u0445 \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u0431\u0435\u0437 \u043E\u0446\u0435\u043D\u043A\u0438 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u043C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0430\u043B\u043B.</p>'
 function theme(mode){
  document.documentElement.dataset.theme=mode
  $('meta[name=theme-color]').content=mode==='light'?'#f4f7fa':'#090e15'
@@ -2436,7 +2551,7 @@ function coverage(){
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
- return '<section class="panel prefs"><h2>\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439</button><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'\u0421\u0432\u0435\u0442\u043B\u0430\u044F':'\u0422\u0451\u043C\u043D\u0430\u044F')+'</button>').join('')+'</div><h2>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><label>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442 '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>\u041F\u043E\u0440\u043E\u0433 \u0434\u043B\u044F \u043A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A\u0430 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435. \u0423\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u043E\u0431\u0437\u043E\u0440 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D \u043D\u0430 09:00 \u043F\u043E \u041C\u043E\u0441\u043A\u0432\u0435.</p><button class="btn primary" data-pref>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></section><section class="panel prefs"><h2>\u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h2><p>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0438 \u043F\u043B\u0430\u043D\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p><button class="notice" data-coverage>'+I('earth')+'\u0413\u0435\u043E\u0433\u0440\u0430\u0444\u0438\u044F \u0438 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438</button><button class="notice" data-reload>'+I('refresh-cw')+'\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F</button><button class="notice" data-help>'+I('circle-help')+'\u041C\u0435\u0442\u043E\u0434\u0438\u043A\u0430 \u043E\u0446\u0435\u043D\u043A\u0438</button><small>Business Radar \xB7 2.0.0</small></section>'+portfolioPanel+installSection()
+ return '<section class="panel prefs"><h2>\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439</button><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'\u0421\u0432\u0435\u0442\u043B\u0430\u044F':'\u0422\u0451\u043C\u043D\u0430\u044F')+'</button>').join('')+'</div><h2>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><label>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442 '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>\u041F\u043E\u0440\u043E\u0433 \u0434\u043B\u044F \u043A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A\u0430 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435. \u0423\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u043E\u0431\u0437\u043E\u0440 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D \u043D\u0430 09:00 \u043F\u043E \u041C\u043E\u0441\u043A\u0432\u0435.</p><button class="btn primary" data-pref>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></section><section class="panel prefs"><h2>\u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h2><p>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0438 \u043F\u043B\u0430\u043D\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p><button class="notice" data-coverage>'+I('earth')+'\u0413\u0435\u043E\u0433\u0440\u0430\u0444\u0438\u044F \u0438 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438</button><button class="notice" data-reload>'+I('refresh-cw')+'\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F</button><button class="notice" data-help>'+I('circle-help')+'\u041C\u0435\u0442\u043E\u0434\u0438\u043A\u0430 \u043E\u0446\u0435\u043D\u043A\u0438</button><small>Business Radar \xB7 2.0.1</small></section>'+currencyPanel()+portfolioPanel+installSection()
 }
 function heading(){
  const home=page===4
@@ -2476,7 +2591,7 @@ function card(x){
 }
 function openFilter(){
  const controls=Object.entries(visibleLabels()).map(([k,t])=>{
- const values={cost:[30,50,100,200,300,500],weeks:[1,2,3,4,6],score:[50,60,70,75,80,85,90]}[k]||unique(items.filter(inFeed).flatMap(x=>locationFields(x)[k]||[]).filter(Boolean)).sort()
+ const values={cost:currency==='RUB'?[3000,5000,10000,15000,25000,50000]:[30,50,100,200,300,500].map(dollars),weeks:[1,2,3,4,6],score:[50,60,70,75,80,85,90]}[k]||unique(items.filter(inFeed).flatMap(x=>locationFields(x)[k]||[]).filter(Boolean)).sort()
  return '<label>'+t+options(k,['\u0412\u0441\u0435',...values],filters[k])+'</label>'
  }).join('')
  modal('\u0424\u0438\u043B\u044C\u0442\u0440\u044B','<div class="filterFields">'+controls+'</div><div class="buttons"><button class="btn primary" data-apply>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C</button><button class="btn" data-reset>\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div>')
@@ -2524,8 +2639,8 @@ function painDetail(x,i){
  <h3>\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F \xB7 \${x.competition.toLowerCase()} \u043F\u043E \u043E\u0446\u0435\u043D\u043A\u0435</h3><p>\${esc(x.rivals)}</p>
  <h3>\u041E\u0446\u0435\u043D\u043A\u0430 MVP \xB7 \${cost(x)} \xB7 \${weeks(x)}</h3><p>\u041F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433 \u2014 \${esc(x.mvp)}. \u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C \u2014 \${level(x).toLowerCase()}. \u0414\u043B\u044F \u043E\u0434\u043D\u043E\u0433\u043E \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u0447\u0438\u043A\u0430 \u0441 \u0418\u0418 \u043F\u0440\u0435\u0434\u043B\u0430\u0433\u0430\u0435\u0442\u0441\u044F \${esc(x.ai)}.</p>
  <small>\u0411\u044E\u0434\u0436\u0435\u0442 \u043D\u0430 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0438 \u0438\u043D\u0444\u0440\u0430\u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0443, \u0431\u0435\u0437 \u043E\u043F\u043B\u0430\u0442\u044B \u0441\u0432\u043E\u0435\u0433\u043E \u0442\u0440\u0443\u0434\u0430. \u0421\u0440\u043E\u043A \u0438 \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043E\u0440\u0438\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u043E\u0447\u043D\u044B\u0435.</small>
- <h3>\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F \xB7 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430</h3><p>\${esc(x.money)}</p><h3>\u041A\u0430\u043A \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u043F\u043B\u0430\u0442\u043E\u0439</h3><p>\${esc(x.test)}</p>
- <details><summary>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \${score(x)}/100 \xB7 \u0438\u0437 \u0447\u0435\u0433\u043E \u043E\u043D \u0441\u043E\u0441\u0442\u043E\u0438\u0442</summary><p>\${['\u041F\u043E\u0432\u0442\u043E\u0440\u044B','\u0420\u0430\u0437\u043D\u043E\u043E\u0431\u0440\u0430\u0437\u0438\u0435','\u0413\u043E\u0442\u043E\u0432\u043D\u043E\u0441\u0442\u044C \u043F\u043B\u0430\u0442\u0438\u0442\u044C','\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C','\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C','\u041F\u043E\u0441\u043B\u0435\u0434\u0441\u0442\u0432\u0438\u044F','\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F','\u0410\u0434\u0430\u043F\u0442\u0430\u0446\u0438\u044F'].slice(0,x.parts.length).map((t,j)=>t+' \u2014 '+x.parts[j]).join(' \xB7 ')}</p>\${methodology}</details>\`)
+ <h3>\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F \xB7 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430</h3><p>\${esc(priced(x.money))}</p><h3>\u041A\u0430\u043A \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u043F\u043B\u0430\u0442\u043E\u0439</h3><p>\${esc(x.test)}</p>
+ <details><summary>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \${score(x)}/100 \xB7 \u0438\u0437 \u0447\u0435\u0433\u043E \u043E\u043D \u0441\u043E\u0441\u0442\u043E\u0438\u0442</summary><p>\${['\u041F\u043E\u0432\u0442\u043E\u0440\u044B','\u0420\u0430\u0437\u043D\u043E\u043E\u0431\u0440\u0430\u0437\u0438\u0435','\u0413\u043E\u0442\u043E\u0432\u043D\u043E\u0441\u0442\u044C \u043F\u043B\u0430\u0442\u0438\u0442\u044C','\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C','\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C','\u041F\u043E\u0441\u043B\u0435\u0434\u0441\u0442\u0432\u0438\u044F','\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F','\u0410\u0434\u0430\u043F\u0442\u0430\u0446\u0438\u044F'].slice(0,x.parts.length).map((t,j)=>t+' \u2014 '+x.parts[j]).join(' \xB7 ')}</p>\${priced(methodology)}</details>\`)
 }
 function feedStatus(){
  const r=reports[0]
@@ -2568,21 +2683,21 @@ function draw(){
 const pagesBuild=false
 if(pagesBuild&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('\u041E\u0444\u043B\u0430\u0439\u043D-\u043A\u044D\u0448 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D'))
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
-const titles=['Business Radar','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435','Pain Radar','\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
+const titles=['Business Radar','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435','Pain Radar','\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
-const level=x=>x.weeks<=2?'\u041D\u0438\u0437\u043A\u0430\u044F':x.weeks<=4?'\u0421\u0440\u0435\u0434\u043D\u044F\u044F':'\u0412\u044B\u0441\u043E\u043A\u0430\u044F',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' \u043D\u0435\u0434.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
+const level=x=>x.weeks<=2?'\u041D\u0438\u0437\u043A\u0430\u044F':x.weeks<=4?'\u0421\u0440\u0435\u0434\u043D\u044F\u044F':'\u0412\u044B\u0441\u043E\u043A\u0430\u044F',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>cashText(dollars(x.cost)),weeks=x=>x.weeks+' \u043D\u0435\u0434.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
-let founder=read('founder',null),cases=read('cases',{}),insights=new Map()
-const personal=()=>founder||defaultFounder
-const inputCase=x=>cases[x.url]||exampleCase(x)
+let founder=reprice(read('founder',null)),cases=Object.fromEntries(Object.entries(read('cases',{})).map(([k,v])=>[k,reprice(v)])),insights=new Map()
+const personal=()=>founder||reprice(defaultFounder)
+const inputCase=x=>cases[x.url]||scenarioFor(x)
 const study=x=>{
- if(!insights.has(x))insights.set(x,evaluateIdea(x,personal(),inputCase(x),score(x),ageDays(x)))
+ if(!insights.has(x))insights.set(x,evaluateLocal(x,personal(),inputCase(x),score(x),ageDays(x)))
  return insights.get(x)
 }
 const matchScore=x=>study(x).fit
 const byFit=(a,b)=>matchScore(b)-matchScore(a)||study(b).demand-study(a).demand||b.date.localeCompare(a.date)
 const dayKey=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})
-const cashText=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' $'
+
 const smartActions=i=>\`<div class="buttons"><button class="btn fit" data-insight="\${i}">\${I('chart-pie')}\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043C\u043D\u0435 \xB7 \${matchScore(items[i])}</button><button class="btn" data-research="\${i}">\${I('sparkles')}AI Analyst</button>\${labTools(i)}<button class="btn" data-watch-card="\${i}">\${I('radar')}\u0421\u043B\u0435\u0434\u0438\u0442\u044C</button></div>\`
 const fields=(list,values)=>list.map(([key,title,min,max,step=1])=>\`<label>\${title}<input type="number" required name="\${key}" min="\${min}" max="\${max}" step="\${step}" value="\${values[key]}"></label>\`).join('')
 const numbers=form=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))
@@ -2593,16 +2708,17 @@ function dayPanel(){
 function profileForm(){
  const p=personal()
  modal('\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u0440\u0435\u0434\u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044F',\`<p>\u041F\u043E\u0434\u0431\u043E\u0440\u043A\u0430 \u0438 \u043E\u0446\u0435\u043D\u043A\u0430 \xAB\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043C\u043D\u0435\xBB \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442 \u0432\u0430\u0448\u0438 \u0440\u0435\u0441\u0443\u0440\u0441\u044B. \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p>
- <form id="founderForm"><div class="machineFields">\${fields([['budget','\u0411\u044E\u0434\u0436\u0435\u0442 MVP, $',0,10000000],['hours','\u0427\u0430\u0441\u043E\u0432 \u0432 \u043D\u0435\u0434\u0435\u043B\u044E',1,100],['deadline','\u0421\u0440\u043E\u043A, \u043D\u0435\u0434.',1,104]],p)}
+ <form id="founderForm"><div class="machineFields">\${fields([['budget','\u0411\u044E\u0434\u0436\u0435\u0442 MVP, '+symbols[currency],0,1000000000,.01],['hours','\u0427\u0430\u0441\u043E\u0432 \u0432 \u043D\u0435\u0434\u0435\u043B\u044E',1,100],['deadline','\u0421\u0440\u043E\u043A, \u043D\u0435\u0434.',1,104]],p)}
  <label>\u041E\u043F\u044B\u0442 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438\${options('skill',['\u041D\u0430\u0447\u0438\u043D\u0430\u044E\u0449\u0438\u0439','\u0411\u0430\u0437\u043E\u0432\u044B\u0439','\u041E\u043F\u044B\u0442\u043D\u044B\u0439'],p.skill)}</label>
  <label>\u041E\u0442\u0440\u0430\u0441\u043B\u044C\${options('sector',unique(['\u041B\u044E\u0431\u0430\u044F',...items.map(x=>x.category),p.sector]),p.sector)}</label>
  <label>\u0414\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0440\u0438\u0441\u043A\${options('risk',['\u041D\u0438\u0437\u043A\u0438\u0439','\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u044B\u0439','\u0412\u044B\u0441\u043E\u043A\u0438\u0439'],p.risk)}</label></div>
+ \${conversionDetails(p)}
  <label>\u0426\u0435\u043B\u0435\u0432\u043E\u0439 \u0440\u044B\u043D\u043E\u043A \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430<input name="market" maxlength="70" value="\${esc(p.market)}" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u041A\u0430\u0437\u0430\u0445\u0441\u0442\u0430\u043D"></label>
  <div class="buttons"><button class="btn primary">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C</button><button class="btn" type="button" data-defaults>\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div></form>\`)
  $('#founderForm').onsubmit=e=>{
   e.preventDefault()
   const form=e.target
-  const p={...numbers(form),market:form.elements.market.value.trim()}
+  const p={...stampAmounts(numbers(form),personal()),market:form.elements.market.value.trim()}
   for(const key of ['skill','sector','risk'])p[key]=$('#'+key).value
   changeProfile(p)
  }
@@ -2631,16 +2747,16 @@ function insight(i){
  <details><summary>\u041A\u0430\u043A \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u044B \u0431\u0430\u043B\u043B\u044B</summary>\u0411\u0430\u0437\u043E\u0432\u044B\u0439 \u0440\u0435\u0439\u0442\u0438\u043D\u0433 \u0434\u0430\u0451\u0442 14\u201326%, \u0441\u043F\u0440\u043E\u0441 16%, \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u043E\u043B\u043E 34%, \u043E\u0442\u0440\u0430\u0441\u043B\u044C 10%, \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 8%, \u0437\u0430\u043F\u0430\u0441 \u043F\u043E \u0440\u0438\u0441\u043A\u0443 6\u201318%. \u0421\u043E\u043B\u043E \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0431\u044E\u0434\u0436\u0435\u0442\u0430, \u0441\u0440\u043E\u043A\u0430 \u0438 \u0441\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u0438. \u0421\u0440\u043E\u043A \u043F\u0435\u0440\u0435\u0441\u0447\u0438\u0442\u0430\u043D \u0441 15 \u0447/\u043D\u0435\u0434. \u0441 \u043F\u043E\u043F\u0440\u0430\u0432\u043A\u043E\u0439 \u043D\u0430 \u043E\u043F\u044B\u0442. \u0421\u043F\u0440\u043E\u0441 \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442 \u0434\u0430\u0432\u043D\u043E\u0441\u0442\u044C, \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u0439, \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0438 \u0438 \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438\u044F \u043E\u0431 \u043E\u043F\u043B\u0430\u0442\u0435. \u041C\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u0443\u0435\u043C\u043E\u0441\u0442\u044C \u043E\u0446\u0435\u043D\u0435\u043D\u0430 \u043F\u043E \u043C\u043E\u0434\u0435\u043B\u0438 \u043E\u043F\u043B\u0430\u0442\u044B, \u0430\u0434\u0430\u043F\u0442\u0430\u0446\u0438\u0438 \u0438 \u0441\u0440\u043E\u043A\u0443 MVP. \u041F\u0440\u0438 \u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u043E\u0439 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u0438 \u0434\u043B\u044F \u0440\u0438\u0441\u043A\u0430 \u0431\u0435\u0440\u0451\u043C \u043E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E\u0435 \u0434\u043E\u043F\u0443\u0449\u0435\u043D\u0438\u0435 70/100.</details>
  <details><summary>\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u0438 \u0444\u0430\u043A\u0442\u044B \xB7 \${x.evidence?.length||1}</summary>\${signals}</details>\${scoreTrail(x)}
  <h3>\u0427\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u043F\u043E\u043C\u0435\u0448\u0430\u0442\u044C</h3><ul>\${r.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul><p>\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \xB7 \${esc(x.rivals)}</p>
- <h3>\u042D\u043A\u043E\u043D\u043E\u043C\u0438\u043A\u0430 \u043F\u0440\u043E\u0435\u043A\u0442\u0430</h3><p>\${esc(x.money)}</p>
- <small>\${cases[x.url]?'\u0412\u0430\u0448\u0438 \u0434\u043E\u043F\u0443\u0449\u0435\u043D\u0438\u044F':'\u041F\u0440\u0438\u043C\u0435\u0440 \u0440\u0430\u0441\u0447\u0451\u0442\u0430 \xB7 \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u0435 \u0443\u0441\u043B\u043E\u0432\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u0441\u0432\u043E\u0438\u043C\u0438'}. \u0412\u0441\u0435 \u0441\u0443\u043C\u043C\u044B \u0432 \u0434\u043E\u043B\u043B\u0430\u0440\u0430\u0445. \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u0430 \u0432 \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443.</small>
- <form id="moneyForm"><div class="machineFields">\${fields([['mvp','MVP, \u0440\u0430\u0437\u043E\u0432\u043E',0,10000000,.01],['fixed','\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 / \u043C\u0435\u0441.',0,10000000,.01],['price','\u0426\u0435\u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0438',0,10000000,.01],['variable','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443',0,10000000,.01],['volume','\u041F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441.',1,1000000]],v)}</div>
- <div id="scenarios">\${scenarioView(v)}</div><div class="buttons"><button class="btn primary">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0440\u0430\u0441\u0447\u0451\u0442</button><button type="button" class="btn" data-example="\${i}">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div></form>
+ <h3>\u042D\u043A\u043E\u043D\u043E\u043C\u0438\u043A\u0430 \u043F\u0440\u043E\u0435\u043A\u0442\u0430</h3><p>\${esc(priced(x.money))}</p>
+ <small>\${cases[x.url]?'\u0412\u0430\u0448\u0438 \u0434\u043E\u043F\u0443\u0449\u0435\u043D\u0438\u044F':'\u041F\u0440\u0438\u043C\u0435\u0440 \u0440\u0430\u0441\u0447\u0451\u0442\u0430 \xB7 \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u0435 \u0443\u0441\u043B\u043E\u0432\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u0441\u0432\u043E\u0438\u043C\u0438'}. \u0412\u0430\u043B\u044E\u0442\u0430 \xB7 \${currency}. \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u0430 \u0432 \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443.</small>
+ <form id="moneyForm"><div class="machineFields">\${fields([['mvp','MVP, \u0440\u0430\u0437\u043E\u0432\u043E',0,1000000000,.01],['fixed','\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 / \u043C\u0435\u0441.',0,1000000000,.01],['price','\u0426\u0435\u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0438',0,1000000000,.01],['variable','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443',0,1000000000,.01],['volume','\u041F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441.',1,1000000]],v)}</div>
+ <div id="scenarios">\${scenarioView(v)}\${conversionDetails(v)}</div><div class="buttons"><button class="btn primary">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0440\u0430\u0441\u0447\u0451\u0442</button><button type="button" class="btn" data-example="\${i}">\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C</button></div></form>
  <h3>\u041F\u0435\u0440\u0432\u044B\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u044B</h3><p>\u041D\u0430\u0439\u0434\u0438\u0442\u0435 \u043F\u044F\u0442\u044C \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u043E\u0432 \u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u0444\u0438\u043B\u044C\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430 \xAB\${esc(x.category)}\xBB. \u0410\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u044F \u2014 \${esc(x.audience)}. \u0421\u043F\u0440\u043E\u0441\u0438\u0442\u0435 \u043E \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u043C \u0441\u043B\u0443\u0447\u0430\u0435 \u0438 \u0442\u0435\u043A\u0443\u0449\u0438\u0445 \u0437\u0430\u0442\u0440\u0430\u0442\u0430\u0445.</p>
  <p>\${esc(x.test||'\u041F\u043E\u043A\u0430\u0436\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u2014 '+x.mvp+'. \u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u0435 \u0434\u0432\u0443\u043C \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430\u043C \u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043F\u0438\u043B\u043E\u0442.')} \u0414\u043E \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0437\u0430\u0444\u0438\u043A\u0441\u0438\u0440\u0443\u0439\u0442\u0435 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435 \u043D\u0430 \u0446\u0435\u043D\u0443 \u0438 \u043A\u0440\u0438\u0442\u0435\u0440\u0438\u0439 \u0443\u0441\u043F\u0435\u0445\u0430.</p>
  <button class="btn fit" data-research="\${i}">\u0417\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0443</button>\`)
  const f=$('#moneyForm')
- f.oninput=()=>$('#scenarios').innerHTML=f.checkValidity()?scenarioView(numbers(f)):'\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043F\u043E\u043B\u0435\u0439'
- f.onsubmit=e=>{e.preventDefault();saveCase(i,numbers(f))}
+ f.oninput=()=>$('#scenarios').innerHTML=f.checkValidity()?scenarioView(numbers(f))+conversionDetails(stampAmounts(numbers(f),v)):'\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043F\u043E\u043B\u0435\u0439'
+ f.onsubmit=e=>{e.preventDefault();saveCase(i,stampAmounts(numbers(f),v))}
 }
 function saveCase(i,v){
  if(v)cases[items[i].url]=v
@@ -2674,13 +2790,13 @@ function contextLine(x,compact){
  const r=study(x),v=inputCase(x),m=r.model
  const facts=x.evidence?[...x.evidence].sort((a,b)=>Number(b.paid)-Number(a.paid)||b.date.localeCompare(a.date)).slice(0,compact?1:3).map(e=>e.source+' '+e.date+' '+e.summary).join('; '):x.source+' '+x.date+' '+x.ru+' '+x.signal
  const cut=t=>String(t||'').slice(0,compact?85:180)
- return [x.name,'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438: '+facts.slice(0,compact?140:450),'\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u044B: '+cut(x.problem),'\u041A\u043B\u0438\u0435\u043D\u0442\u044B: '+cut(x.audience),'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B: '+cut(x.rivals),'MVP: '+cut(x.mvp),'Codex: '+cut(x.ai),'\u041E\u043F\u043B\u0430\u0442\u0430: '+cut(x.money),cut(x.transfer),
+ return [x.name,'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438: '+facts.slice(0,compact?140:450),'\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u044B: '+cut(x.problem),'\u041A\u043B\u0438\u0435\u043D\u0442\u044B: '+cut(x.audience),'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B: '+cut(x.rivals),'MVP: '+cut(x.mvp),'Codex: '+cut(x.ai),'\u041E\u043F\u043B\u0430\u0442\u0430: '+cut(priced(x.money)),cut(x.transfer),
   '\u041E\u0446\u0435\u043D\u043A\u0438 /100: \u0441\u043E\u043E\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435 '+r.fit+', \u0441\u043F\u0440\u043E\u0441 '+r.demand+', \u0440\u0438\u0441\u043A '+r.risk+', \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F '+(r.friction??'\u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u0430')+', \u0441\u043E\u043B\u043E '+r.soloScore,
-  '\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439 USD ('+(cases[x.url]?'\u0440\u0443\u0447\u043D\u043E\u0439':'\u043F\u0440\u0438\u043C\u0435\u0440')+'): MVP '+v.mvp+' \u0437\u0430 '+r.duration+' \u043D\u0435\u0434., \u0446\u0435\u043D\u0430 '+v.price+', \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443 '+v.variable+', \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 '+v.fixed+'/\u043C\u0435\u0441., \u043F\u0440\u0438 '+v.volume+' \u043F\u0440\u043E\u0434\u0430\u0436\u0430\u0445 \u043E\u0441\u0442\u0430\u0442\u043E\u043A '+m.scenarios[1].net+'/\u043C\u0435\u0441., \u043F\u043E\u0440\u043E\u0433 \u043F\u0440\u043E\u0434\u0430\u0436 '+(m.threshold??'\u043D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C')].filter(Boolean).join('. ')
+  '\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439 '+currency+' ('+(cases[x.url]?'\u0440\u0443\u0447\u043D\u043E\u0439':'\u043F\u0440\u0438\u043C\u0435\u0440')+'): '+financialSummary(v,m)+', \u0441\u0440\u043E\u043A '+r.duration+' \u043D\u0435\u0434.'].filter(Boolean).join('. ')
 }
 function founderLine(){
  const p=personal()
- return (founder?'':'\u041F\u0440\u0438\u043C\u0435\u0440. ')+p.skill+' \u043E\u043F\u044B\u0442, \u0431\u044E\u0434\u0436\u0435\u0442 $'+p.budget+', '+p.hours+' \u0447/\u043D\u0435\u0434., \u0441\u0440\u043E\u043A '+p.deadline+' \u043D\u0435\u0434., \u043E\u0442\u0440\u0430\u0441\u043B\u044C '+p.sector+', \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0440\u0438\u0441\u043A '+p.risk+', \u0440\u044B\u043D\u043E\u043A '+(p.market||'\u043D\u0435 \u0432\u044B\u0431\u0440\u0430\u043D')
+ return (founder?'':'\u041F\u0440\u0438\u043C\u0435\u0440. ')+p.skill+' \u043E\u043F\u044B\u0442, \u0431\u044E\u0434\u0436\u0435\u0442 '+cashText(p.budget)+' \xB7 \u0440\u0430\u0441\u0447\u0451\u0442\u044B \u0432 '+currency+' \u043F\u043E \u0426\u0411 \u0420\u0424 \u043D\u0430 '+quote.date+', '+p.hours+' \u0447/\u043D\u0435\u0434., \u0441\u0440\u043E\u043A '+p.deadline+' \u043D\u0435\u0434., \u043E\u0442\u0440\u0430\u0441\u043B\u044C '+p.sector+', \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u044B\u0439 \u0440\u0438\u0441\u043A '+p.risk+', \u0440\u044B\u043D\u043E\u043A '+(p.market||'\u043D\u0435 \u0432\u044B\u0431\u0440\u0430\u043D')
 }
 function newThread(xs=[],lab=null){
  if(job)return showChat()
@@ -2926,12 +3042,12 @@ function labFit(h,profile,v,engine){
  return {fit:Math.max(0,Math.round(r.soloScore*.8+sector*.2-penalty)),duration:r.duration,solo:r.soloScore}
 }
 
-const labProjects=read('projects',[])
+const labProjects=hydrateProjects(read('projects',[]))
 let labSaved=true
 // Another open tab may have added a project since this view was mounted.
 window.addEventListener('storage',e=>{
  if(e.key!=='br:projects'||!labSaved)return
- const incoming=read('projects',[])
+ const incoming=hydrateProjects(read('projects',[]))
  labProjects.splice(0,labProjects.length,...incoming)
  if(page===6){
   if($('#labDesk').contains(document.activeElement))notify('\u041F\u0440\u043E\u0435\u043A\u0442\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B \u0432 \u0434\u0440\u0443\u0433\u043E\u0439 \u0432\u043A\u043B\u0430\u0434\u043A\u0435')
@@ -2951,16 +3067,16 @@ function labSources(sources){
  return sources.map(s=>\`<details class="labSource"><summary>\${esc(s.name)} \xB7 \${s.refs.length}</summary>\${s.refs.map(e=>\`<p>\${source(e)} \xB7 \${esc(e.date)} \${esc(e.product||'')}<br>\${esc(e.summary)}</p>\`).join('')}</details>\`).join('')
 }
 function labPacket(h,sources,project){
- const notes=project?.notes||{},values=project?.money||exampleCase(h)
+ const notes=project?.notes||{},values=project?.money||scenarioFor(h)
  const tests=project?.tests.filter(t=>t.outcome.trim()).map(t=>[t.claim,t.metric,t.observed,t.outcome].join(' \xB7 ')).join(' / ')||''
- const rivals=(project?.rivals||[]).map(r=>[r.name,r.price,r.limit].join(' \xB7 ')).join('; ')
+ const rivals=(project?.rivals||[]).map(r=>[r.name,priced(r.price),r.limit].join(' \xB7 ')).join('; ')
  const personalNotes=Object.entries(notes).map(([k,v])=>k+' \u2014 '+v).join('; ')+' '+rivals
- const core='\u041D\u0435\u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u0430\u044F \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430 \xAB'+(project?.title||h.name)+'\xBB. \u0410\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u044F: '+h.audience+'. \u0418\u0434\u0435\u044F: '+h.mvp+'. \u041E\u043F\u043B\u0430\u0442\u0430: '+h.money
- const calc=(project?.edited?'\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u0430\u0432\u0442\u043E\u0440\u0430':'\u0423\u0441\u043B\u043E\u0432\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440')+' USD: MVP '+values.mvp+', \u0446\u0435\u043D\u0430 '+values.price+', \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443 '+values.variable+', \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 '+values.fixed+', \u043E\u0431\u044A\u0451\u043C '+values.volume+', \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u0432 \u043C\u0435\u0441\u044F\u0446 '+economics(values).scenarios[1].net
+ const core='\u041D\u0435\u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u0430\u044F \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430 \xAB'+(project?.title||h.name)+'\xBB. \u0410\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u044F: '+h.audience+'. \u0418\u0434\u0435\u044F: '+h.mvp+'. \u041E\u043F\u043B\u0430\u0442\u0430: '+priced(h.money)
+ const calc=(project?.edited?'\u0421\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u0430\u0432\u0442\u043E\u0440\u0430':'\u0423\u0441\u043B\u043E\u0432\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440')+' '+currency+': '+financialSummary(values)
  const facts=sources.map(s=>s.name+' \u2014 '+s.refs[0]?.summary).join(' / ')
  const user=(project?'\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0448\u0430\u0433 \u2014 '+flowFor(project).next+'. '+pipelineResult(project)+' ':'')+'\u041D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u044F \u0430\u0432\u0442\u043E\u0440\u0430 (\u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B): '+tests.slice(-350)+' '+personalNotes.slice(-350)
  return {name:project?.title||h.name,id:project?.id,links:sources.flatMap(s=>s.refs.map(({url,source})=>({url,source}))).concat((project?.rivals||[]).filter(r=>rivalLink(r.link)!=='hidden').map(r=>({source:r.name||'\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442',url:r.link.trim()}))),
-  data:[core,h.rationale,h.advantage,'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B: '+h.rivals,h.test,calc,user,'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u043E \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F\u0430\u0445: '+facts].join('\\n').slice(0,3800),
+  data:[core,priced(h.rationale),h.advantage,'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B: '+h.rivals,h.test,calc,user,'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u043E \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F\u0430\u0445: '+facts].join('\\n').slice(0,3800),
   mobile:[core.slice(0,440),calc,user.slice(0,245),'\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0435 \u0442\u0435\u043C\u044B: '+facts.slice(0,220)].join('\\n')}
 }
 function labOpen(id,tab=0){
@@ -2981,7 +3097,7 @@ function startLab(h,sources){
  const old=labProjects.find(p=>p.h.key===h.key)
  if(old)return labOpen(old.id)
  const now=Date.now()
- const project={id:now,h,sources,title:h.name,created:now,changed:now,notes:{},tests:[initialTest(h)],done:[],money:{...(cases[h.key]||exampleCase(h))},edited:!!cases[h.key]}
+ const project={id:now,h,sources,title:h.name,created:now,changed:now,notes:{},tests:[initialTest(h)],done:[],money:{...(cases[h.key]||scenarioFor(h))},edited:!!cases[h.key]}
  labProjects.unshift(project)
  activeProject=now;storeProject();labOpen(now)
 }
@@ -2997,8 +3113,8 @@ function labShelf(){
  \`<div class="labBox labWelcome"><span>\${I('flask-conical')}</span><h2>\u041E\u0442 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0430 \u0434\u043E \u043F\u0438\u043B\u043E\u0442\u0430</h2><p>\u0412\u043E\u0437\u044C\u043C\u0438\u0442\u0435 \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0436\u0430\u043B\u043E\u0431\u0443 \u0438\u0437 \u043B\u0435\u043D\u0442\u044B. \u0418\u0437\u0443\u0447\u0438\u0442\u0435 \u0440\u044B\u043D\u043E\u043A, \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u043A\u0440\u0438\u0442\u0435\u0440\u0438\u0439 \u0443\u0441\u043F\u0435\u0445\u0430 \u0438 \u0437\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438. \u0414\u043B\u044F \u043D\u043E\u0432\u043E\u0439 \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 Idea Fusion.</p><div class="buttons"><button class="btn fit" data-new-lab>\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0443</button><button class="btn" data-desk="7">\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0443 \${I('arrow-right')}</button></div></div>\`}
  <p class="labFoot">\u041F\u0440\u043E\u0435\u043A\u0442\u044B \u0438 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u0421\u043A\u0430\u0447\u0430\u0439\u0442\u0435 \u043E\u0442\u0447\u0451\u0442, \u043F\u0440\u0435\u0436\u0434\u0435 \u0447\u0435\u043C \u043E\u0447\u0438\u0449\u0430\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435 \u0441\u0430\u0439\u0442\u0430.</p>\`
 }
-function labMetrics(h,values=exampleCase(h)){
- const r=labFit(h,personal(),values,evaluateIdea)
+function labMetrics(h,values=scenarioFor(h)){
+ const r=labFit(h,personal(),values,evaluateLocal)
  return \`<div class="labNumbers"><div><b>\${r.fit}</b><small>\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043C\u043D\u0435</small></div>\${h.generated?\`<div><b>\${h.novelty}</b><small>\u0423\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C</small></div>\`:''}<div><b>\${r.duration} \u043D\u0435\u0434.</b><small>\u041E\u0446\u0435\u043D\u043A\u0430 \u0441\u0440\u043E\u043A\u0430</small></div><div><b>\${cashText(values.mvp)}</b><small>\u041E\u0446\u0435\u043D\u043A\u0430 MVP</small></div></div>
  <details><summary>\u041A\u0430\u043A \u0447\u0438\u0442\u0430\u0442\u044C \u043E\u0446\u0435\u043D\u043A\u0438</summary>\${founder?'\u0412\u0430\u0448 \u043F\u0440\u043E\u0444\u0438\u043B\u044C':'\u041F\u0440\u0438\u043C\u0435\u0440 \u043F\u0440\u043E\u0444\u0438\u043B\u044F'}. \u0418\u0437 100 \u0431\u0430\u043B\u043B\u043E\u0432 \u043F\u0440\u0438\u0433\u043E\u0434\u043D\u043E\u0441\u0442\u0438 80% \u0434\u0430\u0451\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C \u0441\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E\u0439 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438 (\u0441\u0440\u043E\u043A, \u0431\u044E\u0434\u0436\u0435\u0442, \u0441\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C), 20% \u2014 \u043E\u0442\u0440\u0430\u0441\u043B\u044C. \u0423\u0431\u044B\u0442\u043E\u0447\u043D\u044B\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u0441\u043D\u0438\u0436\u0430\u0435\u0442 \u0431\u0430\u043B\u043B \u0441 \u043F\u043E\u043F\u0440\u0430\u0432\u043A\u043E\u0439 \u043D\u0430 \u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u043A \u0440\u0438\u0441\u043A\u0443. \u0421\u043F\u0440\u043E\u0441 \u043D\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0438\u0442\u0441\u044F. \${h.generated?'\u0423\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u2014 100 \u043C\u0438\u043D\u0443\u0441 \u043C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u043E \u0441\u043B\u043E\u0432 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F, MVP \u0438 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438 \u0441 \u0431\u0430\u0437\u043E\u0439 \u043D\u0430 \u043C\u043E\u043C\u0435\u043D\u0442 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438. \u0411\u043B\u0438\u0436\u0430\u0439\u0448\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C \u2014 \xAB'+esc(h.nearest)+'\xBB. \u042D\u0442\u043E \u043D\u0435 \u043E\u0446\u0435\u043D\u043A\u0430 \u043C\u0438\u0440\u043E\u0432\u043E\u0433\u043E \u0440\u044B\u043D\u043A\u0430. \u0414\u043B\u044F \u043F\u0440\u0438\u043C\u0435\u0440\u0430 \u0431\u0435\u0440\u0451\u043C \u0431\u043E\u043B\u044C\u0448\u0438\u0439 \u0431\u044E\u0434\u0436\u0435\u0442 \u0438 \u0431\u043E\u043B\u044C\u0448\u0438\u0439 \u0441\u0440\u043E\u043A \u0434\u0432\u0443\u0445 \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u043F\u043B\u044E\u0441 \u043D\u0435\u0434\u0435\u043B\u044E \u043D\u0430 \u0438\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044E.':''}</details>\`
 }
@@ -3006,7 +3122,7 @@ function labNote(p,key,placeholder){
  return \`<label>\${esc(key)}<textarea data-note="\${esc(key)}" maxlength="2500" placeholder="\${esc(placeholder)}">\${esc(p.notes[key]||'')}</textarea></label>\`
 }
 function labSection(label,value){
- return \`<h3>\${label}</h3><p>\${esc(value)}</p>\`
+ return \`<h3>\${label}</h3><p>\${esc(priced(value))}</p>\`
 }
 function labResearch(p){
  const h=p.h
@@ -3042,14 +3158,14 @@ function labMoney(p){
  return \`<h2>\u0411\u0438\u0437\u043D\u0435\u0441-\u043C\u043E\u0434\u0435\u043B\u044C</h2>\${labSection('\u041F\u043B\u0430\u0442\u0435\u043B\u044C\u0449\u0438\u043A',p.h.audience)}\${labSection('\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043E\u043F\u043B\u0430\u0442\u044B',p.h.money)}
  \${labSection('\u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0434\u043B\u044F \u0432\u0442\u043E\u0440\u043E\u0433\u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F',p.h.alternative)}
  \${labNote(p,'\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0438 \u043A\u0430\u043D\u0430\u043B \u043F\u0440\u043E\u0434\u0430\u0436','\u0426\u0435\u043D\u043D\u043E\u0441\u0442\u044C \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F, \u0442\u0430\u0440\u0438\u0444, \u043A\u0430\u043D\u0430\u043B \u0441\u0434\u0435\u043B\u043A\u0438, \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F')}
- <h3>\u042D\u043A\u043E\u043D\u043E\u043C\u0438\u043A\u0430 MVP</h3><small id="caseLabel">\${p.edited?'\u0412\u0430\u0448 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439':'\u0423\u0441\u043B\u043E\u0432\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440'} \xB7 \u0434\u043E\u043B\u043B\u0430\u0440\u044B \u0421\u0428\u0410. \u0423\u0447\u0442\u0438\u0442\u0435 \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F.</small>
- <form id="labMoney"><div class="machineFields">\${fields([['mvp','MVP, \u0440\u0430\u0437\u043E\u0432\u043E',0,10000000,.01],['fixed','\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 / \u043C\u0435\u0441.',0,10000000,.01],['price','\u0426\u0435\u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0438',0,10000000,.01],['variable','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443',0,10000000,.01],['volume','\u041F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441.',1,1000000]],p.money)}</div></form>
- <div id="labScenario">\${scenarioView(p.money)}</div>\${labNote(p,'\u041A\u043B\u044E\u0447\u0435\u0432\u044B\u0435 \u0440\u0430\u0441\u0445\u043E\u0434\u044B \u0438 \u0440\u0435\u0441\u0443\u0440\u0441\u044B','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043A\u043E\u043C\u0430\u043D\u0434\u044B, \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u0438 \u0438 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F \u043F\u0440\u0438 \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438')}\`
+ <h3>\u042D\u043A\u043E\u043D\u043E\u043C\u0438\u043A\u0430 MVP</h3><small id="caseLabel">\${p.edited?'\u0412\u0430\u0448 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439':'\u0423\u0441\u043B\u043E\u0432\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440'} \xB7 \${currency}. \u0423\u0447\u0442\u0438\u0442\u0435 \u0437\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F.</small>
+ <form id="labMoney"><div class="machineFields">\${fields([['mvp','MVP, \u0440\u0430\u0437\u043E\u0432\u043E',0,1000000000,.01],['fixed','\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 / \u043C\u0435\u0441.',0,1000000000,.01],['price','\u0426\u0435\u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0438',0,1000000000,.01],['variable','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443',0,1000000000,.01],['volume','\u041F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441.',1,1000000]],p.money)}</div></form>
+ <div id="labScenario">\${scenarioView(p.money)}\${conversionDetails(p.money)}</div>\${labNote(p,'\u041A\u043B\u044E\u0447\u0435\u0432\u044B\u0435 \u0440\u0430\u0441\u0445\u043E\u0434\u044B \u0438 \u0440\u0435\u0441\u0443\u0440\u0441\u044B','\u0417\u0430\u0442\u0440\u0430\u0442\u044B \u043A\u043E\u043C\u0430\u043D\u0434\u044B, \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u0438 \u0438 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F \u043F\u0440\u0438 \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0438')}\`
 }
 function labMvp(p){
  return \`<h2>\u0421\u0431\u043E\u0440\u043A\u0430 \u0441 Codex</h2><p>\u0413\u0440\u0430\u043D\u0438\u0446\u044B \u043F\u0435\u0440\u0432\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u2014 \${esc(p.h.mvp)}.</p>
  <progress max="6" value="\${p.done.length}"></progress>\${labTasks(p.h).map((text,i)=>\`<label class="task"><input type="checkbox" data-lab-step="\${i}" \${p.done.includes(i)?'checked':''}>\${i+1}. \${esc(text)}</label>\`).join('')}
- <h3>\u0417\u0430\u0434\u0430\u043D\u0438\u0435 \u0434\u043B\u044F Codex</h3><p class="labHint">\${esc('\u0421\u043E\u0437\u0434\u0430\u0439 \u043C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0443\u044E \u0432\u0435\u0440\u0441\u0438\u044E \xAB'+p.title+'\xBB. \u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438 \u2014 '+p.h.audience+'. \u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u2014 '+p.h.mvp+'. \u041B\u0438\u043C\u0438\u0442 \u0432\u043D\u0435\u0448\u043D\u0438\u0445 \u0440\u0430\u0441\u0445\u043E\u0434\u043E\u0432 $'+p.money.mvp+'. \u0411\u0435\u0437 \u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0439. \u041F\u043E\u043A\u0440\u043E\u0439 \u043A\u043B\u044E\u0447\u0435\u0432\u043E\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u0442\u0435\u0441\u0442\u0430\u043C\u0438 \u0438 \u043E\u043F\u0438\u0448\u0438 \u0437\u0430\u043F\u0443\u0441\u043A \u0438 \u043E\u0442\u043A\u0430\u0442. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u043F\u0440\u0438\u043C\u0435\u0440\u044B.')}</p>
+ <h3>\u0417\u0430\u0434\u0430\u043D\u0438\u0435 \u0434\u043B\u044F Codex</h3><p class="labHint">\${esc('\u0421\u043E\u0437\u0434\u0430\u0439 \u043C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0443\u044E \u0432\u0435\u0440\u0441\u0438\u044E \xAB'+p.title+'\xBB. \u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438 \u2014 '+p.h.audience+'. \u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u2014 '+p.h.mvp+'. \u041B\u0438\u043C\u0438\u0442 \u0432\u043D\u0435\u0448\u043D\u0438\u0445 \u0440\u0430\u0441\u0445\u043E\u0434\u043E\u0432 '+cashText(p.money.mvp)+'. \u0411\u0435\u0437 \u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0439. \u041F\u043E\u043A\u0440\u043E\u0439 \u043A\u043B\u044E\u0447\u0435\u0432\u043E\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \u0442\u0435\u0441\u0442\u0430\u043C\u0438 \u0438 \u043E\u043F\u0438\u0448\u0438 \u0437\u0430\u043F\u0443\u0441\u043A \u0438 \u043E\u0442\u043A\u0430\u0442. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u043F\u0440\u0438\u043C\u0435\u0440\u044B.')}</p>
  \${labNote(p,'\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u0441\u0431\u043E\u0440\u043A\u0438','\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0441\u0431\u043E\u0440\u043A\u0443, \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0442\u0435\u0441\u0442\u043E\u0432, \u043E\u0448\u0438\u0431\u043A\u0438 \u0438 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0448\u0430\u0433')}\`
 }
 function labCustomers(p){
@@ -3088,6 +3204,7 @@ function projectInput(el){
   const row=el.closest('[data-rival-index]')
   if(!p.rivals?.[row.dataset.rivalIndex])return showDesk()
   p.rivals[row.dataset.rivalIndex][d.rival]=el.value
+  if(d.rival==='price')row.querySelector('[data-price-preview]').textContent=pricePreview(el.value)
   if(d.rival==='link'){
    const a=row.querySelector('a')
    a.hidden=rivalLink(el.value)==='hidden'
@@ -3106,9 +3223,9 @@ function projectInput(el){
   $('.labEditor progress').value=p.done.length
  }else if(el.form?.id==='labMoney'){
   if(!el.form.checkValidity()){$('#labScenario').textContent='\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0447\u0438\u0441\u043B\u0430 \xB7 \u0440\u0430\u0441\u0447\u0451\u0442 \u043D\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D';return}
-  p.money=numbers(el.form);p.edited=true
-  $('#caseLabel').textContent='\u0412\u0430\u0448 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \xB7 \u0434\u043E\u043B\u043B\u0430\u0440\u044B \u0421\u0428\u0410'
-  $('#labScenario').innerHTML=scenarioView(p.money)
+  p.money=stampAmounts(numbers(el.form),p.money);p.edited=true
+  $('#caseLabel').textContent='\u0412\u0430\u0448 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439 \xB7 '+currency
+  $('#labScenario').innerHTML=scenarioView(p.money)+conversionDetails(p.money)
   $('#labFit').innerHTML=labMetrics(p.h,p.money)
  }else return
  $('#labProgress').textContent=progressSummary(p)
@@ -3118,11 +3235,11 @@ function projectInput(el){
 document.addEventListener('input',e=>projectInput(e.target))
 function projectReport(p){
  const h=p.h,v=p.money,r=economics(v)
- const text=[p.title,flowFor(p).next,pipelineResult(p),'\u0420\u0430\u0431\u043E\u0447\u0430\u044F \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430. \u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435 \u0441\u043F\u0440\u043E\u0441\u0430 \u043D\u0430 \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442.',h.rationale,h.problem,h.audience,h.rivals,h.advantage,h.money,h.alternative,h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,x.price,x.limit,x.link].join(' \xB7 ')),
+ const text=[p.title,flowFor(p).next,pipelineResult(p),'\u0420\u0430\u0431\u043E\u0447\u0430\u044F \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u0430. \u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435 \u0441\u043F\u0440\u043E\u0441\u0430 \u043D\u0430 \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442.',priced(h.rationale),h.problem,h.audience,h.rivals,h.advantage,priced(h.money),priced(h.alternative),h.test,assessReach(p),...(p.rivals||[]).map(x=>[x.name,priced(x.price),x.limit,x.link].join(' \xB7 ')),
  ...Object.entries(p.notes).map(([k,v])=>k+' \u2014 '+v),'\u042D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442\u044B',
  ...p.tests.map(t=>[t.claim,t.method,t.metric,'\u041F\u043E\u0440\u043E\u0433 '+t.target+' \xB7 \u0444\u0430\u043A\u0442 '+t.observed,t.outcome,t.date,experimentResult(t)].join('\\n')),
- (p.edited?'\u0412\u0430\u0448\u0438 \u0434\u043E\u043F\u0443\u0449\u0435\u043D\u0438\u044F':'\u041F\u0440\u0438\u043C\u0435\u0440')+' \xB7 USD. MVP '+v.mvp+', \u0446\u0435\u043D\u0430 '+v.price+', \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443 '+v.variable+', \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 '+v.fixed+', \u043F\u043E\u0440\u043E\u0433 '+(r.threshold??'\u043D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C'),
- ...r.scenarios.map(s=>s.orders+' \u043F\u0440\u043E\u0434\u0430\u0436 \xB7 \u043E\u0441\u0442\u0430\u0442\u043E\u043A '+s.net+' \u0434\u043E \u043D\u0430\u043B\u043E\u0433\u043E\u0432'),...labTasks(h).map((t,i)=>(p.done.includes(i)?'[x] ':'[ ] ')+t),
+ (p.edited?'\u0412\u0430\u0448\u0438 \u0434\u043E\u043F\u0443\u0449\u0435\u043D\u0438\u044F':'\u041F\u0440\u0438\u043C\u0435\u0440')+' \xB7 '+currency+' \xB7 \u0426\u0411 \u0420\u0424 \u043D\u0430 '+quote.date+'. MVP '+cashText(v.mvp)+', \u0446\u0435\u043D\u0430 '+cashText(v.price)+', \u043D\u0430 \u043F\u0440\u043E\u0434\u0430\u0436\u0443 '+cashText(v.variable)+', \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0435 '+cashText(v.fixed)+', \u043F\u043E\u0440\u043E\u0433 '+(r.threshold??'\u043D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C'),
+ ...conversionLines(v),...r.scenarios.map(s=>s.orders+' \u043F\u0440\u043E\u0434\u0430\u0436 \xB7 \u043E\u0441\u0442\u0430\u0442\u043E\u043A '+cashText(s.net)+' \u0434\u043E \u043D\u0430\u043B\u043E\u0433\u043E\u0432'),...labTasks(h).map((t,i)=>(p.done.includes(i)?'[x] ':'[ ] ')+t),
  '\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438',...p.sources.flatMap(s=>s.refs.map(e=>e.source+' \xB7 '+e.date+' \xB7 '+e.url+'\\n'+e.summary))]
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([text.join('\\n\\n')],{type:'text/plain;charset=utf-8'}))
@@ -3167,8 +3284,8 @@ function generateFusion(more=false){
  <div class="labCards">\${drafts.map(({h,sources},i)=>\`<section class="labBox concept">
  <small class="violet">\${esc(sources.map(s=>s.category).join(' \xD7 '))}</small><h2>\${esc(h.name)}</h2>
  \${labMetrics(h)} <div class="buttons"><button class="btn fit" data-fuse-lab="\${i}">\${I('flask-conical')}\${labProjects.some(p=>p.h.key===h.key)?'\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u043E\u0435\u043A\u0442':'\u0412 Business Lab'}</button>
- <button class="btn" data-fuse-chat="\${i}">\${I('sparkles')}AI Analyst</button></div><p>\${esc(h.rationale)}</p>\${labSection('\u041A\u043B\u0438\u0435\u043D\u0442\u044B',h.audience)}\${labSection('\u041E\u0442\u043B\u0438\u0447\u0438\u0435',h.advantage)}\${labSection('\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F',h.money)}
- <details><summary>\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u043D\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C \u0438 MVP</summary><p>\${esc(h.alternative)}</p><p>\${esc(h.mvp)}</p></details>
+ <button class="btn" data-fuse-chat="\${i}">\${I('sparkles')}AI Analyst</button></div><p>\${esc(priced(h.rationale))}</p>\${labSection('\u041A\u043B\u0438\u0435\u043D\u0442\u044B',h.audience)}\${labSection('\u041E\u0442\u043B\u0438\u0447\u0438\u0435',h.advantage)}\${labSection('\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F',h.money)}
+ <details><summary>\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u043D\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C \u0438 MVP</summary><p>\${esc(priced(h.alternative))}</p><p>\${esc(h.mvp)}</p></details>
  \${labSection('\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0441\u043F\u0440\u043E\u0441\u0430',h.test)}<h3>\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u0438</h3>\${labSources(sources)}
 </section>\`).join('')}</div>\`
 }
@@ -3238,11 +3355,15 @@ function deskAction(d){
 function labTools(i){
  return \`<button class="btn" data-create-lab="\${i}">\${I('flask-conical')}Business Lab</button><button class="btn" data-mix="\${i}">\${I('combine')}Idea Fusion</button>\`
 }
+function pricePreview(value){
+ const result=priced(value)
+ return result===value?'':result+' \xB7 \u0426\u0411 \u0420\u0424 \u043D\u0430 '+quote.date
+}
 function rivalMatrix(p){
  const entries=p.rivals||[]
  return \`<section class="matrix"><h3>\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439</h3>
- <small>\u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u043F\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0430\u043C \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438. \u0421\u0440\u0430\u0432\u043D\u0438\u0432\u0430\u0439\u0442\u0435 \u0442\u0430\u0440\u0438\u0444\u044B \u0437\u0430 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0439 \u043F\u0435\u0440\u0438\u043E\u0434 \u0438 \u043E\u0431\u044A\u0451\u043C.</small>
- \${entries.map((r,i)=>\`<div class="rivalRow" data-rival-index="\${i}">\${Object.entries({name:'\u0420\u0435\u0448\u0435\u043D\u0438\u0435',price:'\u0426\u0435\u043D\u0430 \u0438 \u043F\u0435\u0440\u0438\u043E\u0434',limit:'\u041E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u0435',link:'\u041F\u0435\u0440\u0432\u043E\u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A (https://)'}).map(([field,label])=>\`<label>\${label}<input data-rival="\${field}" aria-label="\${label} \${i+1}" maxlength="420" value="\${esc(r[field])}"></label>\`).join('')}
+ <small>\u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u043F\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0430\u043C \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438. \u0414\u043B\u044F \u043F\u0435\u0440\u0435\u0441\u0447\u0451\u0442\u0430 \u0443\u043A\u0430\u0436\u0438\u0442\u0435 \u0432\u0430\u043B\u044E\u0442\u0443, \u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440 15 USD \u0432 \u043C\u0435\u0441\u044F\u0446. \u0421\u0440\u0430\u0432\u043D\u0438\u0432\u0430\u0439\u0442\u0435 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u043F\u0435\u0440\u0438\u043E\u0434\u044B \u0438 \u043E\u0431\u044A\u0451\u043C\u044B.</small>
+ \${entries.map((r,i)=>\`<div class="rivalRow" data-rival-index="\${i}">\${Object.entries({name:'\u0420\u0435\u0448\u0435\u043D\u0438\u0435',price:'\u0426\u0435\u043D\u0430 \u0438 \u043F\u0435\u0440\u0438\u043E\u0434',limit:'\u041E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u0435',link:'\u041F\u0435\u0440\u0432\u043E\u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A (https://)'}).map(([field,label])=>\`<label>\${label}<input data-rival="\${field}" aria-label="\${label} \${i+1}" maxlength="420" value="\${esc(r[field])}">\${field==='price'?'<small data-price-preview>'+esc(pricePreview(r.price))+'</small>':''}</label>\`).join('')}
  <a class="source" rel="noopener noreferrer" target="_blank" \${rivalLink(r.link)}>\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A</a><button data-rival-delete="\${i}">\u0423\u0431\u0440\u0430\u0442\u044C</button></div>\`).join('')}
  <button class="btn fit" data-add-rival>\${I('plus')}\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442\u0430</button></section>\`
 }
@@ -3345,10 +3466,11 @@ function watchMatch(w,e){
  return [w.name,...w.aliases].some(term=>normMarket(term)&&text.includes(' '+normMarket(term)+' '))
 }
 const normMarket=x=>x.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim()
-function priceDiff(before,after){
+function priceDiff(before,after,format=v=>v){
  const list=arr=>[...new Set(arr.map(([k])=>k))].map(k=>[k,arr.filter(([label])=>label===k).map(([,v])=>v).sort().join(' / ')])
  const a=new Map(list(before)),b=new Map(list(after))
- return [...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).map(k=>k+' \xB7 '+(a.get(k)||'\u043D\u0435\u0442 \u0432 \u0441\u043F\u0438\u0441\u043A\u0435')+' \u2192 '+(b.get(k)||'\u043D\u0435\u0442 \u0432 \u0441\u043F\u0438\u0441\u043A\u0435'))
+ const display=values=>values?values.split(' / ').map(format).join(' / '):'\u043D\u0435\u0442 \u0432 \u0441\u043F\u0438\u0441\u043A\u0435'
+ return [...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).map(k=>k+' \xB7 '+display(a.get(k))+' \u2192 '+display(b.get(k)))
 }
 
 // Score a next investigation, not the likelihood of a profitable business.
@@ -3569,8 +3691,14 @@ async function installRadar(){
 }
 
 const portfolioKeys=['founder','projects','research','cases','watching','lastProject','fav','cmp','scoreTrail']
-function exportPortfolio(store){
+function exportPortfolio(store,currency,project){
  const data=Object.fromEntries(portfolioKeys.map(k=>[k,JSON.parse(store.getItem('br:'+k)??(k==='lastProject'||k==='founder'?'null':k==='cases'||k==='scoreTrail'?'{}':'[]'))]))
+ if(currency){
+  data.currency=currency
+  data.founder=project(data.founder)
+  data.cases=Object.fromEntries(Object.entries(data.cases).map(([k,v])=>[k,project(v)]))
+  data.projects=data.projects.map(p=>({...p,money:project(p.money)}))
+ }
  return {format:'business-radar',schema:1,created:new Date().toISOString(),data}
 }
 function portfolioData(text){
@@ -3581,7 +3709,7 @@ function portfolioData(text){
  const list=(a,test)=>Array.isArray(a)&&a.every(test)
  const strings=(o,names)=>obj(o)&&names.split(' ').every(k=>string(o[k]))
  const values=o=>obj(o)&&Object.values(o).every(string)
- const money=o=>obj(o)&&['mvp','fixed','price','variable','volume'].every(k=>num(o[k])&&o[k]<=1e9)
+ const money=o=>obj(o)&&validMoneyMeta(o)&&['mvp','fixed','price','variable','volume'].every(k=>num(o[k])&&o[k]<=1e9)
  const link=v=>{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password}
  const refs=a=>list(a,e=>strings(e,'source url')&&link(e.url))
  const safeId=n=>Number.isSafeInteger(n)&&n>0&&n<=8640000000000000
@@ -3589,9 +3717,11 @@ function portfolioData(text){
  const doc=JSON.parse(text,(k,v)=>{check(!['__proto__','constructor','prototype'].includes(k));return v})
  check(doc.format==='business-radar'&&doc.schema===1&&obj(doc.data))
  const d=doc.data
- check(Object.keys(d).length===portfolioKeys.length&&portfolioKeys.every(k=>Object.hasOwn(d,k)))
+ const hasCurrency=Object.hasOwn(d,'currency')
+ if(hasCurrency)check(typeof d.currency==='string'&&Object.hasOwn(symbols,d.currency))
+ check(Object.keys(d).length===portfolioKeys.length+Number(hasCurrency)&&portfolioKeys.every(k=>Object.hasOwn(d,k)))
  const f=d.founder
- check(f===null||strings(f,'skill risk sector market')&&num(f.budget)&&num(f.hours)&&f.hours>=1&&num(f.deadline)&&f.deadline>=1&&['\u041D\u0430\u0447\u0438\u043D\u0430\u044E\u0449\u0438\u0439','\u0411\u0430\u0437\u043E\u0432\u044B\u0439','\u041E\u043F\u044B\u0442\u043D\u044B\u0439'].includes(f.skill)&&['\u041D\u0438\u0437\u043A\u0438\u0439','\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u044B\u0439','\u0412\u044B\u0441\u043E\u043A\u0438\u0439'].includes(f.risk))
+ check(f===null||validMoneyMeta(f)&&strings(f,'skill risk sector market')&&num(f.budget)&&num(f.hours)&&f.hours>=1&&num(f.deadline)&&f.deadline>=1&&['\u041D\u0430\u0447\u0438\u043D\u0430\u044E\u0449\u0438\u0439','\u0411\u0430\u0437\u043E\u0432\u044B\u0439','\u041E\u043F\u044B\u0442\u043D\u044B\u0439'].includes(f.skill)&&['\u041D\u0438\u0437\u043A\u0438\u0439','\u0423\u043C\u0435\u0440\u0435\u043D\u043D\u044B\u0439','\u0412\u044B\u0441\u043E\u043A\u0438\u0439'].includes(f.risk))
  check(obj(d.cases)&&Object.values(d.cases).every(money)&&list(d.fav,string)&&list(d.cmp,string))
  check(obj(d.scoreTrail)&&Object.values(d.scoreTrail).every(a=>list(a,v=>string(v.day)&&Number.isFinite(Date.parse(v.day))&&[v.value,v.n,v.demand].every(num))))
  check(uniqueIds(d.projects)&&uniqueIds(d.research)&&uniqueIds(d.watching))
@@ -3613,9 +3743,10 @@ function portfolioData(text){
  return d
 }
 function restorePortfolio(store,data){
- const old=portfolioKeys.map(k=>[k,store.getItem('br:'+k)])
+ const keys=Object.hasOwn(data,'currency')?[...portfolioKeys,'currency']:portfolioKeys
+ const old=keys.map(k=>[k,store.getItem('br:'+k)])
  try{
-  for(const k of portfolioKeys)store.setItem('br:'+k,JSON.stringify(data[k]))
+  for(const k of keys)store.setItem('br:'+k,JSON.stringify(data[k]))
  }catch(error){
   for(const [k] of old)store.removeItem('br:'+k)
   for(const [k,v] of old)if(v!==null)store.setItem('br:'+k,v)
@@ -3627,7 +3758,7 @@ let marketData=null,marketError=false,watching=read('watching',[]),selectedWatch
 const marketTabs='<button class="btn" data-desk="8">'+I('trending-up')+'Trend Radar</button><button class="btn" data-desk="9">'+I('radar')+'Market Monitor</button>'
 const portfolioPanel='<section class="panel prefs"><h2>\u041B\u0438\u0447\u043D\u044B\u0439 \u0430\u0440\u0445\u0438\u0432</h2><p>\u041F\u0440\u043E\u0444\u0438\u043B\u044C, \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u043F\u0440\u043E\u0435\u043A\u0442\u044B, \u0444\u0438\u043D\u0430\u043D\u0441\u043E\u0432\u044B\u0435 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0438, \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u044F, \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043E\u0446\u0435\u043D\u043E\u043A \u0438 \u043D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u044F. JSON \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u043B\u0438\u0447\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435, \u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435.</p><div class="buttons"><button class="btn fit" data-export-all>'+I('download')+'\u042D\u043A\u0441\u043F\u043E\u0440\u0442</button><button class="btn" data-restore-all>'+I('upload')+'\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C</button></div><input hidden type="file" accept=".json,application/json" id="restoreFile"></section>'
 function downloadPortfolio(){
- const url=URL.createObjectURL(new Blob([JSON.stringify(exportPortfolio(localStorage))],{type:'application/json'}))
+ const url=URL.createObjectURL(new Blob([JSON.stringify(exportPortfolio(localStorage,currency,reprice))],{type:'application/json'}))
  const a=document.createElement('a')
  a.href=url;a.download='Business-Radar-'+dayKey()+'.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -3748,7 +3879,7 @@ function trendDetail(i){
  (t.proof.length?'<details><summary>\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \xB7 '+t.proof.length+'</summary>'+t.proof.map(e=>'<p>'+source(e)+' \xB7 '+esc(e.date)+'<br>'+esc(e.summary)+'</p>').join('')+'</details>':'<p>\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0445 \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u0439.</p>')+
  '<p>'+(t.niche?'\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u0430\u044F \u043D\u0438\u0448\u0430 \u0441 \u043C\u0430\u043B\u044B\u043C \u0447\u0438\u0441\u043B\u043E\u043C \u0437\u0430\u043F\u0443\u0441\u043A\u043E\u0432 \u0437\u0430 '+months.join(', ')+'. \u041E\u0446\u0435\u043D\u0438\u0442\u0435 \u043F\u0440\u044F\u043C\u044B\u0435 \u0437\u0430\u043C\u0435\u043D\u044B.':t.high?'\u0415\u0441\u0442\u044C \u0441\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0441 \u0432\u044B\u0441\u043E\u043A\u043E\u0439 \u043E\u0446\u0435\u043D\u043A\u043E\u0439 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u0438.':'\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0439 \u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0438\u0448\u0443 \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E\u0439.')+'</p>'+
  t.links.map(x=>'<button class="notice" data-detail="'+items.indexOf(x)+'">'+esc(x.name)+' \xB7 '+competition(x)+'</button>').join('')+
- (h?'<h3>\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u0430 \xB7 '+esc(h.name)+'</h3><p>'+esc(h.audience)+' \xB7 '+esc(h.mvp)+'</p><p>'+esc(h.money)+'</p><p>'+esc(h.advantage)+'</p><p>'+esc(h.test)+'</p>':'<p>\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0435\u0439 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0434\u043B\u044F \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043D\u043E\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B. \u041E\u0431\u0441\u0443\u0434\u0438\u0442\u0435 \u0442\u0435\u043C\u0443 \u0441 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u043E\u043C.</p>')+
+ (h?'<h3>\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u0430 \xB7 '+esc(h.name)+'</h3><p>'+esc(h.audience)+' \xB7 '+esc(h.mvp)+'</p><p>'+esc(priced(h.money))+'</p><p>'+esc(h.advantage)+'</p><p>'+esc(h.test)+'</p>':'<p>\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0435\u0439 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0434\u043B\u044F \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043D\u043E\u0439 \u0433\u0438\u043F\u043E\u0442\u0435\u0437\u044B. \u041E\u0431\u0441\u0443\u0434\u0438\u0442\u0435 \u0442\u0435\u043C\u0443 \u0441 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u043E\u043C.</p>')+
  '<div class="buttons"><button class="btn fit" data-track-trend="'+i+'">'+I('radar')+'\u0421\u043B\u0435\u0434\u0438\u0442\u044C</button><button class="btn" data-trend-chat="'+i+'">AI Analyst</button>'+(h?'<button class="btn" data-trend-lab="'+i+'">Business Lab</button><button class="btn" data-mix="'+items.indexOf(t.links[0])+'">Idea Fusion</button>':'')+'</div>')
 }
 const eventNames={monthly:'\u0417\u0430\u043C\u0435\u0440 \u0442\u0435\u043C\u044B',release:'\u0412\u0435\u0440\u0441\u0438\u044F \u0438 \u0444\u0443\u043D\u043A\u0446\u0438\u0438',launch:'\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0439 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442',price:'\u0426\u0435\u043D\u044B \u0438 \u0442\u0430\u0440\u0438\u0444\u044B',review:'\u041E\u0442\u0437\u044B\u0432\u044B',pain:'\u041F\u0440\u043E\u0431\u043B\u0435\u043C\u044B',idea:'\u0411\u0438\u0437\u043D\u0435\u0441-\u0438\u0434\u0435\u044F',manual:'\u041C\u043E\u044F \u0437\u0430\u043F\u0438\u0441\u044C'}
@@ -3793,7 +3924,7 @@ function watchSummary(w,events){
  return {lead,products,complaints}
 }
 function eventText(e){
- return e.plans?e.plans.map(([k,n])=>k+' $'+n).join(' \xB7 '):e.title
+ return e.plans?e.plans.map(([k,n])=>k+' '+cashText(dollars(n))).join(' \xB7 '):e.title
 }
 function watchEvent(w,e,all){
  let body=esc(e.title||'')
@@ -3804,12 +3935,12 @@ function watchEvent(w,e,all){
  }
  if(e.kind==='price'){
   const last=all.find(p=>p.kind==='price'&&p.product===e.product&&p.date<e.date)
-  const changes=last?priceDiff(last.plans,e.plans):[]
+  const changes=last?priceDiff(last.plans,e.plans,n=>cashText(dollars(n))):[]
   const cycle=plans=>unique(plans.flatMap(([label])=>/month/i.test(label)?['\u043C\u0435\u0441\u044F\u0446']:/year|annual/i.test(label)?['\u0433\u043E\u0434']:/subscription/i.test(label)?['\u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0430']:/lifetime|one.time/i.test(label)?['\u0440\u0430\u0437\u043E\u0432\u0430\u044F \u043F\u043E\u043A\u0443\u043F\u043A\u0430']:[])).sort().join(', ')
   const model=cycle(e.plans),previous=last&&cycle(last.plans)
-  body=(changes.length?'<b>\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0441 '+esc(last.date)+' \xB7 USD</b><p>'+changes.map(esc).join('<br>')+'</p>':'\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043D\u0438\u043C\u043E\u043A \xB7 USD')+
+  body=(changes.length?'<b>\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0441 '+esc(last.date)+' \xB7 '+currency+'</b><p>'+changes.map(esc).join('<br>')+'</p>':'\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043D\u0438\u043C\u043E\u043A \xB7 '+currency)+
    (last&&previous!==model?'<p>\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0432 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F\u0445 \xB7 '+(previous||'\u043D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D\u044B')+' \u2192 '+(model||'\u043D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D\u044B')+'</p>':'')+
-   '<details><summary>\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438 \xB7 '+(model||'\u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0443\u0442\u043E\u0447\u043D\u044F\u044E\u0442\u0441\u044F')+'</summary>'+e.plans.map(([k,v])=>'<div class="planLine"><span>'+esc(k)+'</span><b>$'+esc(v)+'</b></div>').join('')+'<small>\u041E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F \u043C\u043E\u0433\u0443\u0442 \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u044C\u0441\u044F \u043A \u0440\u0430\u0437\u043D\u044B\u043C \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u043C. \u041C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0432\u0438\u0434\u0438\u043C\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A, \u043F\u043E\u043B\u043D\u0430\u044F \u0441\u0435\u0442\u043A\u0430 \u0442\u0430\u0440\u0438\u0444\u043E\u0432 \u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u0430.</small></details>'
+   '<details><summary>\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438 \xB7 '+(model||'\u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0443\u0442\u043E\u0447\u043D\u044F\u044E\u0442\u0441\u044F')+'</summary>'+e.plans.map(([k,v])=>'<div class="planLine"><span>'+esc(k)+'</span><b>'+cashText(dollars(v))+'</b></div>').join('')+'<small>'+rateLabel('USD')+'. \u041E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F \u043C\u043E\u0433\u0443\u0442 \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u044C\u0441\u044F \u043A \u0440\u0430\u0437\u043D\u044B\u043C \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u043C. \u041C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0432\u0438\u0434\u0438\u043C\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A, \u043F\u043E\u043B\u043D\u0430\u044F \u0441\u0435\u0442\u043A\u0430 \u0442\u0430\u0440\u0438\u0444\u043E\u0432 \u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u0430.</small></details>'
  }
  return '<div class="marketEvent"><small>'+(isAlert(w,e)?'<strong>\u041D\u043E\u0432\u043E\u0435 \xB7 </strong>':'')+esc(e.date)+' \xB7 '+eventNames[e.kind]+'</small><h3>'+esc(e.product||e.subject||e.source)+'</h3><div>'+body+'</div><div class="buttons">'+source(e)+(e.card?'<button data-detail="'+items.findIndex(x=>x.url===e.card)+'">\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430</button>':'')+'</div></div>'
 }
@@ -3906,15 +4037,15 @@ const dims=['\u041F\u0440\u043E\u0431\u043B\u0435\u043C\u0430','\u042D\u043A\u04
 function compare(){
  const a=cmp.map(lookup).filter(Boolean)
  if(!a.length)return '<div class="panel">\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u043E \u0447\u0435\u0442\u044B\u0440\u0451\u0445 \u0438\u0434\u0435\u0439 \u043A\u043D\u043E\u043F\u043A\u043E\u0439 \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0432\u043D\u0438\u0437\u0443 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438.<div class="buttons"><button class="btn primary" data-page="0">\u041A \u0438\u0434\u0435\u044F\u043C</button></div></div>'
- return '<div class="panel"><button class="btn fit" data-multichat>'+I('sparkles')+'\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0441 AI Analyst</button><table><tr><th>\u041A\u0440\u0438\u0442\u0435\u0440\u0438\u0438</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043C\u043D\u0435':matchScore,'\u0421\u0438\u0433\u043D\u0430\u043B\u044B \u0441\u043F\u0440\u043E\u0441\u0430':x=>study(x).demand,'\u0420\u0438\u0441\u043A':x=>study(x).risk,'\u0411\u0435\u0437\u0443\u0431\u044B\u0442\u043E\u0447\u043D\u043E\u0441\u0442\u044C, \u043F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441. (\u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439)':x=>study(x).model.threshold??'\u041D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C\u0430','\u0420\u0435\u0439\u0442\u0438\u043D\u0433':score,'\u0421\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E \u0441 \u0418\u0418':solo,'\u0420\u044B\u043D\u043E\u043A / \u0432\u0438\u0442\u0440\u0438\u043D\u0430':x=>countriesFor(x).join(', ')||'\u2014','\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438':x=>x.evidence?.length||'\u2014','\u0414\u043E\u0441\u0442\u043E\u0432\u0435\u0440\u043D\u043E\u0441\u0442\u044C':x=>x.confidence||'\u2014','\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F':x=>x.competition||'\u2014','\u041D\u0430\u043C\u0435\u0440\u0435\u043D\u0438\u0435 \u043F\u043B\u0430\u0442\u0438\u0442\u044C':x=>x.evidence?(x.paid?'\u0417\u0430\u044F\u0432\u043B\u0435\u043D\u043E':'\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E'):'\u2014','\u0411\u044E\u0434\u0436\u0435\u0442 MVP':cost,'\u0421\u0440\u043E\u043A':weeks,'\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C':level,'\u0410\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u044F':x=>x.audience,'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B':x=>x.rivals,'\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F':x=>x.money,'\u0420\u043E\u043B\u044C \u0418\u0418':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">\u0423\u0431\u0440\u0430\u0442\u044C</button></td>').join('')+'</tr></table></div>'
+ return '<div class="panel"><button class="btn fit" data-multichat>'+I('sparkles')+'\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0441 AI Analyst</button><table><tr><th>\u041A\u0440\u0438\u0442\u0435\u0440\u0438\u0438</th>'+a.map(x=>'<th><button data-detail="'+items.indexOf(x)+'">'+esc(x.name)+'</button></th>').join('')+'</tr>'+Object.entries({'\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043C\u043D\u0435':matchScore,'\u0421\u0438\u0433\u043D\u0430\u043B\u044B \u0441\u043F\u0440\u043E\u0441\u0430':x=>study(x).demand,'\u0420\u0438\u0441\u043A':x=>study(x).risk,'\u0411\u0435\u0437\u0443\u0431\u044B\u0442\u043E\u0447\u043D\u043E\u0441\u0442\u044C, \u043F\u0440\u043E\u0434\u0430\u0436 / \u043C\u0435\u0441. (\u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439)':x=>study(x).model.threshold??'\u041D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C\u0430','\u0420\u0435\u0439\u0442\u0438\u043D\u0433':score,'\u0421\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E \u0441 \u0418\u0418':solo,'\u0420\u044B\u043D\u043E\u043A / \u0432\u0438\u0442\u0440\u0438\u043D\u0430':x=>countriesFor(x).join(', ')||'\u2014','\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438':x=>x.evidence?.length||'\u2014','\u0414\u043E\u0441\u0442\u043E\u0432\u0435\u0440\u043D\u043E\u0441\u0442\u044C':x=>x.confidence||'\u2014','\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F':x=>x.competition||'\u2014','\u041D\u0430\u043C\u0435\u0440\u0435\u043D\u0438\u0435 \u043F\u043B\u0430\u0442\u0438\u0442\u044C':x=>x.evidence?(x.paid?'\u0417\u0430\u044F\u0432\u043B\u0435\u043D\u043E':'\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E'):'\u2014','\u0411\u044E\u0434\u0436\u0435\u0442 MVP':cost,'\u0421\u0440\u043E\u043A':weeks,'\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C':level,'\u0410\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u044F':x=>x.audience,'\u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B':x=>x.rivals,'\u041C\u043E\u043D\u0435\u0442\u0438\u0437\u0430\u0446\u0438\u044F':x=>priced(x.money),'\u0420\u043E\u043B\u044C \u0418\u0418':x=>x.ai}).map(([k,f])=>'<tr><th>'+k+'</th>'+a.map(x=>'<td>'+esc(f(x))+'</td>').join('')+'</tr>').join('')+'<tr><td></td>'+a.map(x=>'<td><button data-cmp="'+items.indexOf(x)+'">\u0423\u0431\u0440\u0430\u0442\u044C</button></td>').join('')+'</tr></table></div>'
 }
-function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
-const labels={country:'\u0421\u0442\u0440\u0430\u043D\u0430 / \u0432\u0438\u0442\u0440\u0438\u043D\u0430',region:'\u0420\u0435\u0433\u0438\u043E\u043D',category:'\u041E\u0442\u0440\u0430\u0441\u043B\u044C',cost:'\u0411\u044E\u0434\u0436\u0435\u0442 \u0434\u043E, $',weeks:'\u0421\u0440\u043E\u043A \u0434\u043E, \u043D\u0435\u0434.',competition:'\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F',solo:'\u0421\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E \u0441 \u0418\u0418',score:'\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442',source:'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A'}
+function matches(x,k,v){return k==='cost'?dollars(x.cost)<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
+const labels={country:'\u0421\u0442\u0440\u0430\u043D\u0430 / \u0432\u0438\u0442\u0440\u0438\u043D\u0430',region:'\u0420\u0435\u0433\u0438\u043E\u043D',category:'\u041E\u0442\u0440\u0430\u0441\u043B\u044C',cost:'\u0411\u044E\u0434\u0436\u0435\u0442 \u0434\u043E',weeks:'\u0421\u0440\u043E\u043A \u0434\u043E, \u043D\u0435\u0434.',competition:'\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F',solo:'\u0421\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E \u0441 \u0418\u0418',score:'\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442',source:'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A'}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
  if(pendingFeed&&!dlg.open){
   const {data,pain}=pendingFeed
-  pendingFeed=null
+  pendingFeed=null;applyQuote(marketData?.fx)
   painOnline=!!pain
   if(pain){reports=pain.history;feedURLs=pain.channels}
   const feed=data.items.concat(pain?.groups||items.filter(x=>x.evidence))
@@ -3925,7 +4056,7 @@ function render(){
  insights.clear();alertCache=null;watchPool=null
  $('#brief').innerHTML=''
  if(page===4&&!$('#find input').value.trim())dayPanel()
- $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+(navIcons[i]==='brand'?'<img alt="" width="23" height="23" src="/icons/d2d0fc585c2358af/icon-72.png">':I(navIcons[i]))+'<span>'+['\u0411\u0438\u0437\u043D\u0435\u0441','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','','Pain Radar','\u0413\u043B\u0430\u0432\u043D\u0430\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438'][i]+'</span></button>').join('')
+ $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+I(navIcons[i])+'<span>'+['\u0411\u0438\u0437\u043D\u0435\u0441','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','','Pain Radar','\u0413\u043B\u0430\u0432\u043D\u0430\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438'][i]+'</span></button>').join('')
  $('#bell').classList.toggle('new',marketAlerts()||items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u043E\u0432 \xB7 '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
@@ -3938,7 +4069,7 @@ function render(){
  }
  $('#labDesk').innerHTML=''
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['\u0421\u0435\u0442\u043A\u0430','\u0421\u043F\u0438\u0441\u043E\u043A'][i])).join('')
- $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+esc(v)+I('x')+'</button>').join('')
+ $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+(k==='cost'?cashText(+v):esc(v))+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
  a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
  if(page===5){$('#grid').innerHTML=settings();return}
@@ -3952,10 +4083,10 @@ function render(){
 }
 const dlg=$('dialog')
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','\u0417\u0430\u043A\u0440\u044B\u0442\u044C')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option '+(String(x)===String(v)?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
+function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+(k==='cost'&&typeof x==='number'?cashText(x):esc(x))+'</option>').join('')+'</select>'}
 $('#filter').onclick=openFilter
 function plan(x){
- let steps=['\u041F\u0440\u043E\u0432\u0435\u0441\u0442\u0438 \u043F\u044F\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0432\u044C\u044E. \u0426\u0435\u043B\u0435\u0432\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430 \u2014 '+x.audience+'. \u0423\u0437\u043D\u0430\u0442\u044C, \u043A\u0430\u043A \u0447\u0430\u0441\u0442\u043E \u0432\u043E\u0437\u043D\u0438\u043A\u0430\u0435\u0442 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430 \u0438 \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0441\u0442\u043E\u0438\u0442 \u0435\u0451 \u0440\u0435\u0448\u0435\u043D\u0438\u0435.','\u0421\u043E\u043F\u043E\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0434\u0432\u0430 \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u0430 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B \xAB'+x.rivals+'\xBB. \u041D\u0430\u0439\u0442\u0438 \u043E\u0434\u0438\u043D \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439, \u0432 \u043A\u043E\u0442\u043E\u0440\u043E\u043C \u043C\u043E\u0436\u043D\u043E \u0441\u044D\u043A\u043E\u043D\u043E\u043C\u0438\u0442\u044C \u0432\u0440\u0435\u043C\u044F.','\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \xAB'+x.name+'\xBB \u043D\u0430 \u043B\u0435\u043D\u0434\u0438\u043D\u0433\u0435. \u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0434\u0432\u0435 \u0437\u0430\u044F\u0432\u043A\u0438 \u043D\u0430 \u043F\u0438\u043B\u043E\u0442 \u0434\u043E \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438.','\u0421\u043E\u0431\u0440\u0430\u0442\u044C MVP \u0437\u0430 '+weeks(x)+' \u0441 \u043B\u0438\u043C\u0438\u0442\u043E\u043C '+cost(x)+'. \u0417\u0430\u0434\u0430\u0447\u0430 \u2014 '+x.mvp+'.','\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0418\u0418, \u0447\u0442\u043E\u0431\u044B '+x.ai+'. \u0417\u0430\u043C\u0435\u0440\u0438\u0442\u044C \u0432\u0440\u0435\u043C\u044F \u043D\u0430 \u0434\u0435\u0441\u044F\u0442\u0438 \u043F\u0440\u0438\u043C\u0435\u0440\u0430\u0445 \u0438 \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0438.','\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u043F\u0438\u043B\u043E\u0442 \u0442\u0440\u0451\u043C \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F\u043C. \u041C\u043E\u0434\u0435\u043B\u044C \u043E\u043F\u043B\u0430\u0442\u044B \u2014 '+x.money+'. \u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0442\u044C \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u0439 \u043E\u043F\u043B\u0430\u0442\u0435 \u0438\u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0438\u043D\u0442\u0435\u0440\u0432\u044C\u044E.']
+ let steps=['\u041F\u0440\u043E\u0432\u0435\u0441\u0442\u0438 \u043F\u044F\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0432\u044C\u044E. \u0426\u0435\u043B\u0435\u0432\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430 \u2014 '+x.audience+'. \u0423\u0437\u043D\u0430\u0442\u044C, \u043A\u0430\u043A \u0447\u0430\u0441\u0442\u043E \u0432\u043E\u0437\u043D\u0438\u043A\u0430\u0435\u0442 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430 \u0438 \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0441\u0442\u043E\u0438\u0442 \u0435\u0451 \u0440\u0435\u0448\u0435\u043D\u0438\u0435.','\u0421\u043E\u043F\u043E\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0434\u0432\u0430 \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u0430 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B \xAB'+x.rivals+'\xBB. \u041D\u0430\u0439\u0442\u0438 \u043E\u0434\u0438\u043D \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0439, \u0432 \u043A\u043E\u0442\u043E\u0440\u043E\u043C \u043C\u043E\u0436\u043D\u043E \u0441\u044D\u043A\u043E\u043D\u043E\u043C\u0438\u0442\u044C \u0432\u0440\u0435\u043C\u044F.','\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \xAB'+x.name+'\xBB \u043D\u0430 \u043B\u0435\u043D\u0434\u0438\u043D\u0433\u0435. \u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0434\u0432\u0435 \u0437\u0430\u044F\u0432\u043A\u0438 \u043D\u0430 \u043F\u0438\u043B\u043E\u0442 \u0434\u043E \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438.','\u0421\u043E\u0431\u0440\u0430\u0442\u044C MVP \u0437\u0430 '+weeks(x)+' \u0441 \u043B\u0438\u043C\u0438\u0442\u043E\u043C '+cost(x)+'. \u0417\u0430\u0434\u0430\u0447\u0430 \u2014 '+x.mvp+'.','\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0418\u0418, \u0447\u0442\u043E\u0431\u044B '+x.ai+'. \u0417\u0430\u043C\u0435\u0440\u0438\u0442\u044C \u0432\u0440\u0435\u043C\u044F \u043D\u0430 \u0434\u0435\u0441\u044F\u0442\u0438 \u043F\u0440\u0438\u043C\u0435\u0440\u0430\u0445 \u0438 \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0438.','\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u043F\u0438\u043B\u043E\u0442 \u0442\u0440\u0451\u043C \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F\u043C. \u041C\u043E\u0434\u0435\u043B\u044C \u043E\u043F\u043B\u0430\u0442\u044B \u2014 '+priced(x.money)+'. \u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0442\u044C \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u0439 \u043E\u043F\u043B\u0430\u0442\u0435 \u0438\u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0438\u043D\u0442\u0435\u0440\u0432\u044C\u044E.']
  if(x.transfer)steps.push(x.transfer)
  if(x.evidence)steps.splice(2,1,x.test)
  modal(x.name,'<p>\u041F\u043B\u0430\u043D \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \xB7 '+weeks(x)+'</p>'+steps.map((s,i)=>'<label class="task"><input type="checkbox" data-step="'+esc(x.url+i)+'" '+(read(x.url+i,false)?'checked':'')+'>'+esc(s)+'</label>').join('')+'<button class="btn" data-detail="'+items.indexOf(x)+'">\u041A \u0440\u0430\u0437\u0431\u043E\u0440\u0443</button>')
@@ -3969,8 +4100,8 @@ function detail(i){
  <h3>\u0413\u0438\u043F\u043E\u0442\u0435\u0437\u0430 \u0434\u043B\u044F \u0441\u0432\u043E\u0435\u0433\u043E \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430</h3><p>\${esc(x.problem)} \u041A\u043E\u043C\u0443 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u2014 \${esc(x.audience)}.</p>
  <h3>\u0421\u043F\u0440\u043E\u0441 \u0438 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F</h3><p>\${x.signal?'\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043D\u0430 \u043C\u043E\u043C\u0435\u043D\u0442 \u0441\u0431\u043E\u0440\u0430 \u2014 '+esc(x.signal)+'.':'\u0412 \u043B\u0435\u043D\u0442\u0435 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0430 \u043D\u0435\u0442 \u0447\u0438\u0441\u0435\u043B \u043F\u043E \u0441\u043F\u0440\u043E\u0441\u0443.'} \u0413\u043E\u0442\u043E\u0432\u043D\u043E\u0441\u0442\u044C \u043F\u043B\u0430\u0442\u0438\u0442\u044C \u043D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u0430. \u0410\u043B\u044C\u0442\u0435\u0440\u043D\u0430\u0442\u0438\u0432\u044B \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u2014 \${esc(x.rivals)}. \${others.length?'\u0412 \u0442\u043E\u0439 \u0436\u0435 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438 \u2014 '+others.map(y=>esc(y.title)).join(', ')+'.':''}</p>
  <h3>\u041F\u0435\u0440\u0432\u0430\u044F \u0432\u0435\u0440\u0441\u0438\u044F \xB7 \${cost(x)} \xB7 \${weeks(x)}</h3><p>\u0421\u043B\u043E\u0436\u043D\u043E\u0441\u0442\u044C \u2014 \${level(x).toLowerCase()}. \u0414\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u044C \u043E\u0434\u043D\u0443 \u0437\u0430\u0434\u0430\u0447\u0443 \u2014 \${esc(x.mvp)}. \u0421 \u043F\u043E\u043C\u043E\u0449\u044C\u044E \u0418\u0418 \u043C\u043E\u0436\u043D\u043E \${esc(x.ai)}.</p>
- <h3>\u041A\u0430\u043A \u0437\u0430\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C</h3><p>\${esc(x.money)}. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0443 \u043D\u0430 \u043F\u043B\u0430\u0442\u043D\u043E\u043C \u043F\u0438\u043B\u043E\u0442\u0435.</p>
- <details><summary>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \${score(x)}/100 \xB7 \u0438\u0437 \u0447\u0435\u0433\u043E \u043E\u043D \u0441\u043E\u0441\u0442\u043E\u0438\u0442</summary><p>\${Object.entries(charts(x)).map(([k,n])=>k+' \u2014 '+n).join('<br>')}</p>\${guide}</details><small>\u0421\u0440\u043E\u043A, \u0431\u044E\u0434\u0436\u0435\u0442 \u0431\u0435\u0437 \u043E\u043F\u043B\u0430\u0442\u044B \u0441\u0432\u043E\u0435\u0433\u043E \u0442\u0440\u0443\u0434\u0430 \u0438 \u0431\u0430\u043B\u043B\u044B \u2014 \u044D\u043A\u0441\u043F\u0435\u0440\u0442\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u041F\u0440\u043E\u0433\u043D\u043E\u0437 \u0432\u044B\u0440\u0443\u0447\u043A\u0438 \u043D\u0435 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F.</small>\`)
+ <h3>\u041A\u0430\u043A \u0437\u0430\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C</h3><p>\${esc(priced(x.money))}. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0443 \u043D\u0430 \u043F\u043B\u0430\u0442\u043D\u043E\u043C \u043F\u0438\u043B\u043E\u0442\u0435.</p>
+ <details><summary>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \${score(x)}/100 \xB7 \u0438\u0437 \u0447\u0435\u0433\u043E \u043E\u043D \u0441\u043E\u0441\u0442\u043E\u0438\u0442</summary><p>\${Object.entries(charts(x)).map(([k,n])=>k+' \u2014 '+n).join('<br>')}</p>\${priced(guide)}</details><small>\u0421\u0440\u043E\u043A, \u0431\u044E\u0434\u0436\u0435\u0442 \u0431\u0435\u0437 \u043E\u043F\u043B\u0430\u0442\u044B \u0441\u0432\u043E\u0435\u0433\u043E \u0442\u0440\u0443\u0434\u0430 \u0438 \u0431\u0430\u043B\u043B\u044B \u2014 \u044D\u043A\u0441\u043F\u0435\u0440\u0442\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u041F\u0440\u043E\u0433\u043D\u043E\u0437 \u0432\u044B\u0440\u0443\u0447\u043A\u0438 \u043D\u0435 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F.</small>\`)
 }
 $('#user').onclick=()=>go(5)
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
@@ -3996,8 +4127,8 @@ document.addEventListener('click',e=>{
  if('plan'in d)return plan(items[d.plan])
  if('pick'in d){reset();painMode=+d.pick;render();return}
  if('feed'in d&&page===3)return feedStatus()
- if('help'in d&&page===3)return modal('\u041A\u0430\u043A \u043E\u0446\u0435\u043D\u0438\u0432\u0430\u0435\u043C \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u044B',methodology)
- if('help'in d)return modal('\u041A\u0430\u043A \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u0440\u0435\u0439\u0442\u0438\u043D\u0433',guide+'<h3>Pain Radar</h3>'+methodology)
+ if('help'in d&&page===3)return modal('\u041A\u0430\u043A \u043E\u0446\u0435\u043D\u0438\u0432\u0430\u0435\u043C \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u044B',priced(methodology))
+ if('help'in d)return modal('\u041A\u0430\u043A \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u0440\u0435\u0439\u0442\u0438\u043D\u0433',priced(guide)+'<h3>Pain Radar</h3>'+priced(methodology))
  if('coverage'in d)return coverage()
  if('color'in d)return setTheme(d.color)
  if('segment'in d){segment=+d.segment;filters={};render();return}

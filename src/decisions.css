@@ -42,3 +42,7 @@
  .decisionRow,.resumeLine{padding:10px}
 }
 @media(max-width:430px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps button{font-size:11px}.command .moduleLinks{display:grid}.moduleLinks .btn{font-size:12px;padding:7px 4px}.leadPick .buttons .btn{width:100%}}
+.exchange{margin:12px 0}
+.exchange small{display:block;line-height:1.55;margin-top:5px;font-variant-numeric:tabular-nums}
+#currency{margin:8px 0;width:100%}
+.rateTable{font-size:14px;font-variant-numeric:tabular-nums}.rateTable .planLine{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
