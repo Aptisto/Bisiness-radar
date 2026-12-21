@@ -9,7 +9,7 @@ const matchScore=x=>study(x).fit
 const byFit=(a,b)=>matchScore(b)-matchScore(a)||study(b).demand-study(a).demand||b.date.localeCompare(a.date)
 const dayKey=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})
 const cashText=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' $'
-const smartActions=i=>`<div class="buttons"><button class="btn fit" data-insight="${i}">${I('chart-pie')}Подходит мне · ${matchScore(items[i])}</button><button class="btn" data-research="${i}">${I('sparkles')}AI Analyst</button>${labTools(i)}</div>`
+const smartActions=i=>`<div class="buttons"><button class="btn fit" data-insight="${i}">${I('chart-pie')}Подходит мне · ${matchScore(items[i])}</button><button class="btn" data-research="${i}">${I('sparkles')}AI Analyst</button>${labTools(i)}<button class="btn" data-watch-card="${i}">${I('radar')}Следить</button></div>`
 const fields=(list,values)=>list.map(([key,title,min,max,step=1])=>`<label>${title}<input type="number" required name="${key}" min="${min}" max="${max}" step="${step}" value="${values[key]}"></label>`).join('')
 const numbers=form=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))
 const aiButtons='<button class="btn fit" data-chat>'+I('sparkles')+'AI Analyst</button><button class="btn" data-founder>'+I('circle-user-round')+'Мой профиль</button>'
@@ -20,8 +20,8 @@ function dayPanel(){
  const other=current.find(x=>!!x.evidence!==!!top[0]?.evidence)
  if(other&&top.length===3&&top.every(x=>!!x.evidence===!!top[0].evidence))top[2]=other
  const note=founder?'По вашему профилю':'Пример профиля · настройте под себя'
- $('#brief').innerHTML=`<section class="daily"><div class="row"><div><small>${note}</small><h2>Подходит мне · ${date(day)}</h2></div><div class="space"></div><div class="buttons">${aiButtons}${labEntry}</div></div>
- <div class="picks">${top.map(x=>`<button data-insight="${items.indexOf(x)}"><strong>${matchScore(x)}</strong><span>${esc(x.name)}<small>${x.evidence?'Pain Radar':'Бизнес'} · ${cashText(inputCase(x).mvp)} · ${study(x).duration} нед.</small></span></button>`).join('')||'<small>Нет материалов за последний год.</small>'}</div></section>`
+ $('#brief').innerHTML=`<section class="daily"><div class="row"><div><small>${note}</small><h2>Подходит мне · ${date(day)}</h2></div><div class="space"></div><div class="buttons">${aiButtons}${labEntry}${marketTabs}</div></div>
+ <div class="picks">${top.map(x=>`<button data-insight="${items.indexOf(x)}"><strong>${matchScore(x)}</strong><span>${esc(x.name)}<small>${x.evidence?'Pain Radar':'Бизнес'} · ${cashText(inputCase(x).mvp)} · ${study(x).duration} нед.</small></span></button>`).join('')||'<small>Нет материалов за последний год.</small>'}</div>${marketBell()}</section>`
 }
 function profileForm(){
  const p=personal()
@@ -56,7 +56,7 @@ function insight(i){
  const signals=x.evidence?x.evidence.map(e=>`<p>${source(e)} · ${date(e.date)}<br>${esc(e.summary)}</p>`).join(''):`<p>${source(x)} · ${date(x.date)}<br>${esc(x.ru)} ${esc(x.signal)}</p>`
  const bars=[['Сигналы спроса',r.demand],['Конкуренция',r.friction],['Сложность',r.effort],['Масштабирование',r.scale],['Риск',r.risk],['Соло с Codex',r.soloScore]]
  modal(x.name,`<div class="match"><strong>${r.fit}</strong><div><b>Подходит мне</b><small>${founder?'Ваш профиль':'Пример профиля'} · ${cashText(p.budget)} · ${p.hours} ч/нед.</small></div><button data-founder aria-label="Изменить профиль">${I('settings')}</button></div>
- <div class="buttons"><button class="btn primary" data-research="${i}">${I('sparkles')}Исследовать с ИИ</button><button class="btn" data-detail="${i}">Карточка</button><button class="btn" data-plan="${i}">План</button>${labTools(i)}</div>
+ <div class="buttons"><button class="btn primary" data-research="${i}">${I('sparkles')}Исследовать с ИИ</button><button class="btn" data-detail="${i}">Карточка</button><button class="btn" data-plan="${i}">План</button>${labTools(i)}<button class="btn" data-watch-card="${i}">${I('radar')}Следить</button></div>
  <h3>Оценки из 100</h3><div class="meters">${bars.map(([k,n])=>`<div>${k}<b>${n??'—'}</b><i style="--level:${n??0}%"></i></div>`).join('')}</div>
  <small>Для риска, конкуренции и сложности меньше — лучше. Баллы не являются вероятностью успеха.</small>
  <p>Соло с Codex · около ${r.duration} нед. при лимите ${p.deadline} нед. Бюджет MVP · ${cashText(v.mvp)}. Задача для ИИ — ${esc(x.ai)}.</p>

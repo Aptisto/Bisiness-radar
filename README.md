@@ -1,4 +1,6 @@
-# Business Radar 1.7.1
+# Business Radar 1.9.0
+
+[Trend Radar](https://aptisto.github.io/Bisiness-radar/#trends) · [Market Monitor](https://aptisto.github.io/Bisiness-radar/#monitor) · [Методика и личный архив](MARKETS.md)
 
 [Открыть Business Radar](https://aptisto.github.io/Bisiness-radar/) · [Статическая сборка и синхронизация](PAGES.md) · [Установка на телефон](brand/README.md)
 

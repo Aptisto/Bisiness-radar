@@ -1,3 +1,4 @@
+import {validateMarket} from './market-schema.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {brand,pagesURL} from './brand.mjs'
@@ -14,6 +15,7 @@ export function buildPages(template,modelJS,modelWasm){
   writeFileSync(path,data)
   files.push(path)
  }
+ validateMarket(JSON.parse(readFileSync('market.json','utf8')))
  const feed=JSON.parse(readFileSync('feed.json','utf8'))
  if(!isDeepStrictEqual(publicFeed(feed),feed))throw Error('Public feed is not in the approved format')
  const manifest=JSON.parse(brand.manifest)
@@ -28,7 +30,7 @@ export function buildPages(template,modelJS,modelWasm){
   .replace('</head>','<meta http-equiv="Content-Security-Policy" content="object-src \'none\'; base-uri \'none\'"></head>')
  put('index.html',html)
  put('manifest.webmanifest',JSON.stringify(manifest))
- files.push('feed.json')
+ files.push('feed.json','market.json')
  put('analyst.js',modelJS)
  put('analyst.wasm',Buffer.from(modelWasm,'base64'))
  const icon=f=>readFileSync('brand/icons/'+f)
@@ -38,6 +40,6 @@ export function buildPages(template,modelJS,modelWasm){
  put('favicon.ico',icon('favicon.ico'))
  const sw=readFileSync('src/pages-sw.js','utf8')
  const hash=createHash('sha256').update(sw)
- for(const f of files)hash.update(f).update(f==='feed.json'?'':readFileSync(f))
+ for(const f of files)hash.update(f).update(['feed.json','market.json'].includes(f)?'':readFileSync(f))
  put('sw.js',sw.replace('__BUILD__',hash.digest('hex').slice(0,16)).replace('__FILES__',JSON.stringify(files.map(f=>f==='index.html'?'./':f))))
 }

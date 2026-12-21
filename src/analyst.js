@@ -32,7 +32,7 @@ function showChat(){
  const xs=threadCards(),lite=liteMode()
  modal('AI Analyst',`<div id="chatPane">
  <div class="buttons"><button data-newchat>${I('plus')}Новый</button><button data-library>${I('history')}История · ${researchLog.length}</button>${thread.lab?'':'<button data-scope>'+I('layers')+'Выбрать темы</button>'}</div>
- <div class="scope">${thread.lab?'Гипотеза · '+esc(thread.lab.name):xs.length?xs.map(x=>`<button data-insight="${items.indexOf(x)}">${esc(x.name)}</button>`).join(''):'Автопоиск по вопросу · оба радара'}</div>
+ <div class="scope">${thread.lab?(thread.lab.origin?esc(thread.lab.origin):'Гипотеза')+' · '+esc(thread.lab.name):xs.length?xs.map(x=>`<button data-insight="${items.indexOf(x)}">${esc(x.name)}</button>`).join(''):'Автопоиск по вопросу · оба радара'}</div>
  <small>${founder?'Ваш профиль':'Пример профиля'} · Ответы модели могут быть ошибочны. Сверяйте выводы с источниками.</small>
  <div id="transcript">${transcript()}</div>
  <div id="pending" role="status"></div>

@@ -54,7 +54,7 @@ export default {async fetch(req,env){
   const headers={'Cache-Control':'private, no-cache','Content-Type':js?'text/javascript; charset=utf-8':'application/wasm'}
   return new Response(js?RUNTIME:Uint8Array.fromBase64?Uint8Array.fromBase64(WASM):Uint8Array.from(atob(WASM),c=>c.charCodeAt(0)),{headers})
  }
- if(path==='/')return new Response(HTML,{headers:{'Cache-Control':'private, no-cache','Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data: https://aptisto.github.io/Bisiness-radar/; manifest-src 'self'; base-uri 'none'"}})
+ if(path==='/')return new Response(HTML,{headers:{'Cache-Control':'private, no-cache','Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' https://aptisto.github.io/Bisiness-radar/market.json blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data: https://aptisto.github.io/Bisiness-radar/; manifest-src 'self'; base-uri 'none'"}})
  if(typeof BRAND!=='undefined')return brandResponse(req,path,BRAND)
  return new Response('Нет страницы',{status:404})
 }}

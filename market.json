@@ -1,0 +1,3597 @@
+{
+  "checked": "2026-12-21",
+  "issues": [
+    "Airbnb USD",
+    "Airbnb отзывы",
+    "Booking USD",
+    "Booking отзывы",
+    "Evernote отзывы",
+    "Google Calendar отзывы",
+    "Notion отзывы",
+    "Obsidian USD",
+    "Obsidian отзывы",
+    "Rocket Money отзывы",
+    "Strava отзывы",
+    "Uber USD",
+    "Uber отзывы",
+    "YNAB отзывы"
+  ],
+  "extra": [
+    "claude code",
+    "coding agents"
+  ],
+  "series": [
+    {
+      "q": "AI agent",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 14,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "48628090",
+          "date": "2026-06-22",
+          "label": "Упоминание готовности платить"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 107,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 272,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 15,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 115,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 297,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 14,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 62,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 194,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 12,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "49681100",
+          "date": "2026-09-13",
+          "label": "Вопрос о практике"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 89,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 278,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 10,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 89,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 269,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 104,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "AI agent",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 233,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 22,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 40,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 27,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 40,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 17,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 33,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 23,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 42,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 20,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 45,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 31,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "calendar",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 47,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 55,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 195,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 440,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 46,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 227,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 458,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 27,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 3,
+      "refs": [
+        {
+          "id": "49321400",
+          "date": "2026-08-16",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "49228883",
+          "date": "2026-08-09",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "49190381",
+          "date": "2026-08-05",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 169,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 361,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 29,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 3,
+      "refs": [
+        {
+          "id": "49912969",
+          "date": "2026-09-30",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "49780550",
+          "date": "2026-09-20",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "49681100",
+          "date": "2026-09-13",
+          "label": "Вопрос о практике"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 185,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 320,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 28,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 230,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 404,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 32,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 2,
+      "refs": [
+        {
+          "id": "50326764",
+          "date": "2026-11-01",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "50325635",
+          "date": "2026-11-01",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 201,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "claude code",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 371,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 21,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "48489485",
+          "date": "2026-06-11",
+          "label": "Вопрос о практике"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 87,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 213,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 10,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 127,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 247,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 12,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "49190381",
+          "date": "2026-08-05",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 110,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 211,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 20,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 101,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 238,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 11,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 2,
+      "refs": [
+        {
+          "id": "50149426",
+          "date": "2026-10-19",
+          "label": "Вопрос о практике"
+        },
+        {
+          "id": "49934037",
+          "date": "2026-10-02",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 118,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 244,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 123,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "coding agents",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 254,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 31,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 10,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 45,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 28,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 24,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 35,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "construction",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 36,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "cycling",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 49,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "49048352",
+          "date": "2026-07-25",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 49,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 60,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 66,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 60,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "education",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 43,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 14,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 14,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 11,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "49912969",
+          "date": "2026-09-30",
+          "label": "Вопрос о практике"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "logistics",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 13,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 15,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 10,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "note taking",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 58,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 341,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 80,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 366,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 41,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 294,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 48,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 299,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 11,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "49922231",
+          "date": "2026-10-01",
+          "label": "Поиск решения"
+        }
+      ],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 58,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 352,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 75,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "PDF",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 359,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "personal finance",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 15,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 51,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 50,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 49,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 42,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 8,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 47,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "robotics",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 53,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 13,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 11,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 7,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 5,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "text to speech",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 9,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 56,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 16,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 58,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 2,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 11,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 66,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 14,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 64,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 10,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 60,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 21,
+      "checked": "2026-12-21"
+    },
+    {
+      "q": "travel",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 72,
+      "checked": "2026-12-21"
+    }
+  ],
+  "events": [
+    {
+      "key": "review:14740045276",
+      "date": "2026-11-01",
+      "product": "YNAB",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id1010865877?see-all=reviews&platform=iphone&reviewId=14740045276",
+      "kind": "review",
+      "title": "Тарифы · 2 из 5"
+    },
+    {
+      "key": "review:14757835026",
+      "date": "2026-11-06",
+      "product": "YNAB",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id1010865877?see-all=reviews&platform=iphone&reviewId=14757835026",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14777886773",
+      "date": "2026-11-11",
+      "product": "YNAB",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id1010865877?see-all=reviews&platform=iphone&reviewId=14777886773",
+      "kind": "review",
+      "title": "Надёжность · 1 из 5"
+    },
+    {
+      "key": "release:1557175442:1.15.1",
+      "date": "2026-11-12",
+      "product": "Obsidian",
+      "url": "https://apps.apple.com/us/app/id1557175442",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 1.15.1 · New - iOS: Added an Obsidian tile to the Quick Capture home screen widgets. - Added the Web viewer core plugin. With Open external links turned on in its settings, l"
+    },
+    {
+      "key": "review:14794779206",
+      "date": "2026-11-15",
+      "product": "YNAB",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id1010865877?see-all=reviews&platform=iphone&reviewId=14794779206",
+      "kind": "review",
+      "title": "Надёжность · 2 из 5"
+    },
+    {
+      "key": "review:14806078029",
+      "date": "2026-11-18",
+      "product": "Google Calendar",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id909319292?see-all=reviews&platform=iphone&reviewId=14806078029",
+      "kind": "review",
+      "title": "Надёжность · 1 из 5"
+    },
+    {
+      "key": "release:281796108:11.46.4",
+      "date": "2026-12-08",
+      "product": "Evernote",
+      "url": "https://apps.apple.com/us/app/id281796108",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 11.46.4 · Misc bug fixes, including: - The insert menu no longer leaves notes in view mode. - Web Clipper and the mobile share extension now produce better formatted clip note"
+    },
+    {
+      "key": "review:14886815001",
+      "date": "2026-12-08",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14886815001",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14887269102",
+      "date": "2026-12-08",
+      "product": "Google Calendar",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id909319292?see-all=reviews&platform=iphone&reviewId=14887269102",
+      "kind": "review",
+      "title": "Нужная функция · 2 из 5"
+    },
+    {
+      "key": "release:1010865877:26.47",
+      "date": "2026-12-09",
+      "product": "YNAB",
+      "url": "https://apps.apple.com/us/app/id1010865877",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 26.47 · Life is short, spend it well. Here’s how we’re helping you this week: • You can now import QFX, OFX, and QIF files right from the iOS app! File-based import is a gre"
+    },
+    {
+      "key": "review:14893021846",
+      "date": "2026-12-09",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14893021846",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14895691553",
+      "date": "2026-12-10",
+      "product": "YNAB",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id1010865877?see-all=reviews&platform=iphone&reviewId=14895691553",
+      "kind": "review",
+      "title": "Надёжность · 2 из 5"
+    },
+    {
+      "key": "review:14902858785",
+      "date": "2026-12-12",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14902858785",
+      "kind": "review",
+      "title": "Надёжность · 1 из 5"
+    },
+    {
+      "key": "review:14908646210",
+      "date": "2026-12-13",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14908646210",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "release:367003839:72.3",
+      "date": "2026-12-14",
+      "product": "Booking",
+      "url": "https://apps.apple.com/us/app/id367003839",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 72.3 · Thanks for using Booking.com! This update contains several bug fixes and performance improvements. Enjoy the latest and greatest version of our app."
+    },
+    {
+      "key": "review:14913811356",
+      "date": "2026-12-14",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14913811356",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "release:1130616675:17.6.0",
+      "date": "2026-12-15",
+      "product": "Rocket Money",
+      "url": "https://apps.apple.com/us/app/id1130616675",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 17.6.0 · Bug fixes and improvements."
+    },
+    {
+      "key": "release:909319292:26.48.0",
+      "date": "2026-12-15",
+      "product": "Google Calendar",
+      "url": "https://apps.apple.com/us/app/id909319292",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 26.48.0 · • Bug fixes and performance improvements."
+    },
+    {
+      "key": "review:14916160541",
+      "date": "2026-12-15",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14916160541",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "release:426826309:494.0.1",
+      "date": "2026-12-16",
+      "product": "Strava",
+      "url": "https://apps.apple.com/us/app/id426826309",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 494.0.1 · Your 2026 Year in Sport is here! Subscribers can relive their year with a personalized recap featuring new cards and more ways to share their highlights with friends"
+    },
+    {
+      "key": "release:1232780281:1.7.361",
+      "date": "2026-12-17",
+      "product": "Notion",
+      "url": "https://apps.apple.com/us/app/id1232780281",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 1.7.361 · Bug fixes and performance improvements."
+    },
+    {
+      "key": "release:570060128:7.152.1",
+      "date": "2026-12-17",
+      "product": "Duolingo",
+      "url": "https://apps.apple.com/us/app/id570060128",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 7.152.1 · Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you. For"
+    },
+    {
+      "key": "review:14923540111",
+      "date": "2026-12-17",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14923540111",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14925124600",
+      "date": "2026-12-17",
+      "product": "Adobe",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id469337564?see-all=reviews&platform=iphone&reviewId=14925124600",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "release:368677368:3.752.10003",
+      "date": "2026-12-18",
+      "product": "Uber",
+      "url": "https://apps.apple.com/us/app/id368677368",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 3.752.10003 · We update the Uber app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update: - Up"
+    },
+    {
+      "key": "release:401626263:26.51.1",
+      "date": "2026-12-18",
+      "product": "Airbnb",
+      "url": "https://apps.apple.com/us/app/id401626263",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 26.51.1 · Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you che"
+    },
+    {
+      "key": "review:14934473012",
+      "date": "2026-12-19",
+      "product": "Duolingo",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id570060128?see-all=reviews&platform=iphone&reviewId=14934473012",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14934737066",
+      "date": "2026-12-19",
+      "product": "Duolingo",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id570060128?see-all=reviews&platform=iphone&reviewId=14934737066",
+      "kind": "review",
+      "title": "Тарифы · 2 из 5"
+    },
+    {
+      "key": "review:14934830004",
+      "date": "2026-12-19",
+      "product": "Duolingo",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id570060128?see-all=reviews&platform=iphone&reviewId=14934830004",
+      "kind": "review",
+      "title": "Нужная функция · 2 из 5"
+    },
+    {
+      "key": "review:14934856196",
+      "date": "2026-12-19",
+      "product": "Duolingo",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id570060128?see-all=reviews&platform=iphone&reviewId=14934856196",
+      "kind": "review",
+      "title": "Тарифы · 2 из 5"
+    },
+    {
+      "key": "hn:50981846",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Books mentioned on Hacker News in 2026",
+      "url": "https://news.ycombinator.com/item?id=50981846",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50981977",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Open Skill.md for Hermes, Claude Code and Cursor (Verified AI Data)",
+      "url": "https://news.ycombinator.com/item?id=50981977",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982148",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Barry – A new open-source barcode decoding library",
+      "url": "https://news.ycombinator.com/item?id=50982148",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982167",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Proofs as Plans Revisited in Lean: Solving (Part of) Laird's Haunt",
+      "url": "https://news.ycombinator.com/item?id=50982167",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982187",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Transcribe Meetings with Local AI",
+      "url": "https://news.ycombinator.com/item?id=50982187",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982212",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "ChangeGate – 30-second phone change-order approvals for contractors",
+      "url": "https://news.ycombinator.com/item?id=50982212",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982348",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Billet – Task board for coding agents",
+      "url": "https://news.ycombinator.com/item?id=50982348",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982435",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Building a custom OPDS browser for an ESP32 e-reader in a day with AI",
+      "url": "https://news.ycombinator.com/item?id=50982435",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982500",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Request for GPU Support in Ant Rattle",
+      "url": "https://news.ycombinator.com/item?id=50982500",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982591",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Bonsai-Mac – local coding agent on 16+GB Macs for long running tasks",
+      "url": "https://news.ycombinator.com/item?id=50982591",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982722",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Islamic knowledge digital libraries viewer/reader. Renew",
+      "url": "https://news.ycombinator.com/item?id=50982722",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982911",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Scan Your Website to Declaude",
+      "url": "https://news.ycombinator.com/item?id=50982911",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50982926",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Allowance – Claude Code and Codex limits without touching credentials",
+      "url": "https://news.ycombinator.com/item?id=50982926",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983146",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "Linkler, macOS browser-agnostic bookmark manager",
+      "url": "https://news.ycombinator.com/item?id=50983146",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983150",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "The cylindrical x hexmap sliding puzzle",
+      "url": "https://news.ycombinator.com/item?id=50983150",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983240",
+      "date": "2026-12-20",
+      "product": "",
+      "title": "108-Lecture ML Book with 53k MathML and 165 Figures in 1 Offline HTML",
+      "url": "https://news.ycombinator.com/item?id=50983240",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983436",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Astra's virtual pet fun experience",
+      "url": "https://news.ycombinator.com/item?id=50983436",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983503",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Making OpenAI's Skydive Work on Linux",
+      "url": "https://news.ycombinator.com/item?id=50983503",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983511",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Agent Skill for Brazil's Alphanumeric CNPJ",
+      "url": "https://news.ycombinator.com/item?id=50983511",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983513",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Interactive Explainer for Metric Similarity Analysis",
+      "url": "https://news.ycombinator.com/item?id=50983513",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983673",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "A low-cost Frame.io replacement, pay-by-use (and the Future of SaaS)",
+      "url": "https://news.ycombinator.com/item?id=50983673",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983680",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "I built an HTML tool that decodes HN comment history",
+      "url": "https://news.ycombinator.com/item?id=50983680",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983784",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Pqaudit – Zero-dependency post-quantum readiness auditor (code and TLS)",
+      "url": "https://news.ycombinator.com/item?id=50983784",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983836",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Garmin Wireless Music Sync (a.k.a. 'MinAmp)",
+      "url": "https://news.ycombinator.com/item?id=50983836",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50983866",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Type any word, see its share of Hacker News titles since 2012",
+      "url": "https://news.ycombinator.com/item?id=50983866",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984030",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "A Daily Bible Study Planner for the Faithful",
+      "url": "https://news.ycombinator.com/item?id=50984030",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984148",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "The Daily Room",
+      "url": "https://news.ycombinator.com/item?id=50984148",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984197",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "ELFoscope – Zero-dependency C11 ELF64 inspector, security auditor",
+      "url": "https://news.ycombinator.com/item?id=50984197",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984233",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "seeitfail – mutation testing where you choose what breaks",
+      "url": "https://news.ycombinator.com/item?id=50984233",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984256",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Tree of Life, from Archaeon to Humanoids",
+      "url": "https://news.ycombinator.com/item?id=50984256",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984258",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "SillyBench, A benchmark that tests AI models as cricket tacticians",
+      "url": "https://news.ycombinator.com/item?id=50984258",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984320",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Free browser-based tools that run locally (no uploads)",
+      "url": "https://news.ycombinator.com/item?id=50984320",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984819",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "AI Risk Repository – Mapping AI cyber risks to controls and frameworks",
+      "url": "https://news.ycombinator.com/item?id=50984819",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50984830",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Tuki, an embeddable JavaScript runtime powered by Ladybird's LibJS",
+      "url": "https://news.ycombinator.com/item?id=50984830",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985294",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Reside 23 – a checked suitcase that converts into a wardrobe",
+      "url": "https://news.ycombinator.com/item?id=50985294",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985318",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Open-source guardrails for AI coding agents",
+      "url": "https://news.ycombinator.com/item?id=50985318",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985357",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "I made 7 ways to do NAT traversal without hole punching",
+      "url": "https://news.ycombinator.com/item?id=50985357",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985425",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Timeline for Claude – every Claude thread in one chronological list",
+      "url": "https://news.ycombinator.com/item?id=50985425",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985858",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Everyone's building agents. I built a daily sanity checkbox",
+      "url": "https://news.ycombinator.com/item?id=50985858",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985910",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Run any FFmpeg operation in WASM / the browser, now on FFmpeg 9",
+      "url": "https://news.ycombinator.com/item?id=50985910",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50985920",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Friday Code – Orchestrate any coding tool across various machines",
+      "url": "https://news.ycombinator.com/item?id=50985920",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986076",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Zero-login browser analog AM/FM radio tuner and MIT 32-band EQ presets",
+      "url": "https://news.ycombinator.com/item?id=50986076",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986078",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Pristine SDK – turn any OpenAPI spec into a pristine SDK",
+      "url": "https://news.ycombinator.com/item?id=50986078",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986101",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Kotha – anonymous 1-on-1 chat in Rust, 2,500 users on 0.1 vCPU",
+      "url": "https://news.ycombinator.com/item?id=50986101",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986114",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "PDForge – an offline PDF editor for Windows (no cloud, no subscription)",
+      "url": "https://news.ycombinator.com/item?id=50986114",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986298",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Nanosimulations.com - Public case to accelerate molecular manufacturing",
+      "url": "https://news.ycombinator.com/item?id=50986298",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986585",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Free Python utilities I built for daily use",
+      "url": "https://news.ycombinator.com/item?id=50986585",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50986668",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Hermes Studio (3D DES, crowd, and experimental fire/smoke simulator)",
+      "url": "https://news.ycombinator.com/item?id=50986668",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987033",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Mwoya – 63 zero-upload browser tools and P2P apps built with zero build",
+      "url": "https://news.ycombinator.com/item?id=50987033",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987235",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Agent-compress – open-source tool to shrink AI agent chats on macOS",
+      "url": "https://news.ycombinator.com/item?id=50987235",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:50987291",
+      "date": "2026-12-21",
+      "product": "",
+      "title": "Bp.dev – Free website traffic radar and remote MCP server",
+      "url": "https://news.ycombinator.com/item?id=50987291",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "price:1010865877:2026-12-21",
+      "date": "2026-12-21",
+      "product": "YNAB",
+      "url": "https://apps.apple.com/us/app/ynab-budget-money-planner/id1010865877",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "YNAB Subscription",
+          "109.00"
+        ],
+        [
+          "YNAB Subscription",
+          "109.00"
+        ],
+        [
+          "YNAB Subscription",
+          "14.99"
+        ],
+        [
+          "YNAB Subscription",
+          "14.99"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:1130616675:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Rocket Money",
+      "url": "https://apps.apple.com/us/app/rocket-money-bills-budgets/id1130616675",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "Premium",
+          "2.99"
+        ],
+        [
+          "Premium",
+          "4.99"
+        ],
+        [
+          "Premium",
+          "4.99"
+        ],
+        [
+          "Premium",
+          "4.99"
+        ],
+        [
+          "Premium",
+          "5.99"
+        ],
+        [
+          "Premium",
+          "5.99"
+        ],
+        [
+          "Premium",
+          "6.99"
+        ],
+        [
+          "Premium",
+          "6.99"
+        ],
+        [
+          "Premium",
+          "8.99"
+        ],
+        [
+          "Premium",
+          "9.99"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:1232780281:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Notion",
+      "url": "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "Notion Business",
+          "23.99"
+        ],
+        [
+          "Notion Business",
+          "239.99"
+        ],
+        [
+          "Notion – Plus Monthly",
+          "11.99"
+        ],
+        [
+          "Notion – Plus Yearly",
+          "119.99"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:281796108:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Evernote",
+      "url": "https://apps.apple.com/us/app/evernote-ai-notes-notebook/id281796108",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "Evernote Personal Monthly",
+          "17.49"
+        ],
+        [
+          "Evernote Personal Monthly",
+          "22.00"
+        ],
+        [
+          "Evernote Personal",
+          "17.49"
+        ],
+        [
+          "Evernote Personal",
+          "17.49"
+        ],
+        [
+          "Evernote Plus",
+          "13.95"
+        ],
+        [
+          "Evernote Plus",
+          "15.00"
+        ],
+        [
+          "Evernote Plus",
+          "15.00"
+        ],
+        [
+          "Evernote Premium",
+          "169.00"
+        ],
+        [
+          "Evernote Premium",
+          "17.49"
+        ],
+        [
+          "Evernote Premium",
+          "17.49"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:426826309:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Strava",
+      "url": "https://apps.apple.com/us/app/strava-run-bike-walk/id426826309",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "1 Month",
+          "5.99"
+        ],
+        [
+          "1 Year",
+          "59.99"
+        ],
+        [
+          "Runna Standalone Subscription",
+          "119.99"
+        ],
+        [
+          "Runna Standalone Subscription",
+          "19.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava Subscription",
+          "11.99"
+        ],
+        [
+          "Strava Subscription",
+          "79.99"
+        ],
+        [
+          "Subscription",
+          "11.99"
+        ],
+        [
+          "Subscription",
+          "79.99"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:570060128:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Duolingo",
+      "url": "https://apps.apple.com/us/app/duolingo-learn-languages/id570060128",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "Barrel of Gems (1200)",
+          "4.99"
+        ],
+        [
+          "Cart of Gems (3000)",
+          "9.99"
+        ],
+        [
+          "Cart of Gems (6500)",
+          "19.99"
+        ],
+        [
+          "Chest of Gems",
+          "0.99"
+        ],
+        [
+          "Super Duolingo",
+          "119.99"
+        ],
+        [
+          "Super Duolingo",
+          "12.99"
+        ],
+        [
+          "Super Duolingo",
+          "79.99"
+        ],
+        [
+          "Super Duolingo",
+          "83.99"
+        ],
+        [
+          "Super Duolingo",
+          "9.99"
+        ],
+        [
+          "Super Duolingo",
+          "95.99"
+        ]
+      ],
+      "initial": true
+    },
+    {
+      "key": "price:909319292:2026-12-21",
+      "date": "2026-12-21",
+      "product": "Google Calendar",
+      "url": "https://apps.apple.com/us/app/google-calendar-get-organized/id909319292",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "30 GB",
+          "0.89"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ]
+      ],
+      "initial": true
+    }
+  ]
+}

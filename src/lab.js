@@ -65,7 +65,7 @@ function labPick(){
 const labCompleted=p=>p.tests.filter(t=>experimentResult(t)==='Порог достигнут'||experimentResult(t)==='Ниже порога').length
 function labShelf(){
  return `<div class="labTitle"><div><small>Личная лаборатория</small><h2>Мои проекты · ${labProjects.length}</h2></div><button class="btn primary" data-new-lab>${I('plus')}Новый проект</button></div>
- ${labProjects.length?`<div class="labCards">${[...labProjects].sort((a,b)=>b.changed-a.changed).map(p=>`<button class="labBox projectTile" data-open-lab="${p.id}"><small>${p.h.generated?'Idea Fusion':p.h.inputs[0].startsWith('pain:')?'Pain Radar':'Business Radar'} · ${stamp(p.changed)}</small><b>${esc(p.title)}</b><progress value="${p.done.length}" max="6"></progress><small>MVP · ${p.done.length}/6　Эксперименты · ${labCompleted(p)}/${p.tests.length}</small></button>`).join('')}</div>`:
+ ${labProjects.length?`<div class="labCards">${[...labProjects].sort((a,b)=>b.changed-a.changed).map(p=>`<button class="labBox projectTile" data-open-lab="${p.id}"><small>${p.h.origin?esc(p.h.origin):p.h.generated?'Idea Fusion':p.h.inputs[0].startsWith('pain:')?'Pain Radar':'Business Radar'} · ${stamp(p.changed)}</small><b>${esc(p.title)}</b><progress value="${p.done.length}" max="6"></progress><small>MVP · ${p.done.length}/6　Эксперименты · ${labCompleted(p)}/${p.tests.length}</small></button>`).join('')}</div>`:
  `<div class="labBox labWelcome"><span>${I('flask-conical')}</span><h2>От первого сигнала до пилота</h2><p>Возьмите идею или жалобу из ленты. Изучите рынок, задайте критерий успеха и запишите результаты проверки. Для новой комбинации откройте Idea Fusion.</p><div class="buttons"><button class="btn fit" data-new-lab>Выбрать карточку</button><button class="btn" data-desk="7">Собрать гипотезу ${I('arrow-right')}</button></div></div>`}
  <p class="labFoot">Проекты и заметки сохраняются в этом браузере. Скачайте отчёт, прежде чем очищать данные сайта.</p>`
 }
@@ -142,7 +142,7 @@ function labProjectView(p){
  <h3>Первоисточники</h3>${labSources(p.sources)}
  ${related.length?'<h3>Диалоги проекта</h3>'+related.map(t=>'<button class="notice" data-resume="'+researchLog.indexOf(t)+'">'+esc(t.turns[0].q.slice(0,70))+'</button>').join(''):''}
  </div></div>
- <div class="labBox labEditor"><small>${p.h.generated?'Idea Fusion · гипотеза без подтверждения спроса':'Рабочая гипотеза'} · ${esc(p.h.category)}</small>
+ <div class="labBox labEditor"><small>${p.h.origin?esc(p.h.origin)+' · гипотеза':p.h.generated?'Idea Fusion · гипотеза без подтверждения спроса':'Рабочая гипотеза'} · ${esc(p.h.category)}</small>
  ${[labResearch,labTests,labMoney,labMvp,labCustomers][labTab](p)}
  <div class="buttons"><button class="btn fit" data-lab-tab="${(labTab+1)%5}">${labNames[(labTab+1)%5]}${I('arrow-right')}</button></div></div></div>`
 }
@@ -244,8 +244,9 @@ function generateFusion(more=false){
 </section>`).join('')}</div>`
 }
 function showDesk(){
+ if(page>=8)return marketDesk()
  const p=labProject(),fusion=page===7
- $('#labDesk').innerHTML=`<div class="deskBar"><div>${labEntry}</div><button data-page="4">${I('arrow-left')}Главная</button></div>
+ $('#labDesk').innerHTML=`<div class="deskBar"><div>${labEntry}${marketTabs}</div><button data-page="4">${I('arrow-left')}Главная</button></div>
  ${fusion?fusionPanel():p?labProjectView(p):labShelf()}`
  if(fusion){
   const form=$('#fusionForm')
@@ -262,7 +263,7 @@ function showDesk(){
 }
 function deskAction(d){
  const p=labProject()
- if('desk'in d){if(dlg.open)dlg.close();if(+d.desk===6)labOpen(null);else go(7)}
+ if('desk'in d){if(dlg.open)dlg.close();if(+d.desk===6)labOpen(null);else go(+d.desk)}
  else if('projects'in d)labOpen(null)
  else if('newLab'in d)labPick()
  else if('createLab'in d){const x=items[d.createLab];startLab(originalHypothesis(x),[labEvidence(x)])}

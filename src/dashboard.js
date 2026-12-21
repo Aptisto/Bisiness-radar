@@ -1,4 +1,4 @@
-const routes=['business','saved','compare','pain','','settings','lab','fusion']
+const routes=['business','saved','compare','pain','','settings','lab','fusion','trends','monitor']
 const names=new Intl.DisplayNames('ru',{type:'region'})
 const countryName=c=>({kr:'Южная Корея',us:'США'})[c]||names.of(c.toUpperCase())
 const unique=arr=>[...new Set(arr)]
@@ -51,7 +51,7 @@ function coverage(){
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
- return '<section class="panel prefs"><h2>Персонализация</h2><div class="buttons">'+aiButtons+labEntry+'</div><button class="notice" data-library>История исследований</button><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 1.7.1</small></section>'
+ return '<section class="panel prefs"><h2>Персонализация</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>История исследований</button><h2>Оформление</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'Светлая':'Тёмная')+'</button>').join('')+'</div><h2>Уведомления</h2><label>Рейтинг от '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>Порог для колокольчика на этом устройстве. Утренний обзор запланирован на 09:00 по Москве.</p><button class="btn primary" data-pref>Сохранить</button></section><section class="panel prefs"><h2>Данные приложения</h2><p>Избранное, сравнения и планы сохраняются в этом браузере.</p><button class="notice" data-coverage>'+I('earth')+'География и источники</button><button class="notice" data-reload>'+I('refresh-cw')+'Загрузить обновления</button><button class="notice" data-help>'+I('circle-help')+'Методика оценки</button><small>Business Radar · 1.9.0</small></section>'+portfolioPanel
 }
 function heading(){
  const home=page===4
