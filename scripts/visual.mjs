@@ -19,7 +19,7 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
  p.on('pageerror',err=>errors.push(String(err)))
  await p.route('https://radar.test/**',async r=>{
   const response=await app.fetch(new Request(r.request().url()),{DB})
-  await r.fulfill({status:response.status,body:await response.text(),contentType:response.headers.get('content-type')||'text/plain'})
+  await r.fulfill({status:response.status,body:Buffer.from(await response.arrayBuffer()),contentType:response.headers.get('content-type')||'text/plain'})
  })
  await p.goto('https://radar.test/')
  await p.waitForFunction(()=>document.querySelector('#stats')?.textContent.includes('Материалы'))
@@ -31,6 +31,28 @@ for(const [width,height] of [[1440,1000],[390,844],[320,720],[768,1024],[1100,80
   if(overflow.length)errors.push([name,overflow])
  }
  const click=s=>p.locator(s).first().click()
+ for(const img of await p.locator('#logo,nav img').all()){
+  await img.evaluate(e=>e.decode())
+  assert(await img.evaluate(e=>e.naturalWidth>=e.width&&e.naturalWidth===e.naturalHeight))
+ }
+ if(width===390){
+  const cdp=await p.context().newCDPSession(p)
+  await cdp.send('Page.enable')
+  const result=await cdp.send('Page.getAppManifest')
+  assert.deepEqual(result.errors.filter(e=>e.critical),[])
+  const manifest=JSON.parse(result.data)
+  assert.equal(manifest.display,'standalone')
+  assert.equal(manifest.name,'Business Radar')
+  assert(await p.evaluate(async icons=>{
+   for(const icon of icons){
+    const img=new Image()
+    img.src=icon.src
+    await img.decode()
+    if(img.naturalWidth+'x'+img.naturalHeight!==icon.sizes)return false
+   }
+   return true
+  },manifest.icons))
+ }
  await capture('home')
  await click('#stats');await p.locator('dialog[open] .geo').first().waitFor()
  assert.equal(await p.locator('.geo').count(),10);await click('.close')

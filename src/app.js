@@ -1,9 +1,9 @@
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
-const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
+const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
 const level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
-$('#logo').innerHTML=I('radar')
+$('#user').innerHTML=I('circle-user-round')
 $('#bell').innerHTML=I('bell')
 $('#filter').innerHTML=I('sliders-horizontal')+'Фильтры'
 $('#find').innerHTML=I('search')+'<input type="search" aria-label="Поиск" placeholder="Поиск идей и стартапов"><kbd>/</kbd>'
@@ -24,7 +24,7 @@ function matches(x,k,v){return k==='cost'?x.cost<=+v:k==='weeks'?x.weeks<=+v:k==
 const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до, $',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
- $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+I(navIcons[i])+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
+ $('nav').innerHTML=[4,0,3,1,5].map(i=>'<button data-page="'+i+'" aria-label="'+titles[i]+'" '+(page===i?'aria-current="page"':'')+' class="'+(page===i?'active':'')+'">'+(navIcons[i]==='brand'?'<img alt="" width="23" height="23" src="/icons/icon-72.png">':I(navIcons[i]))+'<span>'+['Бизнес','Избранное','','Pain Radar','Главная','Настройки'][i]+'</span></button>').join('')
  $('#bell').classList.toggle('new',items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='Проверка источников · '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
