@@ -6,7 +6,7 @@ const models={
  small:['0.6B','50968a4468ef4233ed78cd7c3de230dd1d61a56b','ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a',396705472],
  large:['1.7B','d7f544eead698dbd1f15126ef60b45a1e1933222','b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897',1107409472]
 }
-let llm,loaded
+let llm,loaded,idleTimer
 const cacheName='radar-qwen3-v1'
 export async function clearModel(){
  await unload()
@@ -27,7 +27,10 @@ async function checkedBlob(key,signal,progress,file){
  if(!response.ok||!response.body)throw Error('download')
  const hash=sha256.create()
  let count=0,last=-1
- const stream=response.body.pipeThrough(new TransformStream({transform(chunk,controller){
+ // Read cached blobs/files once and keep their backing store for llama.cpp.
+ const stored=file||(hit?await hit.blob():null)
+ const reader=stored?stored.stream():response.body
+ const stream=reader.pipeThrough(new TransformStream({transform(chunk,controller){
   count+=chunk.length
   if(count>length)throw Error('size')
   hash.update(chunk)
@@ -36,7 +39,8 @@ async function checkedBlob(key,signal,progress,file){
   last=pct
   controller.enqueue(chunk)
  }}),{signal})
- const blob=await new Response(stream).blob()
+ if(stored)await stream.pipeTo(new WritableStream())
+ const blob=stored||await new Response(stream).blob()
  if(count!==length||bytesToHex(hash.digest())!==digest){
   if(hit)await cache.delete(path)
   throw Error('integrity')
@@ -44,30 +48,37 @@ async function checkedBlob(key,signal,progress,file){
  if(!hit)await cache?.put(path,new Response(blob)).catch(()=>{})
  return blob
 }
-export async function generate({key='small',prompt,signal,progress,token,file,limit=540}){
- if(loaded!==key||file){
+export async function generate(options){
+ clearTimeout(idleTimer)
+ try{return await infer(options)}
+ finally{if(options.lite)idleTimer=setTimeout(()=>unload(),90000)}
+}
+async function infer({lite=false,key='small',prompt,signal,progress,token,file,limit=540}){
+ const context=lite?2048:4096,identity=key+context
+ if(loaded!==identity||file){
+  await unload()
   const blob=await checkedBlob(key,signal,progress,file)
   signal.throwIfAborted()
-  await unload()
   progress('Запускаю модель на устройстве…')
   llm=new Wllama({'single-thread/wllama.wasm':location.origin+'/analyst.wasm'},{suppressNativeLog:true})
   try{
-   await llm.loadModel([blob],{n_ctx:4096,n_threads:1,n_batch:128})
-   loaded=key
+   await llm.loadModel([blob],{n_ctx:context,n_threads:1,n_batch:lite?32:128})
+   loaded=identity
   }catch(e){await unload();throw e}
  }
  signal.throwIfAborted()
  const ids=await llm.tokenize(prompt,true)
  if(llm.mustAddBosToken()&&ids[0]!==llm.getBOS())ids.unshift(llm.getBOS())
- if(ids.length+limit>4090)throw Error('context')
+ if(ids.length+limit>context-6)throw Error('context')
  await llm.samplingInit({temp:.32,top_p:.85,top_k:20,penalty_repeat:1.12})
  await llm.kvClear()
  await llm.samplingAccept(ids)
  // Bound the delay before cancellation when prefilling a long comparison.
- for(let i=0;i<ids.length;i+=32){
+ const batch=32
+ for(let i=0;i<ids.length;i+=batch){
   signal.throwIfAborted()
   progress('Читаю материалы · '+Math.floor(100*i/ids.length)+'%')
-  await llm.decode(ids.slice(i,i+32),{skipLogits:i+32<ids.length,abortSignal:signal})
+  await llm.decode(ids.slice(i,i+batch),{skipLogits:i+batch<ids.length,abortSignal:signal})
  }
  let answer='',count=0
  const decoder=new TextDecoder()

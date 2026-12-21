@@ -1,4 +1,6 @@
-# Business Radar 1.5.0
+# Business Radar 1.7.0
+
+[Business Lab и Idea Fusion](LAB.md) · проекты, эксперименты, проверка гипотез и экспорт результатов.
 
 [Персональный рейтинг, сценарии и локальный AI Analyst](INTELLIGENCE.md)
 

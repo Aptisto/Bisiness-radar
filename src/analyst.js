@@ -1,4 +1,5 @@
 let researchLog=read('research',[]),thread,job,modelFile
+const liteMode=()=>read('lite',window.matchMedia?.('(max-width: 760px)')?.matches||navigator.deviceMemory<=4||false)
 const prompts=['Проведи глубокий разбор. Что проверить в первую очередь?','Сравни варианты по спросу и бюджету. Обоснуй выбор.','Какие риски скрыты в экономике и конкуренции?','Где найти первых клиентов и чем отличаться от конкурентов?','Как адаптировать продукт к моему рынку?','Составь пошаговый план запуска с Codex.']
 const modelLabel={small:'Qwen3 0.6B · 397 МБ',large:'Qwen3 1.7B · 1,11 ГБ'}
 function contextLine(x,compact){
@@ -13,9 +14,9 @@ function founderLine(){
  const p=personal()
  return (founder?'':'Пример. ')+p.skill+' опыт, бюджет $'+p.budget+', '+p.hours+' ч/нед., срок '+p.deadline+' нед., отрасль '+p.sector+', допустимый риск '+p.risk+', рынок '+(p.market||'не выбран')
 }
-function newThread(xs=[]){
+function newThread(xs=[],lab=null){
  if(job)return showChat()
- thread={id:Date.now(),urls:xs.map(x=>x.url),turns:[]}
+ thread={id:Date.now(),lab,urls:xs.map(x=>x.url),turns:[]}
  showChat()
 }
 function threadCards(){
@@ -28,20 +29,26 @@ function transcript(){
 function showChat(){
  if(!job)modelFile=null
  if(!thread)return newThread()
- const xs=threadCards()
+ const xs=threadCards(),lite=liteMode()
  modal('AI Analyst',`<div id="chatPane">
- <div class="buttons"><button data-newchat>${I('plus')}Новый</button><button data-library>${I('history')}История · ${researchLog.length}</button><button data-scope>${I('layers')}Выбрать темы</button></div>
- <div class="scope">${xs.length?xs.map(x=>`<button data-insight="${items.indexOf(x)}">${esc(x.name)}</button>`).join(''):'Автопоиск по вопросу · оба радара'}</div>
+ <div class="buttons"><button data-newchat>${I('plus')}Новый</button><button data-library>${I('history')}История · ${researchLog.length}</button>${thread.lab?'':'<button data-scope>'+I('layers')+'Выбрать темы</button>'}</div>
+ <div class="scope">${thread.lab?'Гипотеза · '+esc(thread.lab.name):xs.length?xs.map(x=>`<button data-insight="${items.indexOf(x)}">${esc(x.name)}</button>`).join(''):'Автопоиск по вопросу · оба радара'}</div>
  <small>${founder?'Ваш профиль':'Пример профиля'} · Ответы модели могут быть ошибочны. Сверяйте выводы с источниками.</small>
  <div id="transcript">${transcript()}</div>
  <div id="pending" role="status"></div>
  <div class="promptList">${prompts.map((q,i)=>`<button data-suggest="${i}">${['Разбор','Сравнение','Риски','Клиенты','Адаптация','План'][i]}</button>`).join('')}</div>
  <form id="askForm"><textarea maxlength="650" placeholder="Что вы хотите проверить?" aria-label="Вопрос аналитику" required></textarea>
- <div class="modelRow"><select aria-label="Локальная модель" id="modelKey">${Object.entries(modelLabel).map(([v,k])=>`<option value="${v}" ${read('model','small')===v?'selected':''}>${k}</option>`).join('')}</select><button class="btn primary" type="submit">${I('send')}Спросить</button><button class="btn" type="button" data-halt>Стоп</button></div>
+ <div class="modelRow"><select aria-label="Локальная модель" id="modelKey">${Object.entries(modelLabel).map(([v,k])=>`<option value="${v}" ${read(lite?'mobileModel':'model','small')===v?'selected':''}>${k}</option>`).join('')}</select><button class="btn primary" type="submit">${I('send')}Спросить</button><button class="btn" type="button" data-halt>Стоп</button></div>
+ <label class="liteToggle"><input type="checkbox" id="lite" ${lite?'checked':''}>Экономный режим · короткий ответ</label>
  <small>При первом запросе браузер загрузит выбранную модель с Hugging Face. Нужны свободная память и время. Вопросы, профиль и история остаются здесь.</small>
  <details><summary>Модель и приватность</summary>Бесплатный запуск на процессоре через WebAssembly. Версия 1.7B требует больше памяти. При нехватке места загрузка может повториться. В контекст входят выбранные материалы и выдержки двух последних ответов. Модель не ищет в интернете.
  <p>Если загрузка заблокирована, выберите тот же файл GGUF с устройства. Проверяем контрольную сумму.</p>
  <input id="gguf" type="file" accept=".gguf" aria-label="Загрузить GGUF"><div class="buttons"><button type="button" data-evict>Удалить кэш моделей</button></div></details></form></div>`)
+ $('#lite').onchange=e=>{
+  save('lite',e.target.checked)
+  $('#modelKey').value=read(e.target.checked?'mobileModel':'model','small')
+  modelFile=null;$('#gguf').value=''
+ }
  $('#askForm').onsubmit=e=>{e.preventDefault();ask()}
  $('#gguf').onchange=e=>modelFile=e.target.files[0]
  $('#modelKey').onchange=()=>{modelFile=null;$('#gguf').value=''}
@@ -72,11 +79,15 @@ function library(){
 async function ask(){
  const box=$('#askForm textarea'),q=box.value.trim()
  if(!q||job)return
- const xs=thread.urls.length?threadCards():findFocus(items,q,matchScore)
- if(!xs.length||thread.urls.length&&xs.length!==thread.urls.length){$('#pending').textContent='Выберите доступные карточки.';return}
+ const lite=$('#lite').checked
+ const xs=thread.lab?[]:thread.urls.length?threadCards():findFocus(items,q,matchScore)
+ if(!thread.lab&&(!xs.length||thread.urls.length&&xs.length!==thread.urls.length)){$('#pending').textContent='Выберите доступные карточки.';return}
  const key=$('#modelKey').value,profile=founderLine()
- const refs=xs.map(x=>({name:x.name,data:contextLine(x,xs.length>1),links:(x.evidence||[x]).map(({source,url})=>({source,url}))}))
- const prompt=analystPrompt(q,refs.map(r=>r.data),profile,thread.turns)
+ const currentProject=thread.lab?.id&&labProjects.find(p=>p.id===thread.lab.id)
+ if(currentProject)thread.lab=labPacket(currentProject.h,currentProject.sources,currentProject)
+ const refs=thread.lab?[thread.lab]:xs.map(x=>({name:x.name,data:contextLine(x,xs.length>1),links:(x.evidence||[x]).map(({source,url})=>({source,url}))}))
+ const lines=lite?refs.map((r,i)=>r.mobile||'Аудитория: '+xs[i].audience.slice(0,100)+'. '+compactRecord(r.data,q,refs.length)):refs.map(r=>r.data)
+ const prompt=analystPrompt(q,lines,profile,lite?thread.turns.slice(-1):thread.turns,lite)
  const controller=new AbortController()
  const report=text=>{
   if(controller.signal.aborted)return
@@ -85,23 +96,24 @@ async function ask(){
   if(el)el.textContent=text
  }
  job={controller,q,text:'Подготавливаю материалы…'}
- try{save('model',key)}catch{}
+ try{save(lite?'mobileModel':'model',key)}catch{}
  updateJob()
  let error='',answer
  try{
   const {generate}=await import('/analyst.mjs')
-  answer=await generate({key,prompt,signal:controller.signal,progress:report,token:report,file:modelFile})
+  answer=await generate({key,lite,limit:lite?240:540,prompt,signal:controller.signal,progress:report,token:report,file:modelFile})
  }catch(e){
   error=controller.signal.aborted?'Запрос остановлен.':e.message==='context'?'Слишком много текста. Выберите меньше карточек или начните новый чат.':
    ['integrity','size'].includes(e.message)?'Файл не совпадает с выбранной моделью. Проверьте версию GGUF.':'Модель не запустилась. Проверьте сеть и свободную память, используйте 0.6B или локальный файл GGUF. Ответ не сгенерирован.'
  }
  job=null;modelFile=null
  if(answer){
-  if(!thread.urls.length)thread.urls=xs.map(x=>x.url)
-  thread.turns.push({q,a:answer,model:modelLabel[key],refs,profile,time:Date.now()})
+  if(!thread.lab&&!thread.urls.length)thread.urls=xs.map(x=>x.url)
+  thread.turns.push({q,a:answer,model:modelLabel[key],refs:refs.map((r,i)=>({name:r.name,links:r.links,data:lines[i]})),profile,time:Date.now()})
   researchLog=[thread,...researchLog.filter(t=>t.id!==thread.id)]
   try{save('research',researchLog)}catch{error='Недостаточно места для сохранения. Удалите старые исследования.'}
  }
+ if(answer&&thread.lab&&page===6&&labProject()?.id===thread.lab.id)showDesk()
  if($('#chatPane')&&dlg.open){
   showChat()
   if(!answer)$('#askForm textarea').value=q

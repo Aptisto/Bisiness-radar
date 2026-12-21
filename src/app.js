@@ -1,5 +1,5 @@
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
-const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
+const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки','Business Lab','Idea Fusion'],navIcons=['brand','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
 const level=x=>x.weeks<=2?'Низкая':x.weeks<=4?'Средняя':'Высокая',date=t=>new Date(t).toLocaleDateString('ru',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'}),cost=x=>'$'+x.cost,weeks=x=>x.weeks+' нед.',lookup=u=>items.find(x=>x.url===u),notify=msg=>{$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 const actions=(name,i)=>'data-'+name+'="'+i+'"',btn=(k,name,i,cls='',label='')=>'<button class="'+cls+'" '+actions(name,i)+' title="'+label+'" aria-label="'+label+'">'+I(k)+'</button>'
@@ -9,7 +9,7 @@ $('#bell').innerHTML=I('bell')
 $('#filter').innerHTML=I('sliders-horizontal')+'Фильтры'
 $('#find').innerHTML=I('search')+'<input type="search" aria-label="Поиск" placeholder="Поиск идей и стартапов"><kbd>/</kbd>'
 $('#sort').innerHTML=I('arrow-down-wide-narrow')+'<select aria-label="Сортировка"><option>По рейтингу</option><option>Сначала новые</option><option>Дешевле</option><option>Быстрее</option><option>Подходит мне</option></select>'
-$('#find input').oninput=()=>{if([2,5].includes(page)||page===3&&painMode===4){let q=$('#find input').value;go(4);$('#find input').value=q}render()}
+$('#find input').oninput=()=>{if([2,5,6,7].includes(page)||page===3&&painMode===4){let q=$('#find input').value;go(4);$('#find input').value=q}render()}
 $('#sort select').onchange=render
 $('footer').innerHTML='<button data-help>'+I('circle-help')+'Как считается рейтинг</button><button data-feed>'+I('database')+'Источники и обновления</button>'
 function source(x){
@@ -33,6 +33,13 @@ function render(){
  $('h1').textContent=titles[page]
  $('#live').textContent='Проверка источников · '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
  painHeader();heading()
+ $('#labDesk').hidden=page<6
+ if(page>=6){
+  $('#tools').hidden=$('#hero').hidden=true
+  $('#grid').innerHTML=$('#chips').innerHTML=$('#heading').innerHTML=''
+  return showDesk()
+ }
+ $('#labDesk').innerHTML=''
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['Сетка','Список'][i])).join('')
  $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+esc(v)+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
@@ -73,7 +80,7 @@ $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'
 function setTheme(m){save('theme',m);theme(m);if(page===5)render()}
 function go(p){$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
 window.addEventListener('hashchange',()=>go(readRoute()))
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&e.target.tagName!=='INPUT'){e.preventDefault();$('#find input').focus()}})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();$('#find input').focus()}})
 $('#bell').onclick=()=>{
  let a=items.filter(x=>score(x)>=threshold).sort((a,b)=>(b.added||0)-(a.added||0))
  modal('Перспективные находки','<small>Рейтинг от '+threshold+' · новые отмечены точкой</small>'+a.map(x=>'<button class="notice" data-detail="'+items.indexOf(x)+'">'+rating(x)+(seen.includes(x.url)?'':' • ')+esc(x.name)+'</button>').join('')+(a.length?'':'<p>Пока нет идей с таким баллом.</p>'))
@@ -86,7 +93,7 @@ document.addEventListener('click',e=>{
  let b=e.target.closest('button,article');if(!b)return
  let d=b.dataset
  if(b.id&&b.id!=='stats'||b.matches('form button:not([type]),button[type=submit]'))return
- if(intelligenceAction(d))return
+ if(deskAction(d)||intelligenceAction(d))return
  if('close'in d)return dlg.close()
  if('detail'in d)return detail(+d.detail)
  if('plan'in d)return plan(items[d.plan])
@@ -126,6 +133,7 @@ async function sync(manual=false){
   data.items.push(...pd.groups);reports=pd.history;feedURLs=pd.channels;painOnline=true
  }catch{data.items.push(...items.filter(x=>x.evidence));painOnline=false}
  if(dlg.open)return
+ if(page>=6&&$('#labDesk').contains(document.activeElement))return
  items=data.items.concat(read('kept',[]).filter(x=>!data.items.some(y=>x.url===y.url))).map(x=>x.evidence?analyze(x):x);scan=data.scan;render();recordSignals();if(manual)notify('Лента загружена')
  }catch{$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
 }

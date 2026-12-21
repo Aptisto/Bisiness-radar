@@ -1,0 +1,68 @@
+#labDesk{margin-top:24px;overflow-wrap:anywhere}
+body:is([data-page="6"],[data-page="7"]) #heading{display:none}
+.deskBar,.deskBar>div,.labTitle,.labTabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.deskBar,.labTitle{justify-content:space-between}
+.labTitle{margin:24px 0 16px}.labTitle>.buttons{margin:0}.labTitle h2,.labBox h2{font-size:clamp(20px,2.4vw,27px);line-height:1.26;letter-spacing:-.04em}
+.deskBar>div{background:var(--shade);padding:4px;gap:0;border-radius:15px}
+.deskBar .btn{border:none;background:none;color:var(--dim)}
+[data-page="6"] .deskBar [data-desk="6"],[data-page="7"] .deskBar [data-desk="7"]{color:var(--accent);background:var(--card);box-shadow:0 2px 6px #0001}
+.labBox{padding:clamp(16px,2vw,26px);border:1px solid var(--line);border-radius:20px;min-width:0;background:var(--card)}
+.labBox h3{margin:18px 0 6px;font-size:17px;font-weight:650}
+.labBox p,.labFoot,#fusionHelp{margin:8px 0 14px;color:var(--dim);font-size:15px;line-height:1.65}
+.labBox small{display:block}.labBox small+h2{margin-top:8px}
+.labCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;margin-top:16px}
+.projectTile{display:block;text-align:left}.projectTile b{display:block;font-size:19px;margin:12px 0}.projectTile:hover{border-color:var(--accent)}
+.labBox progress{accent-color:var(--accent);width:100%;height:8px;margin:12px 0}
+.labBox progress::-webkit-progress-bar{border-radius:6px;background:var(--shade)}
+.labBox progress::-webkit-progress-value{border-radius:6px;background:var(--accent)}
+.labWelcome{display:grid;justify-items:center;text-align:center;padding:clamp(25px,6vw,80px) 20px;background:radial-gradient(ellipse at top,var(--tint),var(--card) 70%)}
+.labWelcome p{max-width:510px}.labWelcome span{display:grid;place-items:center;height:58px;width:58px;color:var(--accent);background:var(--card);border-radius:18px;margin-bottom:16px}
+.labWelcome span svg{width:26px;height:26px}.labWelcome .buttons{justify-content:center}
+.labWorkspace{display:grid;grid-template-columns:325px minmax(0,1fr);gap:20px;align-items:start}
+.labRail,.labEditor{min-width:0}
+.labTabs{display:grid;gap:6px;margin-bottom:16px}.labTabs button{border-radius:12px;text-align:left;justify-content:flex-start;padding:12px 14px;color:var(--dim)}
+.labTabs button.active,.labTabs button:hover{background:var(--tint);color:var(--accent)}
+.labBox .labHint,#fusionOutput>.labHint{padding:14px 16px;border-radius:12px;background:var(--shade);color:var(--dim);font-size:14px}
+.labNumbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.labNumbers div{background:var(--shade);padding:10px;border-radius:12px}.labNumbers b{font-size:18px;color:var(--accent)}
+.labNumbers small{font-size:12px}.labSource{border-top:1px solid var(--line);padding-top:12px}
+.labBox .notice{font-size:14px;line-height:1.35;gap:14px}
+.labBox .notice svg{flex-shrink:0}
+.labBox label:not(.task){display:grid;gap:6px;font-size:14px;font-weight:550;margin:16px 0;min-width:0;align-content:start}
+.labBox input:not([type=checkbox]),.labBox textarea,.labBox select{border:1px solid var(--line);border-radius:11px;width:100%;min-width:0;background-color:var(--shade);padding:11px 12px;color:var(--text);font:inherit;font-size:16px;font-weight:400;height:auto}
+.labBox select{padding-right:30px;text-overflow:ellipsis}
+.labBox textarea{resize:vertical;min-height:96px;line-height:1.48}
+.labBox input:focus,.labBox select:focus,.labBox textarea:focus{outline:2px solid var(--accent)}
+.labBox .machineFields label{margin:0}.labBox .machineFields{align-items:end}
+.experiment{border-top:1px solid var(--line);padding-bottom:18px;margin-top:20px;scroll-margin-top:80px}
+.experiment .tag{color:var(--accent);background:var(--tint)}.removeLab{color:var(--dim)}
+.fusionControls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.labBox .fusionControls label{flex:1 1 190px;margin:0}
+.fusionControls .btn{height:45px}#fusionHelp{margin:12px 0 0;font-size:14px}#fusionOutput>.labBox{margin-top:16px}
+.concept{display:flex;flex-direction:column}.concept h2{font-size:21px}.concept h3{margin:10px 0 3px}.concept p{margin:4px 0 10px}.concept .buttons{margin:auto 0 0;padding-top:14px}
+.concept details{margin:5px 0 10px}.concept .btn{padding:0 11px}.concept .violet{color:var(--violet)}
+#labPick button{width:100%;text-align:left;display:grid;justify-content:start;gap:5px;padding:14px 0;border-bottom:1px solid var(--line)}
+#inside form .liteToggle{display:flex;gap:9px;align-items:center;color:var(--dim);margin:10px 0}
+#inside form #lite{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+@media(max-width:900px){
+ .labWorkspace,.labRail{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+ .labRail{display:contents}.labTabs{display:flex;gap:5px;margin:0}.labTabs button{padding:9px 10px;font-size:13px;background:var(--shade)}
+ .labSide{order:3}.labTitle{margin:16px 0}.labTitle .btn{padding:0 12px}
+}
+@media(max-width:600px){
+ .daily .buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .daily .btn{font-size:12px;gap:5px}
+ .deskBar>div{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .deskBar .btn{padding:0 4px;font-size:13px;gap:6px}
+ .deskBar>button{display:none}.labTabs svg{display:none}
+ .labTitle .buttons{gap:6px}.labTitle .btn{padding:0 9px;font-size:13px}
+ .labNumbers b{font-size:16px}.fusionControls .btn{flex-grow:1}.labEditor p{font-size:14px}
+ .labBox .machineFields{grid-template-columns:1fr 1fr}
+}
+.labBox label:not(.task){justify-content:stretch;grid-template-columns:minmax(0,1fr)}
+.rivalRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;background:var(--shade);border-radius:16px;margin:12px 0}
+.rivalRow label:not(.task){margin:0}.rivalRow input:not([type=checkbox]){background:var(--card)}
+.rivalRow button{grid-column:2;justify-self:end;color:var(--dim)}.rivalRow a{font-size:14px}
+.matrix .btn{margin:12px 0}
+.labBox .buttons,.labTabs button,.labBox label,.labBox input,.labBox textarea{scroll-margin-bottom:125px}
+.concept .buttons{margin:12px 0}.concept h2{line-height:1.32}
+@media(max-width:600px){.rivalRow{grid-template-columns:minmax(0,1fr)}.rivalRow button{grid-column:auto}.concept .buttons{gap:6px}.concept .btn{padding:0 10px;font-size:12px}.labBox .machineFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
