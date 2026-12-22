@@ -34,7 +34,7 @@ test('international reviews retain the exact storefront and product',()=>{
 })
 test('dated startup launch, investor and crowdfunding adapters stay on public sources',()=>{
  const d=new Date().toISOString().slice(0,10)
- const beta=articles('betalist',`<feed><entry><link href="https://betalist.com/startups/example?utm_source=atom"/><title>Example</title><published>${d}</published></entry></feed>`)
+ const beta=articles('betalist',`<feed><entry><link href="https://betalist.com/startups/example?utm_source=atom&amp;utm_medium=feed"/><title>Example</title><published>${d}</published></entry></feed>`)
  assert.equal(beta[0].url,'https://betalist.com/startups/example')
  assert(!allowed('BetaList','https://feeds.feedburner.com/BetaList'))
  assert(!allowed('BetaList','https://betalist.com/some-profile'))

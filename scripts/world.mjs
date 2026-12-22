@@ -2,7 +2,7 @@ import catalog from '../src/world.json' with {type:'json'}
 import {canonical,allowed} from '../src/global.mjs'
 import {collect} from '../src/sources.mjs'
 import {pathToFileURL} from 'node:url'
-const clean=s=>s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#(\d{1,5});/g,(_,n)=>String.fromCodePoint(+n)).replace(/&quot;/g,'"').replace(/&lt;.*?&gt;/g,' ').replace(/\s+/g,' ').trim()
+const clean=s=>s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#(\d{1,5});/g,(_,n)=>String.fromCodePoint(+n)).replace(/&quot;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&lt;.*?&gt;/g,' ').replace(/\s+/g,' ').trim()
 // Keep only the public fields needed to identify and verify a launch.
 const getText=(block,tag)=>clean(block.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]||'')
 function publicLaunchRows(key,raw){
@@ -44,6 +44,7 @@ export function articles(key,raw){
  const [source]=catalog[key]
  return publicLaunchRows(key,raw).flatMap(([title,url,d,summary,signal])=>{
  const time=Date.parse(d?.replace(' EET',' +0200'))
+ if(typeof url==='string')url=url.replace(/&amp;/g,'&')
  if(!title||!allowed(source,url)||!Number.isFinite(time)||time>Date.now()+86400000)return []
  return [{source,title:clean(title).slice(0,320),url:canonical(url),date:new Date(time).toISOString().slice(0,10),original:clean(summary||title).slice(0,460),...(signal?{signal:clean(signal).slice(0,99)}:{})}]
  }).slice(0,35)
