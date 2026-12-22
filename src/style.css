@@ -1,5 +1,8 @@
 :root{color-scheme:dark;--bg:#090e15;--card:#111923;--shade:#18222f;--line:#253040;--text:#f2f6ff;--dim:#a5b1c2;--muted:#93a3b8;--accent:#56edc8;--tint:#123834;--violet:#c3a2ff;--banner:#0c1a23;--bar:#121b26ee;--shadow:0 12px 40px #0005}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f7fa;--card:#fff;--shade:#eef2f6;--line:#dce3eb;--text:#101f31;--dim:#506174;--muted:#637286;--accent:#007963;--tint:#d7f6ec;--violet:#7043be;--banner:#e1f6f3;--bar:#ffffffef;--shadow:0 12px 36px #19314d22}
+/* Disable double-tap zoom even inside independently scrollable dialogs and cards.
+   Preserve normal scrolling, tapping and intentional two-finger accessibility zoom. */
+:root,*{touch-action:manipulation}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,Arial,sans-serif;letter-spacing:-.02em;padding-bottom:calc(120px + env(safe-area-inset-bottom));transition:background .22s;color-scheme:inherit}
 body:has(dialog[open]){overflow:hidden}
