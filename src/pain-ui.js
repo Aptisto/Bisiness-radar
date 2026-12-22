@@ -15,6 +15,7 @@ function painHeader(){
 function inFeed(x){
  if(page===1&&!fav.includes(x.url))return false
  if(page===1||page===4)return !segment||(segment===2)===!!x.evidence
+ if(page===0)return !x.evidence&&(ideaCollection!=='today'||todayIdea(x))
  if(page!==3)return !x.evidence
  return !!x.evidence&&[true,digest().some(t=>t.id===x.id),x.paid>0,x.sources>1,false][painMode]
 }

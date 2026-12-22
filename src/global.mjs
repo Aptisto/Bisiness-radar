@@ -14,7 +14,9 @@ export function canonical(raw){
 }
 export function allowed(source,raw){
  try{
- const u=new URL(raw),domain=new URL(outlets[source]).hostname.replace(/^www\./,'')
- return u.protocol==='https:'&&u.hostname.replace(/^www\./,'')===domain&&!u.username&&!u.password&&!u.port&&u.pathname.length>1
+ const u=new URL(raw),domain=({'BetaList':'betalist.com','Launch Llama':'tools.launchllama.co'}[source]||new URL(outlets[source]).hostname).replace(/^www\./,'')
+ return u.protocol==='https:'&&u.hostname.replace(/^www\./,'')===domain&&!u.username&&!u.password&&!u.port&&u.pathname.length>1&&
+   (!['BetaList','Product Radar','SEC Form C','Nick Launches','Launch Llama','ScrollLaunch','StartupBase'].includes(source)||
+    {'BetaList':/^\/startups\/[^/]+\/?$/,'Product Radar':/^\/product\/[^/]+\/?$/,'SEC Form C':/^\/Archives\/edgar\/data\/\d+\/\d+\/[0-9-]+-index\.htm$/,'Nick Launches':/^\/products\/[^/]+\/?$/,'Launch Llama':/^\/products\/[^/]+\/?$/,'ScrollLaunch':/^\/products\/[^/]+\/?$/,'StartupBase':/^\/blog\/[^/]+\/?$/}[source].test(u.pathname))
  }catch{return false}
 }

@@ -25,6 +25,16 @@ function compare(){
 }
 function matches(x,k,v){return k==='cost'?dollars(x.cost)<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
 const labels={country:'Страна / витрина',region:'Регион',category:'Отрасль',cost:'Бюджет до',weeks:'Срок до, нед.',competition:'Конкуренция',solo:'Самостоятельно с ИИ',score:'Рейтинг от',source:'Источник'}
+let ideaCollection='all'
+const moscowDay=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))
+const todayIdea=x=>!x.evidence&&Number.isFinite(x.added)&&x.added>0&&moscowDay(x.added)===moscowDay(Date.now())
+function ideaCollections(){
+ const el=$('#ideaCollections');el.hidden=![0,4].includes(page)
+ if(el.hidden)return
+ const all=items.filter(x=>!x.evidence),fresh=all.filter(todayIdea).length
+ const state=page===0?ideaCollection:''
+ el.innerHTML='<button data-idea-collection="today" aria-pressed="'+(state==='today')+'"><span>'+I('sparkles')+'Новые сегодня</span><strong>'+fresh+'</strong></button><button data-idea-collection="all" aria-pressed="'+(state==='all')+'"><span>'+I('layers')+'Все идеи</span><strong>'+all.length+'</strong></button>'
+}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
  if(pendingFeed&&!dlg.open){
@@ -44,7 +54,7 @@ function render(){
  $('#bell').classList.toggle('new',marketAlerts()||items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='Проверка источников · '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
- painHeader();heading()
+ painHeader();heading();ideaCollections()
  $('#labDesk').hidden=page<6
  if(page>=6){
   $('#tools').hidden=$('#hero').hidden=true
@@ -55,7 +65,7 @@ function render(){
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['Сетка','Список'][i])).join('')
  $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+(k==='cost'?cashText(+v):esc(v))+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
- a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
+ a.sort([(x,y)=>score(y)-score(x),(x,y)=>(y.added||0)-(x.added||0)||y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
  if(page===5){$('#grid').innerHTML=settings();return}
  if(page===4&&!q&&!segment&&!Object.keys(filters).length&&!$('#sort select').selectedIndex){
  const best=a.filter(x=>!x.evidence).slice(0,2),pain=a.find(x=>x.evidence&&!x.stale)
@@ -63,7 +73,7 @@ function render(){
  best.sort((a,b)=>score(b)-score(a))
  a=[...best,...a.filter(x=>!best.includes(x))].slice(0,9)
  }
- $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===1&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" data-page="'+(page===1&&!fav.length?0:page)+'">Показать все</button></div></div>'
+ $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===0&&ideaCollection==='today'&&!items.some(todayIdea)?'Сегодня новых проверенных идей пока нет. Все прежние идеи сохранены.':page===1&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" '+(page===0&&ideaCollection==='today'?'data-idea-collection="all"':'data-page="'+(page===1&&!fav.length?0:page)+'"')+'>Показать все</button></div></div>'
 }
 const dlg=$('dialog')
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','Закрыть')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -115,6 +125,7 @@ document.addEventListener('click',e=>{
  if('help'in d)return modal('Как считается рейтинг',priced(guide)+'<h3>Pain Radar</h3>'+priced(methodology))
  if('coverage'in d)return coverage()
  if('color'in d)return setTheme(d.color)
+ if('ideaCollection'in d){ideaCollection=d.ideaCollection==='today'?'today':'all';go(0);return}
  if('segment'in d){segment=+d.segment;filters={};render();return}
  if('feed'in d)return modal('Источники и обновления','<p>'+esc(scan?stamp(scan.time):'Нет отчёта')+'</p>'+Object.entries(scan?.status||{}).map(([k,v])=>'<p>'+esc(k)+' — '+esc(v)+'</p>').join('')+'<small>Дата карточки — публикация или создание репозитория. При сбое показывается предыдущая подборка.</small><div class="buttons"><button class="btn" data-reload>Обновить ленту</button></div>')
  if('reload'in d){dlg.close();return sync(true)}

@@ -78,3 +78,9 @@ dialog .facts div{min-width:0;flex:1}
 .updateBanner{border-color:var(--accent);background:var(--tint)}
 .updateActions{display:flex;gap:8px;flex-shrink:0}
 @media(max-width:480px){.updateBanner{align-items:flex-start;flex-direction:column}.updateActions{width:100%}.updateActions button{flex:1}.refreshRow{padding:10px;gap:8px}.refreshRow button{font-size:12px;padding:8px}}
+
+.ideaCollections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ideaCollections button{min-width:0;min-height:56px;display:flex;justify-content:space-between;text-align:left;gap:7px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ideaCollections button span{display:flex;align-items:center;gap:7px;min-width:0}.ideaCollections button strong{color:var(--accent);font-size:21px}
+.ideaCollections button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+@media(max-width:480px){.ideaCollections button{padding:10px;font-size:12px}.ideaCollections button svg{width:15px;height:15px}.ideaCollections button strong{font-size:18px}}

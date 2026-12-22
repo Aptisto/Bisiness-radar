@@ -29,3 +29,23 @@ test('Pain Radar deep link, filters, references, saved plan, compare and history
   assert.equal(count('.painCard'),4);click('[data-pick="4"]');assert($('.panel'));click('[data-page="0"]');assert.equal(count('article'),24)
  }finally{dom.window.close()}
 })
+test('fresh ideas tab uses Moscow import date and leaves archive and saved items available',async()=>{
+ const snapshot=JSON.parse(readFileSync('feed.json','utf8')), now=Date.now()
+ const previous={...snapshot.data.items[0],url:'https://example.org/older',name:'Прежняя проверенная идея',added:now-86400000}
+ const fresh={...snapshot.data.items[1],url:'https://example.org/today',name:'Новая проверенная идея',added:now}
+ const data={items:[previous,fresh],scan:{time:now,status:{}}}
+ const dom=new JSDOM(readFileSync('preview/index.html','utf8'),{url:'https://example.org/#business',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};w.ResizeObserver=class{observe(){}};w.scrollTo=()=>{};w.fetch=async u=>({ok:true,headers:{get:()=>null},json:async()=>String(u).includes('/api/data')?data:String(u).includes('/api/pain')?snapshot.pain:JSON.parse(readFileSync('market.json','utf8'))})}})
+ const $=q=>dom.window.document.querySelector(q), count=()=>dom.window.document.querySelectorAll('article').length
+ try{
+  await new Promise(r=>setTimeout(r,50))
+  assert.equal(count(),2)
+  $('[data-idea-collection="today"]').click()
+  assert.equal(count(),1);assert.match($('article').textContent,/Новая проверенная идея/)
+  $('.save').click()
+  $('[data-idea-collection="all"]').click()
+  assert.equal(count(),2)
+  $('[data-page="1"]').click()
+  assert.equal(count(),1);assert.match($('article').textContent,/Новая проверенная идея/)
+  assert.match($('#appVersion').textContent,/2.1.0/)
+ }finally{dom.window.close()}
+})

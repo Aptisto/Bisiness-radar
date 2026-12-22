@@ -13,10 +13,29 @@ export function parse(source,t){
  if(source==='DEV')return j.map(x=>row(x.url,x.title,x.description,x.published_at,x.positive_reactions_count+' реакц.'))
  return j.data.children.map(({data:x})=>row('https://www.reddit.com'+x.permalink,x.title,x.selftext.slice(0,300)||x.title,x.created_utc*1000,x.score+' балл.'))
 }
+// Official HN API fallback for an unavailable search index; bounded reads, no user profiles.
+export async function hnFallback(fetcher=fetch){
+ const get=async path=>{
+  const r=await fetcher('https://hacker-news.firebaseio.com/v0/'+path+'.json',{signal:AbortSignal.timeout(9000)})
+  if(!r.ok)throw Error('HTTP '+r.status)
+  return r.json()
+ }
+ const ids=await get('showstories')
+ if(!Array.isArray(ids))throw Error('Нет списка Show HN')
+ const rows=[]
+ for(let i=0;i<Math.min(ids.length,30);i+=5){
+  const found=await Promise.all(ids.slice(i,i+5).filter(Number.isInteger).map(id=>get('item/'+id).catch(()=>null)))
+  for(const x of found)if(x?.type==='story'&&!x.dead&&!x.deleted&&typeof x.title==='string'&&Number.isFinite(x.time))rows.push({source:'Hacker News',url:'https://news.ycombinator.com/item?id='+x.id,title:x.title.replace(/^Show HN: /,''),original:x.title,date:new Date(x.time*1000).toISOString().slice(0,10),signal:(x.score||0)+' балл. · '+(x.descendants||0)+' коммент.'})
+ }
+ if(ids.length&&!rows.length)throw Error('Нет доступных запусков Show HN')
+ return rows.slice(0,25)
+}
 export async function collect(){
  return Object.fromEntries(await Promise.all(Object.entries(feeds).map(async ([name,url])=>{
  try{let r=await fetch(url,{headers:{'User-Agent':'BusinessRadar/1.0 (personal discovery)'},signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error('HTTP '+r.status)
- return [name,parse(name,await r.text()).slice(0,25)]}catch(e){return [name,{error:String(e.message).slice(0,70)}]}
+ const rows=parse(name,await r.text()).slice(0,25)
+ if(name==='Hacker News'&&!rows.length)return [name,await hnFallback()]
+ return [name,rows]}catch(e){if(name==='Hacker News')try{return [name,await hnFallback()]}catch{};return [name,{error:String(e.message).slice(0,70)}]}
  })))
 }
