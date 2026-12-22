@@ -577,6 +577,34 @@ var world_default = {
   pew: [
     "Pew Research Center",
     "https://www.pewresearch.org/feed/"
+  ],
+  betalist: [
+    "BetaList",
+    "https://feeds.feedburner.com/BetaList"
+  ],
+  productradar: [
+    "Product Radar",
+    "https://productradar.ru/"
+  ],
+  sec: [
+    "SEC Form C",
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=C&company=&dateb=&owner=include&count=100&output=atom"
+  ],
+  nick: [
+    "Nick Launches",
+    "https://nicklaunches.com/api/v1/products?limit=30"
+  ],
+  llama: [
+    "Launch Llama",
+    "https://kxdushqmihjyuddcwkpw.supabase.co/functions/v1/api-v1/products?limit=35&period=week"
+  ],
+  scroll: [
+    "ScrollLaunch",
+    "https://www.scrolllaunch.com/launches/rss.xml"
+  ],
+  startupbase: [
+    "StartupBase",
+    "https://startupbase.io/rss.xml"
   ]
 };
 
@@ -605,8 +633,8 @@ function canonical(raw) {
 }
 function allowed(source, raw) {
   try {
-    const u = new URL(raw), domain = new URL(outlets[source]).hostname.replace(/^www\./, "");
-    return u.protocol === "https:" && u.hostname.replace(/^www\./, "") === domain && !u.username && !u.password && !u.port && u.pathname.length > 1;
+    const u = new URL(raw), domain = ({ "BetaList": "betalist.com", "Launch Llama": "tools.launchllama.co" }[source] || new URL(outlets[source]).hostname).replace(/^www\./, "");
+    return u.protocol === "https:" && u.hostname.replace(/^www\./, "") === domain && !u.username && !u.password && !u.port && u.pathname.length > 1 && (!["BetaList", "Product Radar", "SEC Form C", "Nick Launches", "Launch Llama", "ScrollLaunch", "StartupBase"].includes(source) || { "BetaList": /^\/startups\/[^/]+\/?$/, "Product Radar": /^\/product\/[^/]+\/?$/, "SEC Form C": /^\/Archives\/edgar\/data\/\d+\/\d+\/[0-9-]+-index\.htm$/, "Nick Launches": /^\/products\/[^/]+\/?$/, "Launch Llama": /^\/products\/[^/]+\/?$/, "ScrollLaunch": /^\/products\/[^/]+\/?$/, "StartupBase": /^\/blog\/[^/]+\/?$/ }[source].test(u.pathname));
   } catch {
     return false;
   }
@@ -831,13 +859,36 @@ function parse(source, t) {
   if (source === "DEV") return j.map((x) => row(x.url, x.title, x.description, x.published_at, x.positive_reactions_count + " \u0440\u0435\u0430\u043A\u0446."));
   return j.data.children.map(({ data: x }) => row("https://www.reddit.com" + x.permalink, x.title, x.selftext.slice(0, 300) || x.title, x.created_utc * 1e3, x.score + " \u0431\u0430\u043B\u043B."));
 }
+async function hnFallback(fetcher = fetch) {
+  const get2 = async (path) => {
+    const r = await fetcher("https://hacker-news.firebaseio.com/v0/" + path + ".json", { signal: AbortSignal.timeout(9e3) });
+    if (!r.ok) throw Error("HTTP " + r.status);
+    return r.json();
+  };
+  const ids = await get2("showstories");
+  if (!Array.isArray(ids)) throw Error("\u041D\u0435\u0442 \u0441\u043F\u0438\u0441\u043A\u0430 Show HN");
+  const rows = [];
+  for (let i = 0; i < Math.min(ids.length, 30); i += 5) {
+    const found = await Promise.all(ids.slice(i, i + 5).filter(Number.isInteger).map((id) => get2("item/" + id).catch(() => null)));
+    for (const x of found) if (x?.type === "story" && !x.dead && !x.deleted && typeof x.title === "string" && Number.isFinite(x.time)) rows.push({ source: "Hacker News", url: "https://news.ycombinator.com/item?id=" + x.id, title: x.title.replace(/^Show HN: /, ""), original: x.title, date: new Date(x.time * 1e3).toISOString().slice(0, 10), signal: (x.score || 0) + " \u0431\u0430\u043B\u043B. \xB7 " + (x.descendants || 0) + " \u043A\u043E\u043C\u043C\u0435\u043D\u0442." });
+  }
+  if (ids.length && !rows.length) throw Error("\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0437\u0430\u043F\u0443\u0441\u043A\u043E\u0432 Show HN");
+  return rows.slice(0, 25);
+}
 async function collect() {
   return Object.fromEntries(await Promise.all(Object.entries(feeds).map(async ([name, url]) => {
     try {
       let r = await fetch(url, { headers: { "User-Agent": "BusinessRadar/1.0 (personal discovery)" }, signal: AbortSignal.timeout(9e3) });
       if (!r.ok) throw Error("HTTP " + r.status);
-      return [name, parse(name, await r.text()).slice(0, 25)];
+      const rows = parse(name, await r.text()).slice(0, 25);
+      if (name === "Hacker News" && !rows.length) return [name, await hnFallback()];
+      return [name, rows];
     } catch (e) {
+      if (name === "Hacker News") try {
+        return [name, await hnFallback()];
+      } catch {
+      }
+      ;
       return [name, { error: String(e.message).slice(0, 70) }];
     }
   })));
@@ -1528,7 +1579,7 @@ var worker_default = { async fetch(req, env) {
   if (path === "/api/pain" || path.startsWith("/api/pain/")) return painApi(req, db, path);
   if (path === "/api/candidates") return json(await collect());
   if (path === "/api/data") {
-    let { results } = await db.prepare("SELECT * FROM records WHERE id NOT GLOB 'pain/*' ORDER BY created DESC LIMIT 500").all();
+    let { results } = await db.prepare("SELECT * FROM records WHERE id NOT GLOB 'pain/*' ORDER BY created DESC").all();
     return json({ items: [...results.filter((x) => x.id !== "scan").map((r) => ({ ...JSON.parse(r.body), added: r.created })), ...seed], scan: JSON.parse(results.find((x) => x.id === "scan")?.body || "null") });
   }
   if (path === "/api/import" && req.method === "POST" && req.headers.get("x-radar-import") === "1" && !req.headers.get("origin") && !req.headers.get("oai-authenticated-user-id")) {
@@ -1662,6 +1713,12 @@ dialog .facts div{min-width:0;flex:1}
 .updateBanner{border-color:var(--accent);background:var(--tint)}
 .updateActions{display:flex;gap:8px;flex-shrink:0}
 @media(max-width:480px){.updateBanner{align-items:flex-start;flex-direction:column}.updateActions{width:100%}.updateActions button{flex:1}.refreshRow{padding:10px;gap:8px}.refreshRow button{font-size:12px;padding:8px}}
+
+.ideaCollections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ideaCollections button{min-width:0;min-height:56px;display:flex;justify-content:space-between;text-align:left;gap:7px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ideaCollections button span{display:flex;align-items:center;gap:7px;min-width:0}.ideaCollections button strong{color:var(--accent);font-size:21px}
+.ideaCollections button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+@media(max-width:480px){.ideaCollections button{padding:10px;font-size:12px}.ideaCollections button svg{width:15px;height:15px}.ideaCollections button strong{font-size:18px}}
 .daily{margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--tint),var(--card) 60%));border:1px solid var(--line);border-radius:20px}
 .daily h2{margin:2px 0 0;font-size:21px;letter-spacing:-.04em}
 .daily .buttons{margin:0}.daily>.row{flex-wrap:wrap}
@@ -1878,6 +1935,7 @@ body:is([data-page="8"],[data-page="9"]) #heading{display:none}
  <div><strong>\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</strong><small>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u043F\u0440\u043E\u0435\u043A\u0442\u044B \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.</small></div>
  <div class="updateActions"><button id="updateApp" type="button" class="btn primary">\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C</button><button id="laterApp" type="button" class="btn">\u041F\u043E\u0437\u0436\u0435</button></div>
 </section>
+<section id="ideaCollections" class="ideaCollections" hidden aria-label="\u041F\u043E\u0434\u0431\u043E\u0440\u043A\u0438 \u0431\u0438\u0437\u043D\u0435\u0441-\u0438\u0434\u0435\u0439"></section>
 <div id="labDesk" hidden></div><div id="brief"></div><div id="heading" class="row"></div>
 <div class="row" id="tools"><div id="segments"></div><div class="space"></div><button id="filter"></button><label id="sort"></label><div id="modes" class="row"></div></div>
 <div id="painBar"></div><div id="context"></div>
@@ -2570,7 +2628,7 @@ function coverage(){
 }
 function settings(){
  const dark=document.documentElement.dataset.theme==='dark'
- return '<section class="panel prefs"><h2>\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439</button><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'\u0421\u0432\u0435\u0442\u043B\u0430\u044F':'\u0422\u0451\u043C\u043D\u0430\u044F')+'</button>').join('')+'</div><h2>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><label>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442 '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>\u041F\u043E\u0440\u043E\u0433 \u0434\u043B\u044F \u043A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A\u0430 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435. \u0423\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u043E\u0431\u0437\u043E\u0440 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D \u043D\u0430 09:00 \u043F\u043E \u041C\u043E\u0441\u043A\u0432\u0435.</p><button class="btn primary" data-pref>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></section><section class="panel prefs"><h2>\u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h2><p>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0438 \u043F\u043B\u0430\u043D\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p><button class="notice" data-coverage>'+I('earth')+'\u0413\u0435\u043E\u0433\u0440\u0430\u0444\u0438\u044F \u0438 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438</button><button class="notice" data-reload>'+I('refresh-cw')+'\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F</button><button class="notice" data-help>'+I('circle-help')+'\u041C\u0435\u0442\u043E\u0434\u0438\u043A\u0430 \u043E\u0446\u0435\u043D\u043A\u0438</button><small>Business Radar \xB7 2.0.1</small></section>'+currencyPanel()+portfolioPanel+installSection()
+ return '<section class="panel prefs"><h2>\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F</h2><div class="buttons">'+aiButtons+labEntry+marketTabs+'</div><button class="notice" data-library>\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439</button><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435</h2><div class="choice">'+['dark','light'].map((m,i)=>'<button data-color="'+m+'" class="'+(dark===!i?'active':'')+'">'+I(i?'sun':'moon')+(i?'\u0421\u0432\u0435\u0442\u043B\u0430\u044F':'\u0422\u0451\u043C\u043D\u0430\u044F')+'</button>').join('')+'</div><h2>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><label>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442 '+options('threshold',[70,75,80,85,90,95],threshold)+'</label><p>\u041F\u043E\u0440\u043E\u0433 \u0434\u043B\u044F \u043A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A\u0430 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435. \u0423\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u043E\u0431\u0437\u043E\u0440 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D \u043D\u0430 09:00 \u043F\u043E \u041C\u043E\u0441\u043A\u0432\u0435.</p><button class="btn primary" data-pref>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></section><section class="panel prefs"><h2>\u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h2><p>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0438 \u043F\u043B\u0430\u043D\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p><button class="notice" data-coverage>'+I('earth')+'\u0413\u0435\u043E\u0433\u0440\u0430\u0444\u0438\u044F \u0438 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438</button><button class="notice" data-reload>'+I('refresh-cw')+'\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F</button><button class="notice" data-help>'+I('circle-help')+'\u041C\u0435\u0442\u043E\u0434\u0438\u043A\u0430 \u043E\u0446\u0435\u043D\u043A\u0438</button><small>Business Radar \xB7 '+esc(appVersion)+'</small></section>'+currencyPanel()+portfolioPanel+installSection()
 }
 function heading(){
  const home=page===4
@@ -2633,6 +2691,7 @@ function painHeader(){
 function inFeed(x){
  if(page===1&&!fav.includes(x.url))return false
  if(page===1||page===4)return !segment||(segment===2)===!!x.evidence
+ if(page===0)return !x.evidence&&(ideaCollection!=='today'||todayIdea(x))
  if(page!==3)return !x.evidence
  return !!x.evidence&&[true,digest().some(t=>t.id===x.id),x.paid>0,x.sources>1,false][painMode]
 }
@@ -2700,7 +2759,7 @@ function draw(){
 }
 
 const pagesBuild=false
-const appVersion='2.0.2'
+const appVersion='2.1.0'
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
 const titles=['Business Radar','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435','Pain Radar','\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
@@ -4060,6 +4119,16 @@ function compare(){
 }
 function matches(x,k,v){return k==='cost'?dollars(x.cost)<=+v:k==='weeks'?x.weeks<=+v:k==='score'?score(x)>=+v:locationFields(x)[k]?.includes(v)}
 const labels={country:'\u0421\u0442\u0440\u0430\u043D\u0430 / \u0432\u0438\u0442\u0440\u0438\u043D\u0430',region:'\u0420\u0435\u0433\u0438\u043E\u043D',category:'\u041E\u0442\u0440\u0430\u0441\u043B\u044C',cost:'\u0411\u044E\u0434\u0436\u0435\u0442 \u0434\u043E',weeks:'\u0421\u0440\u043E\u043A \u0434\u043E, \u043D\u0435\u0434.',competition:'\u041A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0446\u0438\u044F',solo:'\u0421\u0430\u043C\u043E\u0441\u0442\u043E\u044F\u0442\u0435\u043B\u044C\u043D\u043E \u0441 \u0418\u0418',score:'\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442',source:'\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A'}
+let ideaCollection='all'
+const moscowDay=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))
+const todayIdea=x=>!x.evidence&&Number.isFinite(x.added)&&x.added>0&&moscowDay(x.added)===moscowDay(Date.now())
+function ideaCollections(){
+ const el=$('#ideaCollections');el.hidden=![0,4].includes(page)
+ if(el.hidden)return
+ const all=items.filter(x=>!x.evidence),fresh=all.filter(todayIdea).length
+ const state=page===0?ideaCollection:''
+ el.innerHTML='<button data-idea-collection="today" aria-pressed="'+(state==='today')+'"><span>'+I('sparkles')+'\u041D\u043E\u0432\u044B\u0435 \u0441\u0435\u0433\u043E\u0434\u043D\u044F</span><strong>'+fresh+'</strong></button><button data-idea-collection="all" aria-pressed="'+(state==='all')+'"><span>'+I('layers')+'\u0412\u0441\u0435 \u0438\u0434\u0435\u0438</span><strong>'+all.length+'</strong></button>'
+}
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
  if(pendingFeed&&!dlg.open){
@@ -4079,7 +4148,7 @@ function render(){
  $('#bell').classList.toggle('new',marketAlerts()||items.some(x=>score(x)>=threshold&&!seen.includes(x.url)))
  $('h1').textContent=titles[page]
  $('#live').textContent='\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u043E\u0432 \xB7 '+new Date(scan?.time||'2026-12-20T16:37Z').toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
- painHeader();heading()
+ painHeader();heading();ideaCollections()
  $('#labDesk').hidden=page<6
  if(page>=6){
   $('#tools').hidden=$('#hero').hidden=true
@@ -4090,7 +4159,7 @@ function render(){
  $('#modes').innerHTML=['layout-grid','list'].map((k,i)=>btn(k,'mode',i,i===mode?'active':'',['\u0421\u0435\u0442\u043A\u0430','\u0421\u043F\u0438\u0441\u043E\u043A'][i])).join('')
  $('#chips').innerHTML=Object.entries(filters).map(([k,v])=>'<button class="tag" data-drop="'+k+'">'+visibleLabels()[k]+' '+(k==='cost'?cashText(+v):esc(v))+I('x')+'</button>').join('')
  let q=$('#find input').value.trim().toLowerCase(),a=items.filter(x=>inFeed(x)&&Object.entries(filters).every(([k,v])=>matches(x,k,v))&&(JSON.stringify(x)+JSON.stringify(locationFields(x))).toLowerCase().includes(q))
- a.sort([(x,y)=>score(y)-score(x),(x,y)=>y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
+ a.sort([(x,y)=>score(y)-score(x),(x,y)=>(y.added||0)-(x.added||0)||y.date.localeCompare(x.date),(x,y)=>x.cost-y.cost,(x,y)=>x.weeks-y.weeks,byFit][$('#sort select').selectedIndex])
  if(page===5){$('#grid').innerHTML=settings();return}
  if(page===4&&!q&&!segment&&!Object.keys(filters).length&&!$('#sort select').selectedIndex){
  const best=a.filter(x=>!x.evidence).slice(0,2),pain=a.find(x=>x.evidence&&!x.stale)
@@ -4098,7 +4167,7 @@ function render(){
  best.sort((a,b)=>score(b)-score(a))
  a=[...best,...a.filter(x=>!best.includes(x))].slice(0,9)
  }
- $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===1&&!fav.length?'\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0438\u0434\u0435\u044E \u0437\u043D\u0430\u0447\u043A\u043E\u043C \u0437\u0430\u043A\u043B\u0430\u0434\u043A\u0438.':'\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.')+'<div class="buttons"><button class="btn" data-page="'+(page===1&&!fav.length?0:page)+'">\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0435</button></div></div>'
+ $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===0&&ideaCollection==='today'&&!items.some(todayIdea)?'\u0421\u0435\u0433\u043E\u0434\u043D\u044F \u043D\u043E\u0432\u044B\u0445 \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u044B\u0445 \u0438\u0434\u0435\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442. \u0412\u0441\u0435 \u043F\u0440\u0435\u0436\u043D\u0438\u0435 \u0438\u0434\u0435\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B.':page===1&&!fav.length?'\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0438\u0434\u0435\u044E \u0437\u043D\u0430\u0447\u043A\u043E\u043C \u0437\u0430\u043A\u043B\u0430\u0434\u043A\u0438.':'\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.')+'<div class="buttons"><button class="btn" '+(page===0&&ideaCollection==='today'?'data-idea-collection="all"':'data-page="'+(page===1&&!fav.length?0:page)+'"')+'>\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0435</button></div></div>'
 }
 const dlg=$('dialog')
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','\u0417\u0430\u043A\u0440\u044B\u0442\u044C')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -4150,6 +4219,7 @@ document.addEventListener('click',e=>{
  if('help'in d)return modal('\u041A\u0430\u043A \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u0440\u0435\u0439\u0442\u0438\u043D\u0433',priced(guide)+'<h3>Pain Radar</h3>'+priced(methodology))
  if('coverage'in d)return coverage()
  if('color'in d)return setTheme(d.color)
+ if('ideaCollection'in d){ideaCollection=d.ideaCollection==='today'?'today':'all';go(0);return}
  if('segment'in d){segment=+d.segment;filters={};render();return}
  if('feed'in d)return modal('\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0438 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F','<p>'+esc(scan?stamp(scan.time):'\u041D\u0435\u0442 \u043E\u0442\u0447\u0451\u0442\u0430')+'</p>'+Object.entries(scan?.status||{}).map(([k,v])=>'<p>'+esc(k)+' \u2014 '+esc(v)+'</p>').join('')+'<small>\u0414\u0430\u0442\u0430 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u2014 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044F \u0438\u043B\u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u0435 \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F. \u041F\u0440\u0438 \u0441\u0431\u043E\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0430\u044F \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u0430.</small><div class="buttons"><button class="btn" data-reload>\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u043B\u0435\u043D\u0442\u0443</button></div>')
  if('reload'in d){dlg.close();return sync(true)}

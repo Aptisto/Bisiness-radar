@@ -1,6 +1,6 @@
 // Network first. Only the public application files enter this cache.
 // Never intercept other projects, model weights, user history or remote URLs.
-const version='br-pages-30af2bfb4678c0dc'
+const version='br-pages-bd2390734b96d7f4'
 const base=self.registration.scope
 const home=new URL(base)
 const files=["./","manifest.webmanifest","release.json","feed.json","market.json","analyst.js","analyst.wasm","icons/d2d0fc585c2358af/favicon.ico","icons/d2d0fc585c2358af/icon-16.png","icons/d2d0fc585c2358af/icon-32.png","icons/d2d0fc585c2358af/icon-48.png","icons/d2d0fc585c2358af/icon-72.png","icons/d2d0fc585c2358af/icon-76.png","icons/d2d0fc585c2358af/icon-96.png","icons/d2d0fc585c2358af/icon-120.png","icons/d2d0fc585c2358af/icon-144.png","icons/d2d0fc585c2358af/icon-152.png","icons/d2d0fc585c2358af/icon-167.png","icons/d2d0fc585c2358af/icon-180.png","icons/d2d0fc585c2358af/icon-192.png","icons/d2d0fc585c2358af/icon-256.png","icons/d2d0fc585c2358af/icon-384.png","icons/d2d0fc585c2358af/icon-512.png","icons/d2d0fc585c2358af/maskable-192.png","icons/d2d0fc585c2358af/maskable-512.png","apple-touch-icon-76x76.png","apple-touch-icon-120x120.png","apple-touch-icon-152x152.png","apple-touch-icon-167x167.png","apple-touch-icon-180x180.png","apple-touch-icon.png","apple-touch-icon-precomposed.png","favicon.ico"].map(f=>new URL(f,base).href)

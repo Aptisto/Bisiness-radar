@@ -106,5 +106,33 @@
   "pew": [
     "Pew Research Center",
     "https://www.pewresearch.org/feed/"
+  ],
+  "betalist": [
+    "BetaList",
+    "https://feeds.feedburner.com/BetaList"
+  ],
+  "productradar": [
+    "Product Radar",
+    "https://productradar.ru/"
+  ],
+  "sec": [
+    "SEC Form C",
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=C&company=&dateb=&owner=include&count=100&output=atom"
+  ],
+  "nick": [
+    "Nick Launches",
+    "https://nicklaunches.com/api/v1/products?limit=30"
+  ],
+  "llama": [
+    "Launch Llama",
+    "https://kxdushqmihjyuddcwkpw.supabase.co/functions/v1/api-v1/products?limit=35&period=week"
+  ],
+  "scroll": [
+    "ScrollLaunch",
+    "https://www.scrolllaunch.com/launches/rss.xml"
+  ],
+  "startupbase": [
+    "StartupBase",
+    "https://startupbase.io/rss.xml"
   ]
 }
