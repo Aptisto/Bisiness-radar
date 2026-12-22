@@ -12,7 +12,7 @@ async function loadPortfolio(file){
  try{
   if(file.size>10000000)throw Error()
   const data=portfolioData(await file.text())
-  if(!confirm('Заменить личные данные на этом устройстве? В архиве проектов — '+data.projects.length+', исследований — '+data.research.length+', наблюдений — '+data.watching.length+'. Перед заменой будет скачана текущая копия.'))return
+  if(!await confirmAction('Восстановить личный архив?','Личные данные на этом устройстве будут заменены. В архиве проектов — '+data.projects.length+', исследований — '+data.research.length+', наблюдений — '+data.watching.length+'. Перед заменой будет скачана текущая копия.','Заменить'))return
   downloadPortfolio()
   restorePortfolio(localStorage,data)
   location.reload()
@@ -255,7 +255,9 @@ function marketAction(d){
  else if('editWatch'in d)watchForm(w,true)
  else if('observe'in d)recordObservation(w)
  else if('deleteWatch'in d){
-  if(confirm('Удалить наблюдение и личные записи по этой теме?')&&storeWatches(watching.filter(a=>a!==w))){selectedWatch=0;eventFilter='Все';render()}
+  if(w)confirmAction('Удалить наблюдение?','Личные записи по этой теме также будут удалены.').then(yes=>{
+   if(yes&&watching.includes(w)&&storeWatches(watching.filter(a=>a!==w))){selectedWatch=0;eventFilter='Все';render()}
+  })
  }
  else if('markWatch'in d){
   if(storeWatches(watching.map(v=>v===w?{...v,seen:unique([...v.seen,...watchEvents(v).map(e=>e.key)])}:v))){eventFilter='Все';render()}

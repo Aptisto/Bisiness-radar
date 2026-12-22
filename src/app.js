@@ -37,7 +37,7 @@ function ideaCollections(){
 }
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
- if(pendingFeed&&!dlg.open){
+ if(pendingFeed&&!dlg.open&&!confirmationDialog){
   const {data,pain}=pendingFeed
   pendingFeed=null;applyQuote(marketData?.fx)
   painOnline=!!pain
@@ -76,6 +76,40 @@ function render(){
  $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===0&&ideaCollection==='today'&&!items.some(todayIdea)?'Сегодня новых проверенных идей пока нет. Все прежние идеи сохранены.':page===1&&!fav.length?'Сохраните идею значком закладки.':'Ничего не найдено.')+'<div class="buttons"><button class="btn" '+(page===0&&ideaCollection==='today'?'data-idea-collection="all"':'data-page="'+(page===1&&!fav.length?0:page)+'"')+'>Показать все</button></div></div>'
 }
 const dlg=$('dialog')
+let confirmationDialog=null,cancelConfirmation=null
+// A separate top-layer dialog keeps the underlying editor/history intact.
+function confirmAction(title,message,action='Удалить'){
+ if(confirmationDialog)return Promise.resolve(false)
+ return new Promise(resolve=>{
+  const box=document.createElement('dialog'),destructive=action==='Удалить'
+  box.className='confirmDialog'+(destructive?'':' restore')
+  box.setAttribute('role','alertdialog')
+  box.setAttribute('aria-modal','true')
+  box.setAttribute('aria-labelledby','confirmTitle')
+  box.setAttribute('aria-describedby','confirmMessage')
+  box.innerHTML='<div class="confirmMark" aria-hidden="true">'+I(destructive?'trash-2':'upload')+'</div><h2 id="confirmTitle"></h2><p id="confirmMessage"></p><div class="confirmButtons"><button type="button" class="btn" data-confirm-cancel autofocus>Отмена</button><button type="button" class="btn '+(destructive?'danger':'primary')+'" data-confirm-accept></button></div>'
+  box.querySelector('#confirmTitle').textContent=title
+  box.querySelector('#confirmMessage').textContent=message
+  box.querySelector('[data-confirm-accept]').textContent=action
+  const previous=document.activeElement
+  const finish=accepted=>{
+   if(confirmationDialog!==box)return
+   if(box.open)box.close()
+   box.remove();confirmationDialog=null;cancelConfirmation=null
+   if(previous?.isConnected)previous.focus({preventScroll:true})
+   resolve(accepted)
+   setTimeout(()=>{if(pendingFeed&&!visibleEditor())render()},0)
+  }
+  cancelConfirmation=()=>finish(false)
+  box.querySelector('[data-confirm-cancel]').onclick=cancelConfirmation
+  box.querySelector('[data-confirm-accept]').onclick=()=>finish(true)
+  box.addEventListener('cancel',e=>{e.preventDefault();finish(false)})
+  box.addEventListener('close',()=>finish(false))
+  document.body.append(box);confirmationDialog=box
+  try{box.showModal();box.querySelector('[data-confirm-cancel]').focus({preventScroll:true})}
+  catch{finish(false);notify('Не удалось открыть подтверждение')}
+ })
+}
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','Закрыть')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+(k==='cost'&&typeof x==='number'?cashText(x):esc(x))+'</option>').join('')+'</select>'}
 $('#filter').onclick=openFilter
@@ -100,9 +134,9 @@ function detail(i){
 $('#user').onclick=()=>go(5)
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
 function setTheme(m){save('theme',m);theme(m);if(page===5)render()}
-function go(p){$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
+function go(p){cancelConfirmation?.();$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
 window.addEventListener('hashchange',()=>go(readRoute()))
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();$('#find input').focus()}})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!confirmationDialog&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();$('#find input').focus()}})
 $('#bell').onclick=()=>{
  let a=items.filter(x=>score(x)>=threshold).sort((a,b)=>(b.added||0)-(a.added||0))
  modal('Перспективные находки',marketBell()+'<small>Рейтинг от '+threshold+' · новые отмечены точкой</small>'+a.map(x=>'<button class="notice" data-detail="'+items.indexOf(x)+'">'+rating(x)+(seen.includes(x.url)?'':' • ')+esc(x.name)+'</button>').join('')+(a.length?'':'<p>Пока нет идей с таким баллом.</p>'))
@@ -110,6 +144,7 @@ $('#bell').onclick=()=>{
 }
 document.addEventListener('change',e=>{if(e.target.dataset.step)save(e.target.dataset.step,e.target.checked)})
 document.addEventListener('click',e=>{
+ if(e.target.closest('.confirmDialog'))return
  if(e.target===dlg){dlg.close();return}
  if(e.target.closest('a,select,input'))return
  let b=e.target.closest('button,article');if(!b)return
@@ -150,7 +185,7 @@ const refreshButton=$('#refreshData'),feedStatusEl=$('#feedStatus')
 $('#appVersion').textContent='Версия '+appVersion
 refreshButton.innerHTML=I('refresh-cw')+'Обновить данные'
 refreshButton.onclick=()=>sync(true)
-const visibleEditor=()=>dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
+const visibleEditor=()=>!!confirmationDialog||dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
 const feedDate=()=>pendingFeed?.data.scan?.time||scan?.time||0
 function setFeedStatus(label){feedStatusEl.textContent=label+(feedDate()?' · '+stamp(feedDate()):'')}
 function flushFeed(){if(!visibleEditor())render()}
