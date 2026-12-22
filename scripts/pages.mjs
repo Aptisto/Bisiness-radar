@@ -30,6 +30,7 @@ export function buildPages(template,modelJS,modelWasm){
   .replace('</head>','<meta http-equiv="Content-Security-Policy" content="object-src \'none\'; base-uri \'none\'"></head>')
  put('index.html',html)
  put('manifest.webmanifest',JSON.stringify(manifest))
+ put('release.json',JSON.stringify({version:JSON.parse(readFileSync('package.json','utf8')).version}))
  files.push('feed.json','market.json')
  put('analyst.js',modelJS)
  put('analyst.wasm',Buffer.from(modelWasm,'base64'))

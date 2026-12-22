@@ -1651,6 +1651,17 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 dialog .facts div{min-width:0;flex:1}
 @media(max-width:520px){dialog .facts{display:grid;grid-template-columns:1fr 1fr}dialog .facts div:nth-child(2){grid-row:2;grid-column:span 2;display:flex;align-items:center;gap:8px;justify-content:space-between}dialog h2{font-size:21px}}
 @media(max-width:348px){#filter svg{display:none}#filter{padding:0 8px}#sort select{padding-right:21px;background-position:right 3px center}#heading h2{font-size:16px}#heading{gap:4px}#heading .compare{font-size:11px}}
+
+/* Persistent, separate freshness and version controls. */
+.refreshRow,.updateBanner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.refreshRow>div,.updateBanner>div:first-child{min-width:0;display:grid;gap:2px}
+.refreshRow small,.updateBanner small{color:var(--dim);font-size:12px;line-height:1.45}
+.refreshRow #feedStatus{color:var(--text);font-weight:550}
+.refreshRow button,.updateActions button{min-height:44px;height:auto;flex-shrink:0;white-space:nowrap;padding:9px 12px}
+.refreshRow button:disabled,.updateActions button:disabled{opacity:.55;cursor:wait}
+.updateBanner{border-color:var(--accent);background:var(--tint)}
+.updateActions{display:flex;gap:8px;flex-shrink:0}
+@media(max-width:480px){.updateBanner{align-items:flex-start;flex-direction:column}.updateActions{width:100%}.updateActions button{flex:1}.refreshRow{padding:10px;gap:8px}.refreshRow button{font-size:12px;padding:8px}}
 .daily{margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--tint),var(--card) 60%));border:1px solid var(--line);border-radius:20px}
 .daily h2{margin:2px 0 0;font-size:21px;letter-spacing:-.04em}
 .daily .buttons{margin:0}.daily>.row{flex-wrap:wrap}
@@ -1859,6 +1870,14 @@ body:is([data-page="8"],[data-page="9"]) #heading{display:none}
 </div></header>
 <main class="wrap">
 <section id="hero"><canvas aria-hidden="true"></canvas><div class="heroText"><div id="live"></div><h1>\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F</h1><button id="stats" data-coverage aria-label="\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u043E\u0445\u0432\u0430\u0442\u0430"></button></div></section>
+<section class="refreshRow" aria-label="\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 Business Radar">
+ <div><small id="feedStatus" role="status">\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0434\u0430\u043D\u043D\u044B\u0445\u2026</small><small id="appVersion"></small></div>
+ <button id="refreshData" class="btn" type="button">\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435</button>
+</section>
+<section id="appUpdate" class="updateBanner" hidden aria-label="\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F">
+ <div><strong>\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F</strong><small>\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435, \u043F\u0440\u043E\u0435\u043A\u0442\u044B \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.</small></div>
+ <div class="updateActions"><button id="updateApp" type="button" class="btn primary">\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C</button><button id="laterApp" type="button" class="btn">\u041F\u043E\u0437\u0436\u0435</button></div>
+</section>
 <div id="labDesk" hidden></div><div id="brief"></div><div id="heading" class="row"></div>
 <div class="row" id="tools"><div id="segments"></div><div class="space"></div><button id="filter"></button><label id="sort"></label><div id="modes" class="row"></div></div>
 <div id="painBar"></div><div id="context"></div>
@@ -2681,7 +2700,7 @@ function draw(){
 }
 
 const pagesBuild=false
-if(pagesBuild&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('\u041E\u0444\u043B\u0430\u0439\u043D-\u043A\u044D\u0448 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D'))
+const appVersion='2.0.2'
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
 const titles=['Business Radar','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435','Pain Radar','\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
@@ -4150,30 +4169,105 @@ document.addEventListener('click',e=>{
  }
  render()
 })
-let pendingFeed,syncId=0
-dlg.addEventListener('close',()=>{if(pendingFeed&&!dlg.open&&page<6)render()})
-async function sync(manual=false){
- const id=++syncId
- try{
- const getFeed=async url=>{
-  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)})
-  if(!r.ok)throw Error()
-  return r.json()
- }
- const marketRequest=marketSync()
- const snapshot=pagesBuild?await getFeed('./feed.json'):null
- const painRequest=pagesBuild?null:getFeed('/api/pain').catch(()=>null)
- const data=pagesBuild?snapshot.data:await getFeed('/api/data')
- const pain=pagesBuild?snapshot.pain:await painRequest
- await marketRequest
- if(id!==syncId)return
- if(!Array.isArray(data?.items))throw Error()
- pendingFeed={data,pain:Array.isArray(pain?.groups)?pain:null}
- if(dlg.open||page>=6&&$('#labDesk').contains(document.activeElement))return
- render();if(manual)notify('\u041B\u0435\u043D\u0442\u0430 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u0430')
- }catch{if(id!==syncId)return;$('#live').textContent='\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \xB7 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u0430';if(manual)notify('\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F')}
+let pendingFeed,syncTask,refreshManual=false,lastForeground=0
+const refreshButton=$('#refreshData'),feedStatusEl=$('#feedStatus')
+$('#appVersion').textContent='\u0412\u0435\u0440\u0441\u0438\u044F '+appVersion
+refreshButton.innerHTML=I('refresh-cw')+'\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435'
+refreshButton.onclick=()=>sync(true)
+const visibleEditor=()=>dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
+const feedDate=()=>pendingFeed?.data.scan?.time||scan?.time||0
+function setFeedStatus(label){feedStatusEl.textContent=label+(feedDate()?' \xB7 '+stamp(feedDate()):'')}
+function flushFeed(){if(!visibleEditor())render()}
+dlg.addEventListener('close',()=>{if(pendingFeed&&!visibleEditor())render()})
+document.addEventListener('focusout',()=>{if(pendingFeed)setTimeout(()=>{if(!visibleEditor())render()},0)})
+function sync(manual=false){
+ if(manual)refreshManual=true
+ if(syncTask)return syncTask
+ refreshButton.disabled=true
+ refreshButton.setAttribute('aria-busy','true')
+ setFeedStatus('\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0434\u0430\u043D\u043D\u044B\u0435\u2026')
+ syncTask=(async()=>{
+  try{
+   const getFeed=async url=>{
+    const fresh=new URL(url,location.href)
+    if(pagesBuild)fresh.searchParams.set('refresh',Date.now().toString())
+    const r=await fetch(pagesBuild?fresh.href:url,{cache:'no-store',signal:AbortSignal.timeout(12000)})
+    if(!r.ok)throw Error('feed')
+    return {value:await r.json(),cached:r.headers?.get?.('X-Business-Radar-Cache')==='1',stale:r.headers?.get?.('X-Business-Radar-Reason')==='stale'}
+   }
+   // Market history must never delay or prevent delivery of the ideas.
+   const marketRequest=marketSync().then(()=>{if(!pendingFeed&&!visibleEditor()&&!refreshManual)render()}).catch(()=>{})
+   const snapshot=pagesBuild?await getFeed('./feed.json'):null
+   const painRequest=pagesBuild?null:getFeed('/api/pain').catch(()=>null)
+   const result=pagesBuild?{value:snapshot.value.data,cached:snapshot.cached,stale:snapshot.stale}:await getFeed('/api/data')
+   const pain=pagesBuild?snapshot.value.pain:(await painRequest)?.value
+   const data=result.value
+   if(!Array.isArray(data?.items)||pagesBuild&&(!Array.isArray(pain?.groups)||!Number.isFinite(data.scan?.time)))throw Error('invalid feed')
+   const previous=feedDate()
+   const next=data.scan?.time||0
+   if(previous&&next<previous){setFeedStatus('\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430 \u0431\u043E\u043B\u0435\u0435 \u0441\u0432\u0435\u0436\u0430\u044F \u043B\u0435\u043D\u0442\u0430');if(refreshManual)notify('\u041D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043F\u043E\u043A\u0430 \u0431\u043E\u043B\u0435\u0435 \u0441\u0442\u0430\u0440\u0430\u044F \u043B\u0435\u043D\u0442\u0430');return}
+   pendingFeed={data,pain:Array.isArray(pain?.groups)?pain:null}
+   flushFeed()
+   const cached=result.cached||navigator.onLine===false
+   setFeedStatus(result.stale?'\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430 \u0431\u043E\u043B\u0435\u0435 \u0441\u0432\u0435\u0436\u0430\u044F \u043B\u0435\u043D\u0442\u0430':cached?'\u041E\u0444\u043B\u0430\u0439\u043D-\u043A\u043E\u043F\u0438\u044F':next>previous?'\u0414\u0430\u043D\u043D\u044B\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B':'\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u0430')
+   if(refreshManual)notify(result.stale?'\u041D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0443\u0441\u0442\u0430\u0440\u0435\u0432\u0448\u0438\u0435 \u0434\u0430\u043D\u043D\u044B\u0435; \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u043B\u0435\u043D\u0442\u0430':cached?'\u041D\u0435\u0442 \u0441\u0435\u0442\u0438, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u0430\u044F \u043B\u0435\u043D\u0442\u0430':next>previous?'\u0414\u0430\u043D\u043D\u044B\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B':'\u041B\u0435\u043D\u0442\u0430 \u0443\u0436\u0435 \u0430\u043A\u0442\u0443\u0430\u043B\u044C\u043D\u0430')
+   void marketRequest
+  }catch{setFeedStatus('\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 / \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E');if(refreshManual)notify('\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435; \u043F\u0440\u0435\u0436\u043D\u0438\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B')}
+  finally{refreshButton.disabled=false;refreshButton.removeAttribute('aria-busy');refreshManual=false;syncTask=null}
+ })()
+ return syncTask
 }
-theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'));sync();setInterval(()=>sync(),600000)
+
+// A new code release waits for consent; feed refresh is independent of it.
+let updateRegistration,updateDismissed=null,waitingWorker=null,reloadOnActivation=false,reloadReady=false
+const updateBanner=$('#appUpdate'),updateButton=$('#updateApp')
+function offerUpdate(worker){
+ waitingWorker=worker||waitingWorker
+ if(updateDismissed!==waitingWorker||reloadReady){updateBanner.hidden=false;updateButton.disabled=false}
+}
+function observeUpdate(reg){
+ if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting)
+ const worker=reg.installing
+ if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(reg.waiting||worker)})
+}
+async function checkAppUpdate(){
+ if(!updateRegistration)return
+ try{await updateRegistration.update();observeUpdate(updateRegistration)}catch{}
+}
+function startAppUpdates(){
+ if(!pagesBuild||!('serviceWorker' in navigator))return
+ let controlled=!!navigator.serviceWorker.controller
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloadOnActivation){location.reload();return}
+  if(controlled){reloadReady=true;offerUpdate(null)}
+  controlled=!!navigator.serviceWorker.controller
+ })
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  updateRegistration=reg;observeUpdate(reg)
+  reg.addEventListener('updatefound',()=>observeUpdate(reg))
+  checkAppUpdate()
+ }).catch(()=>{})
+}
+$('#laterApp').onclick=()=>{updateDismissed=waitingWorker;reloadReady=false;updateBanner.hidden=true}
+updateButton.onclick=()=>{
+ if(reloadReady){location.reload();return}
+ const worker=updateRegistration?.waiting||waitingWorker
+ if(!worker||worker.state==='redundant'){checkAppUpdate();return}
+ updateButton.disabled=true;reloadOnActivation=true
+ worker.postMessage({type:'BR_ACTIVATE_UPDATE'})
+ setTimeout(()=>{if(reloadOnActivation){reloadOnActivation=false;updateButton.disabled=false;notify('\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0435\u0449\u0451 \u0433\u043E\u0442\u043E\u0432\u0438\u0442\u0441\u044F; \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430')}},12000)
+}
+function foregroundRefresh(force=false){
+ if(document.visibilityState==='hidden')return
+ if(!force&&Date.now()-lastForeground<1000)return
+ lastForeground=Date.now();sync();checkAppUpdate()
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')foregroundRefresh()})
+window.addEventListener('pageshow',()=>foregroundRefresh())
+window.addEventListener('online',()=>foregroundRefresh(true))
+theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'))
+startAppUpdates();foregroundRefresh(true)
+setInterval(()=>{if(document.visibilityState!=='hidden')foregroundRefresh(true)},600000)
 <\/script></body></html>
 `, { headers: { "Cache-Control": "private, no-cache", "Content-Type": "text/html;charset=utf-8", "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; font-src data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' https://aptisto.github.io/Bisiness-radar/market.json blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data: https://aptisto.github.io/Bisiness-radar/; manifest-src 'self'; base-uri 'none'" } });
   if (typeof define_BRAND_default !== "undefined") return brandResponse(req, path, define_BRAND_default);

@@ -30,6 +30,14 @@
 </div></header>
 <main class="wrap">
 <section id="hero"><canvas aria-hidden="true"></canvas><div class="heroText"><div id="live"></div><h1>Обзор дня</h1><button id="stats" data-coverage aria-label="Статистика охвата"></button></div></section>
+<section class="refreshRow" aria-label="Обновление Business Radar">
+ <div><small id="feedStatus" role="status">Проверка данных…</small><small id="appVersion"></small></div>
+ <button id="refreshData" class="btn" type="button">Обновить данные</button>
+</section>
+<section id="appUpdate" class="updateBanner" hidden aria-label="Доступно обновление приложения">
+ <div><strong>Доступно обновление приложения</strong><small>Избранное, проекты и настройки сохранятся.</small></div>
+ <div class="updateActions"><button id="updateApp" type="button" class="btn primary">Обновить</button><button id="laterApp" type="button" class="btn">Позже</button></div>
+</section>
 <div id="labDesk" hidden></div><div id="brief"></div><div id="heading" class="row"></div>
 <div class="row" id="tools"><div id="segments"></div><div class="space"></div><button id="filter"></button><label id="sort"></label><div id="modes" class="row"></div></div>
 <div id="painBar"></div><div id="context"></div>
