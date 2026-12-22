@@ -46,6 +46,6 @@ test('fresh ideas tab uses Moscow import date and leaves archive and saved items
   assert.equal(count(),2)
   $('[data-page="1"]').click()
   assert.equal(count(),1);assert.match($('article').textContent,/Новая проверенная идея/)
-  assert.match($('#appVersion').textContent,/2.1.0/)
+  assert.equal($('#appVersion').textContent,'Версия '+JSON.parse(readFileSync('package.json','utf8')).version)
  }finally{dom.window.close()}
 })

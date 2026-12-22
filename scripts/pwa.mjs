@@ -25,6 +25,20 @@ for(const engine of process.argv.includes('--webkit')?[chromium,webkit]:[chromiu
   await p.goto(url+'#business')
   await ready()
   assert.equal(await p.locator('article').count(),feed.data.items.length)
+  // Real touch input, including a noninteractive area and a button in a scroll container.
+  const scales=await p.evaluate(()=>[visualViewport.scale,innerWidth])
+  const hero=await p.locator('#hero').boundingBox()
+  await p.touchscreen.tap(hero.x+hero.width-10,hero.y+10)
+  await p.touchscreen.tap(hero.x+hero.width-10,hero.y+10)
+  await p.waitForTimeout(400)
+  assert.deepEqual(await p.evaluate(()=>[visualViewport.scale,innerWidth]),scales)
+  const checkGestures=async selectors=>{
+   for(const selector of selectors)assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).touchAction),'manipulation',selector)
+  }
+  await checkGestures(['html','body','#hero','nav button','article','.save','#find input'])
+  await click('#filter')
+  await checkGestures(['dialog','#inside','dialog select','dialog button'])
+  await click('dialog .close')
   const check=await p.evaluate(async()=>{
    const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json()
    const urls=new Set([...m.icons.map(i=>i.src),...Array.from(document.querySelectorAll('link[type="image/png"],link[rel="apple-touch-icon"]'),i=>i.getAttribute('href'))])
