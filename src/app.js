@@ -1,5 +1,5 @@
 const pagesBuild=false
-if(pagesBuild&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('Офлайн-кэш недоступен'))
+const appVersion='__APP_VERSION__'
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
 const titles=['Business Radar','Избранное','Сравнение','Pain Radar','Обзор дня','Настройки','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
@@ -134,27 +134,102 @@ document.addEventListener('click',e=>{
  }
  render()
 })
-let pendingFeed,syncId=0
-dlg.addEventListener('close',()=>{if(pendingFeed&&!dlg.open&&page<6)render()})
-async function sync(manual=false){
- const id=++syncId
- try{
- const getFeed=async url=>{
-  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)})
-  if(!r.ok)throw Error()
-  return r.json()
- }
- const marketRequest=marketSync()
- const snapshot=pagesBuild?await getFeed('./feed.json'):null
- const painRequest=pagesBuild?null:getFeed('/api/pain').catch(()=>null)
- const data=pagesBuild?snapshot.data:await getFeed('/api/data')
- const pain=pagesBuild?snapshot.pain:await painRequest
- await marketRequest
- if(id!==syncId)return
- if(!Array.isArray(data?.items))throw Error()
- pendingFeed={data,pain:Array.isArray(pain?.groups)?pain:null}
- if(dlg.open||page>=6&&$('#labDesk').contains(document.activeElement))return
- render();if(manual)notify('Лента загружена')
- }catch{if(id!==syncId)return;$('#live').textContent='Нет связи · резервная подборка';if(manual)notify('Не удалось получить обновления')}
+let pendingFeed,syncTask,refreshManual=false,lastForeground=0
+const refreshButton=$('#refreshData'),feedStatusEl=$('#feedStatus')
+$('#appVersion').textContent='Версия '+appVersion
+refreshButton.innerHTML=I('refresh-cw')+'Обновить данные'
+refreshButton.onclick=()=>sync(true)
+const visibleEditor=()=>dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
+const feedDate=()=>pendingFeed?.data.scan?.time||scan?.time||0
+function setFeedStatus(label){feedStatusEl.textContent=label+(feedDate()?' · '+stamp(feedDate()):'')}
+function flushFeed(){if(!visibleEditor())render()}
+dlg.addEventListener('close',()=>{if(pendingFeed&&!visibleEditor())render()})
+document.addEventListener('focusout',()=>{if(pendingFeed)setTimeout(()=>{if(!visibleEditor())render()},0)})
+function sync(manual=false){
+ if(manual)refreshManual=true
+ if(syncTask)return syncTask
+ refreshButton.disabled=true
+ refreshButton.setAttribute('aria-busy','true')
+ setFeedStatus('Проверяем данные…')
+ syncTask=(async()=>{
+  try{
+   const getFeed=async url=>{
+    const fresh=new URL(url,location.href)
+    if(pagesBuild)fresh.searchParams.set('refresh',Date.now().toString())
+    const r=await fetch(pagesBuild?fresh.href:url,{cache:'no-store',signal:AbortSignal.timeout(12000)})
+    if(!r.ok)throw Error('feed')
+    return {value:await r.json(),cached:r.headers?.get?.('X-Business-Radar-Cache')==='1',stale:r.headers?.get?.('X-Business-Radar-Reason')==='stale'}
+   }
+   // Market history must never delay or prevent delivery of the ideas.
+   const marketRequest=marketSync().then(()=>{if(!pendingFeed&&!visibleEditor()&&!refreshManual)render()}).catch(()=>{})
+   const snapshot=pagesBuild?await getFeed('./feed.json'):null
+   const painRequest=pagesBuild?null:getFeed('/api/pain').catch(()=>null)
+   const result=pagesBuild?{value:snapshot.value.data,cached:snapshot.cached,stale:snapshot.stale}:await getFeed('/api/data')
+   const pain=pagesBuild?snapshot.value.pain:(await painRequest)?.value
+   const data=result.value
+   if(!Array.isArray(data?.items)||pagesBuild&&(!Array.isArray(pain?.groups)||!Number.isFinite(data.scan?.time)))throw Error('invalid feed')
+   const previous=feedDate()
+   const next=data.scan?.time||0
+   if(previous&&next<previous){setFeedStatus('Сохранена более свежая лента');if(refreshManual)notify('На сервере пока более старая лента');return}
+   pendingFeed={data,pain:Array.isArray(pain?.groups)?pain:null}
+   flushFeed()
+   const cached=result.cached||navigator.onLine===false
+   setFeedStatus(result.stale?'Сохранена более свежая лента':cached?'Офлайн-копия':next>previous?'Данные обновлены':'Последняя подборка')
+   if(refreshManual)notify(result.stale?'На сервере устаревшие данные; сохранена последняя лента':cached?'Нет сети, показана сохранённая лента':next>previous?'Данные обновлены':'Лента уже актуальна')
+   void marketRequest
+  }catch{setFeedStatus('Нет связи / обновление недоступно');if(refreshManual)notify('Не удалось получить новые данные; прежние сохранены')}
+  finally{refreshButton.disabled=false;refreshButton.removeAttribute('aria-busy');refreshManual=false;syncTask=null}
+ })()
+ return syncTask
 }
-theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'));sync();setInterval(()=>sync(),600000)
+
+// A new code release waits for consent; feed refresh is independent of it.
+let updateRegistration,updateDismissed=null,waitingWorker=null,reloadOnActivation=false,reloadReady=false
+const updateBanner=$('#appUpdate'),updateButton=$('#updateApp')
+function offerUpdate(worker){
+ waitingWorker=worker||waitingWorker
+ if(updateDismissed!==waitingWorker||reloadReady){updateBanner.hidden=false;updateButton.disabled=false}
+}
+function observeUpdate(reg){
+ if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting)
+ const worker=reg.installing
+ if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(reg.waiting||worker)})
+}
+async function checkAppUpdate(){
+ if(!updateRegistration)return
+ try{await updateRegistration.update();observeUpdate(updateRegistration)}catch{}
+}
+function startAppUpdates(){
+ if(!pagesBuild||!('serviceWorker' in navigator))return
+ let controlled=!!navigator.serviceWorker.controller
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloadOnActivation){location.reload();return}
+  if(controlled){reloadReady=true;offerUpdate(null)}
+  controlled=!!navigator.serviceWorker.controller
+ })
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  updateRegistration=reg;observeUpdate(reg)
+  reg.addEventListener('updatefound',()=>observeUpdate(reg))
+  checkAppUpdate()
+ }).catch(()=>{})
+}
+$('#laterApp').onclick=()=>{updateDismissed=waitingWorker;reloadReady=false;updateBanner.hidden=true}
+updateButton.onclick=()=>{
+ if(reloadReady){location.reload();return}
+ const worker=updateRegistration?.waiting||waitingWorker
+ if(!worker||worker.state==='redundant'){checkAppUpdate();return}
+ updateButton.disabled=true;reloadOnActivation=true
+ worker.postMessage({type:'BR_ACTIVATE_UPDATE'})
+ setTimeout(()=>{if(reloadOnActivation){reloadOnActivation=false;updateButton.disabled=false;notify('Обновление ещё готовится; попробуйте снова')}},12000)
+}
+function foregroundRefresh(force=false){
+ if(document.visibilityState==='hidden')return
+ if(!force&&Date.now()-lastForeground<1000)return
+ lastForeground=Date.now();sync();checkAppUpdate()
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')foregroundRefresh()})
+window.addEventListener('pageshow',()=>foregroundRefresh())
+window.addEventListener('online',()=>foregroundRefresh(true))
+theme(read('theme','dark'));render();new ResizeObserver(draw).observe($('#hero'))
+startAppUpdates();foregroundRefresh(true)
+setInterval(()=>{if(document.visibilityState!=='hidden')foregroundRefresh(true)},600000)

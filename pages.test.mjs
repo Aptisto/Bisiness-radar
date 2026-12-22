@@ -17,7 +17,7 @@ test('Pages app, mobile icons, runtime and worker stay within the project path',
  assert.equal(manifest.display,'standalone')
  for(const field of ['start_url','scope','id'])assert.equal(manifest[field],prefix)
  const files=JSON.parse(read('sw.js').match(/const files=(\[.*\])\.map/)[1])
- for(const f of files)assert(/^(?:\.\/|(?:feed|market)\.json|analyst\.(js|wasm)|manifest\.webmanifest|apple-touch-icon[-\dxprecomsd]*\.png|favicon\.ico|icons\/[a-f0-9]+\/[\w.-]+)$/.test(f),f)
+ for(const f of files)assert(/^(?:\.\/|(?:feed|market|release)\.json|analyst\.(js|wasm)|manifest\.webmanifest|apple-touch-icon[-\dxprecomsd]*\.png|favicon\.ico|icons\/[a-f0-9]+\/[\w.-]+)$/.test(f),f)
  for(const path of [...manifest.icons.map(i=>i.src),...Array.from(doc.querySelectorAll('link[rel*=icon],#logo'),n=>n.getAttribute('href')||n.getAttribute('src'))]){
   assert(path.startsWith(prefix+'icons/'+brand.version+'/'))
   const file=path.slice(prefix.length)
@@ -26,6 +26,7 @@ test('Pages app, mobile icons, runtime and worker stay within the project path',
  }
  assert(readFileSync('apple-touch-icon.png').equals(readFileSync('brand/icons/icon-180.png')))
  assert(html.includes('const pagesBuild=true')&&html.includes("import('./analyst.js')")&&!html.includes("import('/analyst.mjs')"))
+ assert.equal(JSON.parse(read('release.json')).version,JSON.parse(read('package.json')).version)
  assert(WebAssembly.validate(readFileSync('analyst.wasm')))
 })
 test('public snapshot omits private fields and rejects credentials, unsafe URLs and duplicate rows',()=>{
