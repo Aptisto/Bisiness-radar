@@ -87,3 +87,18 @@ dialog .facts div{min-width:0;flex:1}
 .ideaCollections button span{display:flex;align-items:center;gap:7px;min-width:0}.ideaCollections button strong{color:var(--accent);font-size:21px}
 .ideaCollections button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
 @media(max-width:480px){.ideaCollections button{padding:10px;font-size:12px}.ideaCollections button svg{width:15px;height:15px}.ideaCollections button strong{font-size:18px}}
+
+/* Confirmation uses the application's theme, rather than Safari's system sheet. */
+dialog.confirmDialog{width:min(410px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:24px;border-radius:22px;text-align:left;overflow:auto}
+.confirmMark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#a72d4024;color:#ff93a3;margin-bottom:16px}
+.confirmMark svg{width:24px;height:24px}
+:root[data-theme=light] .confirmMark{background:#a72d4015;color:#a8213b}
+.confirmDialog.restore .confirmMark{background:var(--tint);color:var(--accent)}
+.confirmDialog h2{margin:0 0 9px;font-size:22px;line-height:1.26}
+.confirmDialog p{margin:0 0 22px;font-size:15px;color:var(--dim);line-height:1.5}
+.confirmButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.confirmButtons button{min-width:0;height:auto;min-height:48px;padding:12px 10px;font-size:15px;font-weight:650;white-space:normal}
+.confirmButtons .danger{background:#bd2944;color:#fff;border:1px solid #bd2944}
+.confirmButtons .danger:hover{background:#a61f39;border-color:#a61f39;color:#fff}
+.confirmButtons button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:350px){dialog.confirmDialog{padding:18px}.confirmButtons{gap:7px}.confirmButtons button{font-size:14px}}

@@ -1722,6 +1722,21 @@ dialog .facts div{min-width:0;flex:1}
 .ideaCollections button span{display:flex;align-items:center;gap:7px;min-width:0}.ideaCollections button strong{color:var(--accent);font-size:21px}
 .ideaCollections button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
 @media(max-width:480px){.ideaCollections button{padding:10px;font-size:12px}.ideaCollections button svg{width:15px;height:15px}.ideaCollections button strong{font-size:18px}}
+
+/* Confirmation uses the application's theme, rather than Safari's system sheet. */
+dialog.confirmDialog{width:min(410px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:24px;border-radius:22px;text-align:left;overflow:auto}
+.confirmMark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#a72d4024;color:#ff93a3;margin-bottom:16px}
+.confirmMark svg{width:24px;height:24px}
+:root[data-theme=light] .confirmMark{background:#a72d4015;color:#a8213b}
+.confirmDialog.restore .confirmMark{background:var(--tint);color:var(--accent)}
+.confirmDialog h2{margin:0 0 9px;font-size:22px;line-height:1.26}
+.confirmDialog p{margin:0 0 22px;font-size:15px;color:var(--dim);line-height:1.5}
+.confirmButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.confirmButtons button{min-width:0;height:auto;min-height:48px;padding:12px 10px;font-size:15px;font-weight:650;white-space:normal}
+.confirmButtons .danger{background:#bd2944;color:#fff;border:1px solid #bd2944}
+.confirmButtons .danger:hover{background:#a61f39;border-color:#a61f39;color:#fff}
+.confirmButtons button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:350px){dialog.confirmDialog{padding:18px}.confirmButtons{gap:7px}.confirmButtons button{font-size:14px}}
 .daily{margin-top:20px;padding:20px 22px;background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--tint),var(--card) 60%));border:1px solid var(--line);border-radius:20px}
 .daily h2{margin:2px 0 0;font-size:21px;letter-spacing:-.04em}
 .daily .buttons{margin:0}.daily>.row{flex-wrap:wrap}
@@ -2762,7 +2777,7 @@ function draw(){
 }
 
 const pagesBuild=false
-const appVersion='2.1.1'
+const appVersion='2.1.2'
 const $=q=>document.querySelector(q),I=k=>icons[k],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),read=(k,d)=>JSON.parse(localStorage.getItem('br:'+k)||'null')??d,save=(k,v)=>localStorage.setItem('br:'+k,JSON.stringify(v))
 const titles=['Business Radar','\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435','\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435','Pain Radar','\u041E\u0431\u0437\u043E\u0440 \u0434\u043D\u044F','\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438','Business Lab','Idea Fusion','Trend Radar','Market Monitor'],navIcons=['radar','bookmark','git-compare-arrows','activity','house','settings'],paths=['chart-no-axes-column-increasing','calendar-check','scan-text','messages-square','bot','scissors','shapes','palette','graduation-cap','file-text','folder','audio-lines']
 let items=[...initial,...painSeed.map(g=>analyze(g))],page=readRoute(),mode=read('mode',0),fav=read('fav',[]),cmp=read('cmp',[]),filters={},scan,seen=read('seen',[]),threshold=read('threshold',85),timer
@@ -3003,7 +3018,13 @@ function intelligenceAction(d){
  else if('uncheck'in d)document.querySelectorAll('#pool input').forEach(el=>el.checked=false)
  else if('attach'in d){thread.urls=Array.from(document.querySelectorAll('#pool :checked'),el=>items[el.value].url);showChat()}
  else if('resume'in d){thread=researchLog[d.resume];showChat()}
- else if('forget'in d){if(confirm('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435 \u0441 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430?')){const [old]=researchLog.splice(+d.forget,1);if(thread===old)thread=null;save('research',researchLog);library()}}
+ else if('forget'in d){
+  const target=researchLog[+d.forget]
+  if(target)confirmAction('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435?','\u0414\u0438\u0430\u043B\u043E\u0433 \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0435 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B \u0441 \u044D\u0442\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430.').then(yes=>{
+   if(!yes||!researchLog.includes(target))return
+   researchLog.splice(researchLog.indexOf(target),1);if(thread===target)thread=null;save('research',researchLog);library()
+  })
+ }
  else if('suggest'in d){const box=$('#askForm textarea');box.value=prompts[d.suggest];box.focus()}
  else if('halt'in d){job?.controller.abort();$('#pending').textContent='\u041E\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u044E \u0440\u0430\u0441\u0447\u0451\u0442\u2026'}
  else if('evict'in d){
@@ -3413,23 +3434,32 @@ function deskAction(d){
   $('.matrix').outerHTML=rivalMatrix(p)
   $('.rivalRow:last-of-type input').focus()
  }else if('rivalDelete'in d){
-  if(confirm('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442\u0430?')){
-   p.rivals.splice(+d.rivalDelete,1);storeProject();$('.matrix').outerHTML=rivalMatrix(p)
-  }
+  const target=p.rivals[+d.rivalDelete]
+  if(target)confirmAction('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043A\u043E\u043D\u043A\u0443\u0440\u0435\u043D\u0442\u0430?','\u0417\u0430\u043F\u0438\u0441\u0438 \u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0438, \u0446\u0435\u043D\u0435 \u0438 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F\u0445 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B.').then(yes=>{
+   if(!yes||labProject()!==p||!p.rivals.includes(target))return
+   p.rivals.splice(p.rivals.indexOf(target),1);storeProject();$('.matrix').outerHTML=rivalMatrix(p)
+  })
  }else if('moreTest'in d){
   p.tests.push({claim:'',method:'',metric:'',target:'',observed:'',outcome:'',date:''})
   storeProject();showDesk();$('.experiment:last-of-type')?.scrollIntoView?.({block:'start'})
  }
- else if('removeTest'in d){if(confirm('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442 \u0438 \u0435\u0433\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B?')){p.tests.splice(+d.removeTest,1);storeProject();showDesk()}}
+ else if('removeTest'in d){
+  const target=p.tests[+d.removeTest]
+  if(target)confirmAction('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u044D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442?','\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u044D\u0442\u043E\u0433\u043E \u044D\u043A\u0441\u043F\u0435\u0440\u0438\u043C\u0435\u043D\u0442\u0430 \u0442\u0430\u043A\u0436\u0435 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B.').then(yes=>{
+   if(!yes||labProject()!==p||!p.tests.includes(target))return
+   p.tests.splice(p.tests.indexOf(target),1);storeProject();showDesk()
+  })
+ }
  else if('labExport'in d)projectReport(p)
  else if('renameLab'in d){
   modal('\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0435\u043A\u0442\u0430','<form id="labRename"><input aria-label="\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435" required maxlength="120" value="'+esc(p.title)+'"><div class="buttons"><button class="btn primary">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></div></form>')
   $('#labRename').onsubmit=e=>{e.preventDefault();p.title=$('#labRename input').value.trim()||p.title;storeProject();dlg.close();showDesk()}
  }
  else if('deleteLab'in d){
-  if(confirm('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u0435\u043A\u0442 \u0441 \u044D\u0442\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430? \u0414\u0438\u0430\u043B\u043E\u0433\u0438 \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438 AI Analyst \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.')){
+  if(p)confirmAction('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0440\u043E\u0435\u043A\u0442?','\u041F\u0440\u043E\u0435\u043A\u0442 \u0431\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0451\u043D \u0441 \u044D\u0442\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430. \u0414\u0438\u0430\u043B\u043E\u0433\u0438 \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438 AI Analyst \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.').then(yes=>{
+   if(!yes||labProject()!==p||!labProjects.includes(p))return
    labProjects.splice(labProjects.indexOf(p),1);activeProject=null;storeProject();labOpen(null)
-  }
+  })
  }else return false
  return true
 }
@@ -3849,7 +3879,7 @@ async function loadPortfolio(file){
  try{
   if(file.size>10000000)throw Error()
   const data=portfolioData(await file.text())
-  if(!confirm('\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u043B\u0438\u0447\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435? \u0412 \u0430\u0440\u0445\u0438\u0432\u0435 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 \u2014 '+data.projects.length+', \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439 \u2014 '+data.research.length+', \u043D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u0439 \u2014 '+data.watching.length+'. \u041F\u0435\u0440\u0435\u0434 \u0437\u0430\u043C\u0435\u043D\u043E\u0439 \u0431\u0443\u0434\u0435\u0442 \u0441\u043A\u0430\u0447\u0430\u043D\u0430 \u0442\u0435\u043A\u0443\u0449\u0430\u044F \u043A\u043E\u043F\u0438\u044F.'))return
+  if(!await confirmAction('\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043B\u0438\u0447\u043D\u044B\u0439 \u0430\u0440\u0445\u0438\u0432?','\u041B\u0438\u0447\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 \u0431\u0443\u0434\u0443\u0442 \u0437\u0430\u043C\u0435\u043D\u0435\u043D\u044B. \u0412 \u0430\u0440\u0445\u0438\u0432\u0435 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 \u2014 '+data.projects.length+', \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0439 \u2014 '+data.research.length+', \u043D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u0439 \u2014 '+data.watching.length+'. \u041F\u0435\u0440\u0435\u0434 \u0437\u0430\u043C\u0435\u043D\u043E\u0439 \u0431\u0443\u0434\u0435\u0442 \u0441\u043A\u0430\u0447\u0430\u043D\u0430 \u0442\u0435\u043A\u0443\u0449\u0430\u044F \u043A\u043E\u043F\u0438\u044F.','\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C'))return
   downloadPortfolio()
   restorePortfolio(localStorage,data)
   location.reload()
@@ -4092,7 +4122,9 @@ function marketAction(d){
  else if('editWatch'in d)watchForm(w,true)
  else if('observe'in d)recordObservation(w)
  else if('deleteWatch'in d){
-  if(confirm('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u0435 \u0438 \u043B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u043F\u043E \u044D\u0442\u043E\u0439 \u0442\u0435\u043C\u0435?')&&storeWatches(watching.filter(a=>a!==w))){selectedWatch=0;eventFilter='\u0412\u0441\u0435';render()}
+  if(w)confirmAction('\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0430\u0431\u043B\u044E\u0434\u0435\u043D\u0438\u0435?','\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u043F\u043E \u044D\u0442\u043E\u0439 \u0442\u0435\u043C\u0435 \u0442\u0430\u043A\u0436\u0435 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B.').then(yes=>{
+   if(yes&&watching.includes(w)&&storeWatches(watching.filter(a=>a!==w))){selectedWatch=0;eventFilter='\u0412\u0441\u0435';render()}
+  })
  }
  else if('markWatch'in d){
   if(storeWatches(watching.map(v=>v===w?{...v,seen:unique([...v.seen,...watchEvents(v).map(e=>e.key)])}:v))){eventFilter='\u0412\u0441\u0435';render()}
@@ -4134,7 +4166,7 @@ function ideaCollections(){
 }
 function reset(){painMode=0;segment=0;filters={};$('#find input').value=''}
 function render(){
- if(pendingFeed&&!dlg.open){
+ if(pendingFeed&&!dlg.open&&!confirmationDialog){
   const {data,pain}=pendingFeed
   pendingFeed=null;applyQuote(marketData?.fx)
   painOnline=!!pain
@@ -4173,6 +4205,40 @@ function render(){
  $('#grid').innerHTML=page===2?compare():page===3&&painMode===4?archive():a.map(card).join('')||'<div class="panel">'+(page===0&&ideaCollection==='today'&&!items.some(todayIdea)?'\u0421\u0435\u0433\u043E\u0434\u043D\u044F \u043D\u043E\u0432\u044B\u0445 \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043D\u044B\u0445 \u0438\u0434\u0435\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442. \u0412\u0441\u0435 \u043F\u0440\u0435\u0436\u043D\u0438\u0435 \u0438\u0434\u0435\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B.':page===1&&!fav.length?'\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0438\u0434\u0435\u044E \u0437\u043D\u0430\u0447\u043A\u043E\u043C \u0437\u0430\u043A\u043B\u0430\u0434\u043A\u0438.':'\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.')+'<div class="buttons"><button class="btn" '+(page===0&&ideaCollection==='today'?'data-idea-collection="all"':'data-page="'+(page===1&&!fav.length?0:page)+'"')+'>\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0435</button></div></div>'
 }
 const dlg=$('dialog')
+let confirmationDialog=null,cancelConfirmation=null
+// A separate top-layer dialog keeps the underlying editor/history intact.
+function confirmAction(title,message,action='\u0423\u0434\u0430\u043B\u0438\u0442\u044C'){
+ if(confirmationDialog)return Promise.resolve(false)
+ return new Promise(resolve=>{
+  const box=document.createElement('dialog'),destructive=action==='\u0423\u0434\u0430\u043B\u0438\u0442\u044C'
+  box.className='confirmDialog'+(destructive?'':' restore')
+  box.setAttribute('role','alertdialog')
+  box.setAttribute('aria-modal','true')
+  box.setAttribute('aria-labelledby','confirmTitle')
+  box.setAttribute('aria-describedby','confirmMessage')
+  box.innerHTML='<div class="confirmMark" aria-hidden="true">'+I(destructive?'trash-2':'upload')+'</div><h2 id="confirmTitle"></h2><p id="confirmMessage"></p><div class="confirmButtons"><button type="button" class="btn" data-confirm-cancel autofocus>\u041E\u0442\u043C\u0435\u043D\u0430</button><button type="button" class="btn '+(destructive?'danger':'primary')+'" data-confirm-accept></button></div>'
+  box.querySelector('#confirmTitle').textContent=title
+  box.querySelector('#confirmMessage').textContent=message
+  box.querySelector('[data-confirm-accept]').textContent=action
+  const previous=document.activeElement
+  const finish=accepted=>{
+   if(confirmationDialog!==box)return
+   if(box.open)box.close()
+   box.remove();confirmationDialog=null;cancelConfirmation=null
+   if(previous?.isConnected)previous.focus({preventScroll:true})
+   resolve(accepted)
+   setTimeout(()=>{if(pendingFeed&&!visibleEditor())render()},0)
+  }
+  cancelConfirmation=()=>finish(false)
+  box.querySelector('[data-confirm-cancel]').onclick=cancelConfirmation
+  box.querySelector('[data-confirm-accept]').onclick=()=>finish(true)
+  box.addEventListener('cancel',e=>{e.preventDefault();finish(false)})
+  box.addEventListener('close',()=>finish(false))
+  document.body.append(box);confirmationDialog=box
+  try{box.showModal();box.querySelector('[data-confirm-cancel]').focus({preventScroll:true})}
+  catch{finish(false);notify('\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435')}
+ })
+}
 function modal(title,body){$('#inside').innerHTML=btn('x','close',1,'close','\u0417\u0430\u043A\u0440\u044B\u0442\u044C')+'<h2>'+esc(title)+'</h2>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function options(k,values,v){return '<select id="'+k+'">'+values.map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+(k==='cost'&&typeof x==='number'?cashText(x):esc(x))+'</option>').join('')+'</select>'}
 $('#filter').onclick=openFilter
@@ -4197,9 +4263,9 @@ function detail(i){
 $('#user').onclick=()=>go(5)
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
 function setTheme(m){save('theme',m);theme(m);if(page===5)render()}
-function go(p){$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
+function go(p){cancelConfirmation?.();$('#toast').textContent='';page=p;reset();history.replaceState(null,'',location.pathname+(routes[p]?'#'+routes[p]:''));window.scrollTo(0,0);render()}
 window.addEventListener('hashchange',()=>go(readRoute()))
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();$('#find input').focus()}})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!confirmationDialog&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();$('#find input').focus()}})
 $('#bell').onclick=()=>{
  let a=items.filter(x=>score(x)>=threshold).sort((a,b)=>(b.added||0)-(a.added||0))
  modal('\u041F\u0435\u0440\u0441\u043F\u0435\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u043D\u0430\u0445\u043E\u0434\u043A\u0438',marketBell()+'<small>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u043E\u0442 '+threshold+' \xB7 \u043D\u043E\u0432\u044B\u0435 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u044B \u0442\u043E\u0447\u043A\u043E\u0439</small>'+a.map(x=>'<button class="notice" data-detail="'+items.indexOf(x)+'">'+rating(x)+(seen.includes(x.url)?'':' \u2022 ')+esc(x.name)+'</button>').join('')+(a.length?'':'<p>\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0438\u0434\u0435\u0439 \u0441 \u0442\u0430\u043A\u0438\u043C \u0431\u0430\u043B\u043B\u043E\u043C.</p>'))
@@ -4207,6 +4273,7 @@ $('#bell').onclick=()=>{
 }
 document.addEventListener('change',e=>{if(e.target.dataset.step)save(e.target.dataset.step,e.target.checked)})
 document.addEventListener('click',e=>{
+ if(e.target.closest('.confirmDialog'))return
  if(e.target===dlg){dlg.close();return}
  if(e.target.closest('a,select,input'))return
  let b=e.target.closest('button,article');if(!b)return
@@ -4247,7 +4314,7 @@ const refreshButton=$('#refreshData'),feedStatusEl=$('#feedStatus')
 $('#appVersion').textContent='\u0412\u0435\u0440\u0441\u0438\u044F '+appVersion
 refreshButton.innerHTML=I('refresh-cw')+'\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435'
 refreshButton.onclick=()=>sync(true)
-const visibleEditor=()=>dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
+const visibleEditor=()=>!!confirmationDialog||dlg.open||page>=6&&$('#labDesk').contains(document.activeElement)
 const feedDate=()=>pendingFeed?.data.scan?.time||scan?.time||0
 function setFeedStatus(label){feedStatusEl.textContent=label+(feedDate()?' \xB7 '+stamp(feedDate()):'')}
 function flushFeed(){if(!visibleEditor())render()}

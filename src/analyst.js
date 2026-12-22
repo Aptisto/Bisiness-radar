@@ -138,7 +138,13 @@ function intelligenceAction(d){
  else if('uncheck'in d)document.querySelectorAll('#pool input').forEach(el=>el.checked=false)
  else if('attach'in d){thread.urls=Array.from(document.querySelectorAll('#pool :checked'),el=>items[el.value].url);showChat()}
  else if('resume'in d){thread=researchLog[d.resume];showChat()}
- else if('forget'in d){if(confirm('Удалить исследование с устройства?')){const [old]=researchLog.splice(+d.forget,1);if(thread===old)thread=null;save('research',researchLog);library()}}
+ else if('forget'in d){
+  const target=researchLog[+d.forget]
+  if(target)confirmAction('Удалить исследование?','Диалог и сохранённые результаты будут удалены с этого устройства.').then(yes=>{
+   if(!yes||!researchLog.includes(target))return
+   researchLog.splice(researchLog.indexOf(target),1);if(thread===target)thread=null;save('research',researchLog);library()
+  })
+ }
  else if('suggest'in d){const box=$('#askForm textarea');box.value=prompts[d.suggest];box.focus()}
  else if('halt'in d){job?.controller.abort();$('#pending').textContent='Останавливаю расчёт…'}
  else if('evict'in d){

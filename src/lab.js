@@ -288,23 +288,32 @@ function deskAction(d){
   $('.matrix').outerHTML=rivalMatrix(p)
   $('.rivalRow:last-of-type input').focus()
  }else if('rivalDelete'in d){
-  if(confirm('Удалить данные конкурента?')){
-   p.rivals.splice(+d.rivalDelete,1);storeProject();$('.matrix').outerHTML=rivalMatrix(p)
-  }
+  const target=p.rivals[+d.rivalDelete]
+  if(target)confirmAction('Удалить конкурента?','Записи о предложении, цене и ограничениях будут удалены.').then(yes=>{
+   if(!yes||labProject()!==p||!p.rivals.includes(target))return
+   p.rivals.splice(p.rivals.indexOf(target),1);storeProject();$('.matrix').outerHTML=rivalMatrix(p)
+  })
  }else if('moreTest'in d){
   p.tests.push({claim:'',method:'',metric:'',target:'',observed:'',outcome:'',date:''})
   storeProject();showDesk();$('.experiment:last-of-type')?.scrollIntoView?.({block:'start'})
  }
- else if('removeTest'in d){if(confirm('Удалить эксперимент и его результаты?')){p.tests.splice(+d.removeTest,1);storeProject();showDesk()}}
+ else if('removeTest'in d){
+  const target=p.tests[+d.removeTest]
+  if(target)confirmAction('Удалить эксперимент?','Результаты этого эксперимента также будут удалены.').then(yes=>{
+   if(!yes||labProject()!==p||!p.tests.includes(target))return
+   p.tests.splice(p.tests.indexOf(target),1);storeProject();showDesk()
+  })
+ }
  else if('labExport'in d)projectReport(p)
  else if('renameLab'in d){
   modal('Название проекта','<form id="labRename"><input aria-label="Название" required maxlength="120" value="'+esc(p.title)+'"><div class="buttons"><button class="btn primary">Сохранить</button></div></form>')
   $('#labRename').onsubmit=e=>{e.preventDefault();p.title=$('#labRename input').value.trim()||p.title;storeProject();dlg.close();showDesk()}
  }
  else if('deleteLab'in d){
-  if(confirm('Удалить проект с этого устройства? Диалоги в истории AI Analyst сохранятся.')){
+  if(p)confirmAction('Удалить проект?','Проект будет удалён с этого устройства. Диалоги в истории AI Analyst сохранятся.').then(yes=>{
+   if(!yes||labProject()!==p||!labProjects.includes(p))return
    labProjects.splice(labProjects.indexOf(p),1);activeProject=null;storeProject();labOpen(null)
-  }
+  })
  }else return false
  return true
 }

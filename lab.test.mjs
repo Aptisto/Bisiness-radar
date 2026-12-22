@@ -90,3 +90,32 @@ test('projects preserve scoped finance, experiments, reference snapshots and dra
   click('[data-lab-tab="1"]');assert.equal($('[data-outcome]').textContent,'Порог достигнут')
  }finally{w.close()}
 })
+
+test('themed confirmation cancels or deletes exactly the selected project, experiments and rivals',async()=>{
+ const w=new JSDOM(readFileSync('preview/index.html','utf8'),{url:'https://test.local/#fusion',runScripts:'dangerously',beforeParse(w){
+  w.scrollTo=()=>{};w.fetch=()=>new Promise(()=>{});w.ResizeObserver=class{observe(){}}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+  w.HTMLDialogElement.prototype.close=function(){this.open=false}
+  w.confirm=()=>{throw Error('native confirm must not be used')}
+ }}).window
+ const $=q=>w.document.querySelector(q),click=q=>$(q).click(),flush=()=>new Promise(r=>setTimeout(r,0))
+ const decide=async(yes)=>{click(yes?'[data-confirm-accept]':'[data-confirm-cancel]');await flush();assert(!$('[role=alertdialog]'))}
+ try{
+  click('[data-fuse-lab]')
+  const record=()=>JSON.parse(w.localStorage['br:projects'])
+  const initial=record()[0]
+  w.eval("researchLog=[{id:99,lab:{id:labProject().id},turns:[{q:'Тестовая история',time:1}]}];save('research',researchLog)")
+  click('[data-delete-lab]')
+  assert.match($('[role=alertdialog]').textContent,/Диалоги в истории AI Analyst сохранятся/)
+  await decide(false);assert.deepEqual(record()[0],initial)
+  click('[data-add-rival]');click('[data-rival-delete]')
+  await decide(false);assert.equal(record()[0].rivals.length,1)
+  click('[data-rival-delete]');await decide(true);assert.equal(record()[0].rivals.length,0)
+  click('[data-lab-tab="1"]');click('[data-more-test]');click('[data-remove-test]')
+  await decide(false);assert.equal(record()[0].tests.length,2)
+  click('[data-remove-test]');await decide(true);assert.equal(record()[0].tests.length,1)
+  click('[data-delete-lab]');await decide(true)
+  assert.equal(record().length,0)
+  assert.equal(JSON.parse(w.localStorage['br:research']).length,1)
+ }finally{w.close()}
+})
