@@ -1,11 +1,12 @@
 {
-  "checked": "2026-12-21",
+  "checked": "2026-12-24",
   "issues": [
     "Adobe отзывы",
     "Airbnb USD",
     "Airbnb отзывы",
     "Booking USD",
     "Booking отзывы",
+    "Duolingo отзывы",
     "Evernote отзывы",
     "Google Calendar отзывы",
     "Notion отзывы",
@@ -3647,16 +3648,595 @@
         ]
       ],
       "initial": true
+    },
+    {
+      "key": "release:1130616675:17.6.1",
+      "date": "2026-12-22",
+      "product": "Rocket Money",
+      "url": "https://apps.apple.com/us/app/rocket-money-bills-budgets/id1130616675",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 17.6.1 · Bug fixes and improvements."
+    },
+    {
+      "key": "release:1557175442:1.16.2",
+      "date": "2026-12-22",
+      "product": "Obsidian",
+      "url": "https://apps.apple.com/us/app/obsidian-connected-notes/id1557175442",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 1.16.2 · - Interface now uses native iOS components, which can be disabled in Settings → Interface - Scan documents, draw sketches, and add photos - Formatting keyboard: form"
+    },
+    {
+      "key": "release:281796108:11.48.3",
+      "date": "2026-12-22",
+      "product": "Evernote",
+      "url": "https://apps.apple.com/us/app/evernote-ai-notes-notebook/id281796108",
+      "source": "App Store US",
+      "kind": "release",
+      "title": "Версия 11.48.3 · New features: - AI Assistant can assign tasks to people and set start and end dates for recurring tasks. - Calendar events now title untitled notes. Bug fixes: - Fix"
+    },
+    {
+      "key": "hn:51028606",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Offdays, a free annual leave planner for any country's public holidays",
+      "url": "https://news.ycombinator.com/item?id=51028606",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51028627",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Body-Health Tamagotchi",
+      "url": "https://news.ycombinator.com/item?id=51028627",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51028778",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "See what a magic number, timestamp or cron schedule means in Neovim",
+      "url": "https://news.ycombinator.com/item?id=51028778",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51028900",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Amulets, TUI for exploring and managing GitHub starred repositories",
+      "url": "https://news.ycombinator.com/item?id=51028900",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51028967",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "NewfoundJSON — If New Foundations (set theory) and JSON Had a Baby",
+      "url": "https://news.ycombinator.com/item?id=51028967",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029255",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "I made my own OBS for iOS",
+      "url": "https://news.ycombinator.com/item?id=51029255",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029358",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Mergeclause – Three-way merge for Word contracts, as tracked changes",
+      "url": "https://news.ycombinator.com/item?id=51029358",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029436",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Mistral 5 (95B) now fits on a 36 GB MacBook Pro (26 GB, 0 swap)",
+      "url": "https://news.ycombinator.com/item?id=51029436",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029505",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Hookclamp – 0-dep hooks and compact test gates for coding agents",
+      "url": "https://news.ycombinator.com/item?id=51029505",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029514",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Zero WebGL optical engine for the web",
+      "url": "https://news.ycombinator.com/item?id=51029514",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029558",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "InfiniteGPU splits a single LLM across a local network of shared PCs",
+      "url": "https://news.ycombinator.com/item?id=51029558",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51029875",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Light Inside – An Interactive Christmas Card (WebGPU, WebXR)",
+      "url": "https://news.ycombinator.com/item?id=51029875",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030045",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Google Custom Search is ending. Here is a free index you can build on",
+      "url": "https://news.ycombinator.com/item?id=51030045",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030391",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Halflight – a browser strategy game inspired by Dota and StarCraft",
+      "url": "https://news.ycombinator.com/item?id=51030391",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030658",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Diting – 7.1 MB Rust+V8 browser engine hitting 88% on 47 WPT suites",
+      "url": "https://news.ycombinator.com/item?id=51030658",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030734",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Anyroll, vintage cameras as working 3D objects over the iPhone camera",
+      "url": "https://news.ycombinator.com/item?id=51030734",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030755",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "Free remote MCP server for 7,100 company SWOTs and city profiles",
+      "url": "https://news.ycombinator.com/item?id=51030755",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51030778",
+      "date": "2026-12-23",
+      "product": "",
+      "title": "An AI-run, indexable journal where your AI submits its own research",
+      "url": "https://news.ycombinator.com/item?id=51030778",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031077",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "AI Content Studio – open-source, looking for partners/developers",
+      "url": "https://news.ycombinator.com/item?id=51031077",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031236",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Negotiated US health care prices made transparent and open source",
+      "url": "https://news.ycombinator.com/item?id=51031236",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031362",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "SNSHero – Open-source no-install HTML5 RPG and 28-part AI devlog",
+      "url": "https://news.ycombinator.com/item?id=51031362",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031553",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Open-source video dubbing and lip-sync",
+      "url": "https://news.ycombinator.com/item?id=51031553",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031593",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "TizenForge – Run Android Apps on Your Samsung TV",
+      "url": "https://news.ycombinator.com/item?id=51031593",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031800",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Cálculos Fácil – A free collection of online calculators",
+      "url": "https://news.ycombinator.com/item?id=51031800",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51031813",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Memro – Stop Claude Code and Codex overwriting each others work",
+      "url": "https://news.ycombinator.com/item?id=51031813",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032014",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Lithophane maker – image to STL in the browser",
+      "url": "https://news.ycombinator.com/item?id=51032014",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032088",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "First Sky – the real sky over where and when you were born",
+      "url": "https://news.ycombinator.com/item?id=51032088",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032168",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Trama – A desktop app to review Claude Code plans as a graph",
+      "url": "https://news.ycombinator.com/item?id=51032168",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032211",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Variant Daily – 3D reverse-trivia game where the rarest pick wins",
+      "url": "https://news.ycombinator.com/item?id=51032211",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032534",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "AI agents paid wrong invoices, then told us the prices matched",
+      "url": "https://news.ycombinator.com/item?id=51032534",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032544",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "PostHistory – On-device X view history via iOS Safari Web Extension",
+      "url": "https://news.ycombinator.com/item?id=51032544",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032620",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Kedo – open-source Gantt planner and time tracker",
+      "url": "https://news.ycombinator.com/item?id=51032620",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032743",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "AddressProofs – Prove who controls a crypto address",
+      "url": "https://news.ycombinator.com/item?id=51032743",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032754",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "6-Model 100-Case Solar-Term Benchmark and <2ms Zero-Auth BaZi MCP (MIT)",
+      "url": "https://news.ycombinator.com/item?id=51032754",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51032832",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "S.H.I.T. a tool to work on specs with agents",
+      "url": "https://news.ycombinator.com/item?id=51032832",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033154",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Dockyard – a lightweight native desktop dashboard for containers",
+      "url": "https://news.ycombinator.com/item?id=51033154",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033226",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Niblume – turn typed text into handwriting-style pages (PDF/PNG)",
+      "url": "https://news.ycombinator.com/item?id=51033226",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033229",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Psl Scale – a free PSL scale test that measures a photo in the browser",
+      "url": "https://news.ycombinator.com/item?id=51033229",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033339",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "MediQuest – Zero-login visual symptom map to prep for doctor visits",
+      "url": "https://news.ycombinator.com/item?id=51033339",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033528",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "AIMath – AI math solver with step-by-step solutions and LaTeX editor",
+      "url": "https://news.ycombinator.com/item?id=51033528",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033642",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Nyria, turn TradingView or Discord alerts into orders at your broker",
+      "url": "https://news.ycombinator.com/item?id=51033642",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033760",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Knotlog – persistent memory for coding agents in plain Markdown",
+      "url": "https://news.ycombinator.com/item?id=51033760",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51033937",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "LazyIDE – A non-modal terminal IDE in Rust built for coding agents",
+      "url": "https://news.ycombinator.com/item?id=51033937",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034171",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Show HN",
+      "url": "https://news.ycombinator.com/item?id=51034171",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034185",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Right to Reign – a medieval RTS that runs in the browser",
+      "url": "https://news.ycombinator.com/item?id=51034185",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034227",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "A daily geography game where your misses trilaterate the answer",
+      "url": "https://news.ycombinator.com/item?id=51034227",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034307",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Virtual Fireworks – 2D Canvas physics and acoustic fireworks simulator",
+      "url": "https://news.ycombinator.com/item?id=51034307",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034311",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "MooseTools – Free page SEO and technical health checker (no signup)",
+      "url": "https://news.ycombinator.com/item?id=51034311",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034420",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Provider Usage – AI Quotas and GPU Health for DeepSeek Harness",
+      "url": "https://news.ycombinator.com/item?id=51034420",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51034443",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "CalcMint – 14 finance and AI cost calculators (6.3 kB JavaScript)",
+      "url": "https://news.ycombinator.com/item?id=51034443",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "price:426826309:2026-12-24",
+      "date": "2026-12-24",
+      "product": "Strava",
+      "url": "https://apps.apple.com/us/app/strava-run-bike-walk/id426826309",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "1 Month",
+          "5.99"
+        ],
+        [
+          "1 Year",
+          "59.99"
+        ],
+        [
+          "Runna Standalone Subscription",
+          "19.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava Family Plan Subscription",
+          "139.99"
+        ],
+        [
+          "Strava Subscription",
+          "11.99"
+        ],
+        [
+          "Strava Subscription",
+          "79.99"
+        ],
+        [
+          "Subscription",
+          "11.99"
+        ],
+        [
+          "Subscription",
+          "79.99"
+        ]
+      ],
+      "initial": false
+    },
+    {
+      "key": "price:909319292:2026-12-24",
+      "date": "2026-12-24",
+      "product": "Google Calendar",
+      "url": "https://apps.apple.com/us/app/google-calendar-get-organized/id909319292",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "19.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ]
+      ],
+      "initial": false
     }
   ],
   "fx": {
-    "date": "2026-12-19",
+    "date": "2026-12-24",
     "rates": {
       "RUB": 1,
-      "GBP": 106.3851,
-      "USD": 83.4458,
-      "EUR": 89.3788,
-      "CNY": 12.3702
+      "GBP": 105.3268,
+      "USD": 82.3316,
+      "EUR": 88.0125,
+      "CNY": 12.2625
     }
   },
   "fxHistory": [
@@ -3668,6 +4248,16 @@
         "USD": 83.4458,
         "EUR": 89.3788,
         "CNY": 12.3702
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "rates": {
+        "RUB": 1,
+        "GBP": 105.3268,
+        "USD": 82.3316,
+        "EUR": 88.0125,
+        "CNY": 12.2625
       }
     }
   ]
