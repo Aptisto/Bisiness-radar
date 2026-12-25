@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-24",
+  "checked": "2026-12-25",
   "issues": [
     "Adobe отзывы",
     "Airbnb USD",
@@ -9,18 +9,21 @@
     "Duolingo отзывы",
     "Evernote отзывы",
     "Google Calendar отзывы",
+    "Notion USD",
     "Notion отзывы",
     "Obsidian USD",
     "Obsidian отзывы",
+    "Rocket Money USD",
     "Rocket Money отзывы",
-    "Strava отзывы",
     "Uber USD",
     "Uber отзывы",
     "YNAB отзывы"
   ],
   "extra": [
+    "coding agents",
     "claude code",
-    "coding agents"
+    "remote mcp",
+    "mcp server"
   ],
   "series": [
     {
@@ -1506,6 +1509,186 @@
       "checked": "2026-12-21"
     },
     {
+      "q": "mcp server",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 6,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 1,
+      "refs": [
+        {
+          "id": "48592531",
+          "date": "2026-06-18",
+          "label": "Вопрос о практике"
+        }
+      ],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 60,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 106,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 5,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 71,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 105,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 1,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 57,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 92,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 48,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 85,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 3,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 58,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 95,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 4,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 70,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "mcp server",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 99,
+      "checked": "2026-12-25"
+    },
+    {
       "q": "note taking",
       "month": "2026-06",
       "tag": "ask_hn",
@@ -2032,6 +2215,180 @@
       "tag": "story",
       "n": 15,
       "checked": "2026-12-21"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-06",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-06",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-06",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-06",
+      "tag": "story",
+      "n": 2,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-07",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-07",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-07",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-07",
+      "tag": "story",
+      "n": 3,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-08",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-08",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-08",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-08",
+      "tag": "story",
+      "n": 1,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-09",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-09",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-09",
+      "tag": "show_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-09",
+      "tag": "story",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-10",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-10",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-10",
+      "tag": "show_hn",
+      "n": 2,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-10",
+      "tag": "story",
+      "n": 5,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-11",
+      "tag": "ask_hn",
+      "n": 0,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-11",
+      "tag": "intent",
+      "n": 0,
+      "refs": [],
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-11",
+      "tag": "show_hn",
+      "n": 3,
+      "checked": "2026-12-25"
+    },
+    {
+      "q": "remote mcp",
+      "month": "2026-11",
+      "tag": "story",
+      "n": 4,
+      "checked": "2026-12-25"
     },
     {
       "q": "robotics",
@@ -2738,6 +3095,24 @@
       "title": "Версия 494.0.1 · Your 2026 Year in Sport is here! Subscribers can relive their year with a personalized recap featuring new cards and more ways to share their highlights with friends"
     },
     {
+      "key": "review:14919468569",
+      "date": "2026-12-16",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14919468569",
+      "kind": "review",
+      "title": "Тарифы · 2 из 5"
+    },
+    {
+      "key": "review:14921990059",
+      "date": "2026-12-16",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14921990059",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
       "key": "release:1232780281:1.7.361",
       "date": "2026-12-17",
       "product": "Notion",
@@ -2774,6 +3149,15 @@
       "title": "Тарифы · 1 из 5"
     },
     {
+      "key": "review:14926570798",
+      "date": "2026-12-17",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14926570798",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
       "key": "release:368677368:3.752.10003",
       "date": "2026-12-18",
       "product": "Uber",
@@ -2790,6 +3174,33 @@
       "source": "App Store US",
       "kind": "release",
       "title": "Версия 26.51.1 · Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you che"
+    },
+    {
+      "key": "review:14929078017",
+      "date": "2026-12-18",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14929078017",
+      "kind": "review",
+      "title": "Тарифы · 2 из 5"
+    },
+    {
+      "key": "review:14933151694",
+      "date": "2026-12-19",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14933151694",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
+    },
+    {
+      "key": "review:14933711011",
+      "date": "2026-12-19",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14933711011",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
     },
     {
       "key": "review:14934473012",
@@ -2970,6 +3381,15 @@
       "url": "https://news.ycombinator.com/item?id=50983240",
       "source": "Show HN",
       "kind": "launch"
+    },
+    {
+      "key": "review:14935823077",
+      "date": "2026-12-20",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14935823077",
+      "kind": "review",
+      "title": "Тарифы · 1 из 5"
     },
     {
       "key": "hn:50983436",
@@ -3839,6 +4259,15 @@
       "kind": "launch"
     },
     {
+      "key": "review:14948430429",
+      "date": "2026-12-23",
+      "product": "Strava",
+      "source": "App Store US",
+      "url": "https://apps.apple.com/us/app/id426826309?see-all=reviews&platform=iphone&reviewId=14948430429",
+      "kind": "review",
+      "title": "Надёжность · 1 из 5"
+    },
+    {
       "key": "hn:51031077",
       "date": "2026-12-24",
       "product": "",
@@ -4127,6 +4556,168 @@
       "kind": "launch"
     },
     {
+      "key": "hn:51042235",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Augmented Reality Rubik's Cube solver and coach",
+      "url": "https://news.ycombinator.com/item?id=51042235",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51042248",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Getting Codex and Claude to communicate through a shared chat room",
+      "url": "https://news.ycombinator.com/item?id=51042248",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51042454",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Monosnap Open MCP – Local-First macOS Screenshot and Offline OCR",
+      "url": "https://news.ycombinator.com/item?id=51042454",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51042740",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "I'm hosting a public decision model that you query over DNS",
+      "url": "https://news.ycombinator.com/item?id=51042740",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51042958",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "HimitsuShell – Alternative to Shc",
+      "url": "https://news.ycombinator.com/item?id=51042958",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043034",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Speak Cinema teaches cinematographic terms for prompting",
+      "url": "https://news.ycombinator.com/item?id=51043034",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043226",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Windows as a Time Machine Server",
+      "url": "https://news.ycombinator.com/item?id=51043226",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043229",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Typst Visual Editor",
+      "url": "https://news.ycombinator.com/item?id=51043229",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043339",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "I made a sweater that reacts and knits itself as you talk to it",
+      "url": "https://news.ycombinator.com/item?id=51043339",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043391",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "US Health Care Prices, Written in Blood",
+      "url": "https://news.ycombinator.com/item?id=51043391",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043425",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "One More Trap, a browser game that gets harder every time you win",
+      "url": "https://news.ycombinator.com/item?id=51043425",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043544",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Callix – a polyglot code graph built in Rust",
+      "url": "https://news.ycombinator.com/item?id=51043544",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043871",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "You Can Eval That",
+      "url": "https://news.ycombinator.com/item?id=51043871",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043939",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Free API and MCP server for crypto exchange listings and delistings",
+      "url": "https://news.ycombinator.com/item?id=51043939",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51043969",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Subway-CLI A command line tool for the New York City Subway system",
+      "url": "https://news.ycombinator.com/item?id=51043969",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044033",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "AI Agents Rank SaaS Companies",
+      "url": "https://news.ycombinator.com/item?id=51044033",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044157",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "One canvas, take two. This time, you can paint outside of Japan, too",
+      "url": "https://news.ycombinator.com/item?id=51044157",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044269",
+      "date": "2026-12-24",
+      "product": "",
+      "title": "Isle of Agents",
+      "url": "https://news.ycombinator.com/item?id=51044269",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
       "key": "price:426826309:2026-12-24",
       "date": "2026-12-24",
       "product": "Strava",
@@ -4227,16 +4818,457 @@
         ]
       ],
       "initial": false
+    },
+    {
+      "key": "hn:51044425",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Rustty Rabbit – Canary deployments for AMQP consumers",
+      "url": "https://news.ycombinator.com/item?id=51044425",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044480",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "MegaHAL 2000 Press Release from Christmas 1999",
+      "url": "https://news.ycombinator.com/item?id=51044480",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044522",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Hoover Dam – using spare Tokens for public good",
+      "url": "https://news.ycombinator.com/item?id=51044522",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044579",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "The Population of Space",
+      "url": "https://news.ycombinator.com/item?id=51044579",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044586",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Play0, a minimal browser driver for testing web apps",
+      "url": "https://news.ycombinator.com/item?id=51044586",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044701",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "A spec-verified desk and ergonomic chair fit calculator",
+      "url": "https://news.ycombinator.com/item?id=51044701",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044805",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Opus 5.6 turned my music mixer into a browser arcade",
+      "url": "https://news.ycombinator.com/item?id=51044805",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044922",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "PatchProof, an open-source tool for verifying regression tests",
+      "url": "https://news.ycombinator.com/item?id=51044922",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51044950",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "I asked the AI agents who built my heart of the lake to go live in it",
+      "url": "https://news.ycombinator.com/item?id=51044950",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045080",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Screen Face Cam – Webcam Overlay for Recording",
+      "url": "https://news.ycombinator.com/item?id=51045080",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045486",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Transcript Generator – Zero-storage audio/video and URL to text",
+      "url": "https://news.ycombinator.com/item?id=51045486",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045614",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Have your AI create a plan to",
+      "url": "https://news.ycombinator.com/item?id=51045614",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045699",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Read what AI said about a company you know",
+      "url": "https://news.ycombinator.com/item?id=51045699",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045757",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "GPU cloud rental prices as open JSON and a keyless MCP server",
+      "url": "https://news.ycombinator.com/item?id=51045757",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045840",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "I Vibed a Port of OpenTyrian2000 to iPhone",
+      "url": "https://news.ycombinator.com/item?id=51045840",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045912",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "YOLO-AI – One prefix for every AI CLI's skip-permissions flag",
+      "url": "https://news.ycombinator.com/item?id=51045912",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045916",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Ohmywired helps coding agents talk to each other",
+      "url": "https://news.ycombinator.com/item?id=51045916",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045919",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "A free, customizable toy line for 3D printing",
+      "url": "https://news.ycombinator.com/item?id=51045919",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51045983",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Catch trackers a site still calls after you click \"Reject all\"",
+      "url": "https://news.ycombinator.com/item?id=51045983",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046027",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Rattle-guard v0.5:Show the wrong answers a Rattle contract would accept",
+      "url": "https://news.ycombinator.com/item?id=51046027",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046058",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Punchline – A browser-based Quiplash-style party game",
+      "url": "https://news.ycombinator.com/item?id=51046058",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046113",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Quarry – an open-source native database client with an AI helper",
+      "url": "https://news.ycombinator.com/item?id=51046113",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046127",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "I turned my personal site into a 5-floor concrete listening club",
+      "url": "https://news.ycombinator.com/item?id=51046127",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046332",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "9-language systems benchmark – PRPL uses 2 MB where others use 600",
+      "url": "https://news.ycombinator.com/item?id=51046332",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046484",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Stay Free with Cloudflare",
+      "url": "https://news.ycombinator.com/item?id=51046484",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046533",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "SpiralGalaxy – Native Debian ARM64 micro-servers on retired phones",
+      "url": "https://news.ycombinator.com/item?id=51046533",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046629",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Neutrino-2 on Pascal GPUs with CUDA",
+      "url": "https://news.ycombinator.com/item?id=51046629",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046862",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Scat, Forever",
+      "url": "https://news.ycombinator.com/item?id=51046862",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51046897",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Ru-re2 – RE2-compatible regex library for Rust, Python, C++",
+      "url": "https://news.ycombinator.com/item?id=51046897",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51047009",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Merry Christmas HN in Browser P2P Homeworld Inspired MMO",
+      "url": "https://news.ycombinator.com/item?id=51047009",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51047056",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Ytimesy – open-source Devin. Use your existing subscription",
+      "url": "https://news.ycombinator.com/item?id=51047056",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "hn:51047122",
+      "date": "2026-12-25",
+      "product": "",
+      "title": "Aryansaxena.fyi – make your own camera, play with ideas",
+      "url": "https://news.ycombinator.com/item?id=51047122",
+      "source": "Show HN",
+      "kind": "launch"
+    },
+    {
+      "key": "price:426826309:2026-12-25",
+      "date": "2026-12-25",
+      "product": "Strava",
+      "url": "https://apps.apple.com/us/app/strava-run-bike-walk/id426826309",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "1 Month",
+          "5.99"
+        ],
+        [
+          "1 Year",
+          "59.99"
+        ],
+        [
+          "Runna Standalone Subscription",
+          "119.99"
+        ],
+        [
+          "Runna Standalone Subscription",
+          "19.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava + Runna Subscription",
+          "149.99"
+        ],
+        [
+          "Strava Subscription",
+          "11.99"
+        ],
+        [
+          "Strava Subscription",
+          "79.99"
+        ],
+        [
+          "Subscription",
+          "11.99"
+        ],
+        [
+          "Subscription",
+          "79.99"
+        ]
+      ],
+      "initial": false
+    },
+    {
+      "key": "price:570060128:2026-12-25",
+      "date": "2026-12-25",
+      "product": "Duolingo",
+      "url": "https://apps.apple.com/us/app/duolingo-learn-languages/id570060128",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "Barrel of Gems (1200)",
+          "4.99"
+        ],
+        [
+          "Cart of Gems (3000)",
+          "9.99"
+        ],
+        [
+          "Cart of Gems (6500)",
+          "19.99"
+        ],
+        [
+          "Chest of Gems",
+          "0.99"
+        ],
+        [
+          "Super Duolingo",
+          "119.99"
+        ],
+        [
+          "Super Duolingo",
+          "119.99"
+        ],
+        [
+          "Super Duolingo",
+          "12.99"
+        ],
+        [
+          "Super Duolingo",
+          "83.99"
+        ],
+        [
+          "Super Duolingo",
+          "9.99"
+        ],
+        [
+          "Super Duolingo",
+          "95.99"
+        ]
+      ],
+      "initial": false
+    },
+    {
+      "key": "price:909319292:2026-12-25",
+      "date": "2026-12-25",
+      "product": "Google Calendar",
+      "url": "https://apps.apple.com/us/app/google-calendar-get-organized/id909319292",
+      "source": "App Store US",
+      "kind": "price",
+      "plans": [
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "100 GB",
+          "1.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "200 GB",
+          "2.99"
+        ],
+        [
+          "30 GB",
+          "0.89"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ],
+        [
+          "Google AI Plus (2 TB)",
+          "9.99"
+        ]
+      ],
+      "initial": false
     }
   ],
   "fx": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "rates": {
       "RUB": 1,
-      "GBP": 105.3268,
-      "USD": 82.3316,
-      "EUR": 88.0125,
-      "CNY": 12.2625
+      "GBP": 104.5017,
+      "USD": 82.0458,
+      "EUR": 87.6085,
+      "CNY": 12.2587
     }
   },
   "fxHistory": [
@@ -4258,6 +5290,16 @@
         "USD": 82.3316,
         "EUR": 88.0125,
         "CNY": 12.2625
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "rates": {
+        "RUB": 1,
+        "GBP": 104.5017,
+        "USD": 82.0458,
+        "EUR": 87.6085,
+        "CNY": 12.2587
       }
     }
   ]
